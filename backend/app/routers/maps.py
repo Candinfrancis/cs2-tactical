@@ -33,6 +33,7 @@ def list_maps() -> list[MapSummaryOut]:
             """
             SELECT
                 m.id, m.slug, m.name, m.active_duty, m.radar_image_url,
+                m.tactical_focus, m.meta_note,
                 (SELECT COUNT(*) FROM callouts c WHERE c.map_id = m.id) AS callouts_count,
                 (SELECT COUNT(*) FROM lineups l WHERE l.map_id = m.id) AS lineups_count
             FROM maps m
@@ -46,6 +47,8 @@ def list_maps() -> list[MapSummaryOut]:
             name=r["name"],
             active_duty=bool(r["active_duty"]),
             radar_image_url=r["radar_image_url"],
+            tactical_focus=r["tactical_focus"],
+            meta_note=r["meta_note"],
             callouts_count=r["callouts_count"],
             lineups_count=r["lineups_count"],
         )
@@ -60,6 +63,7 @@ def get_map(map_slug: str) -> MapSummaryOut:
             """
             SELECT
                 m.id, m.slug, m.name, m.active_duty, m.radar_image_url,
+                m.tactical_focus, m.meta_note,
                 (SELECT COUNT(*) FROM callouts c WHERE c.map_id = m.id) AS callouts_count,
                 (SELECT COUNT(*) FROM lineups l WHERE l.map_id = m.id) AS lineups_count
             FROM maps m
@@ -75,6 +79,8 @@ def get_map(map_slug: str) -> MapSummaryOut:
         name=row["name"],
         active_duty=bool(row["active_duty"]),
         radar_image_url=row["radar_image_url"],
+        tactical_focus=row["tactical_focus"],
+        meta_note=row["meta_note"],
         callouts_count=row["callouts_count"],
         lineups_count=row["lineups_count"],
     )

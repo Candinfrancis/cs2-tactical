@@ -28,6 +28,8 @@ class MapSummaryOut(BaseModel):
     name: str
     active_duty: bool
     radar_image_url: str
+    tactical_focus: str = ""
+    meta_note: str = ""
     callouts_count: int = 0
     lineups_count: int = 0
 

@@ -18,6 +18,8 @@ export interface MapSummary {
   name: string;
   active_duty: boolean;
   radar_image_url: string;
+  tactical_focus?: string;
+  meta_note?: string;
   callouts_count: number;
   lineups_count: number;
 }

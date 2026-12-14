@@ -1,44 +1,74 @@
 [
   {
-    "slug": "mirage",
-    "name": "Mirage",
+    "slug": "anubis",
+    "name": "Anubis",
     "active_duty": true,
-    "radar_image_url": "/radars/mirage.png"
-  },
-  {
-    "slug": "inferno",
-    "name": "Inferno",
-    "active_duty": true,
-    "radar_image_url": "/radars/inferno.png"
-  },
-  {
-    "slug": "dust2",
-    "name": "Dust2",
-    "active_duty": true,
-    "radar_image_url": "/radars/dust2.png"
+    "radar_image_url": "/radars/anubis.png",
+    "tactical_focus": "Pressão no mid e rotações rápidas pela água",
+    "meta_note": "Voltou ao Active Duty na Premier Season Four"
   },
   {
     "slug": "ancient",
     "name": "Ancient",
     "active_duty": true,
-    "radar_image_url": "/radars/ancient.png"
+    "radar_image_url": "/radars/ancient.png",
+    "tactical_focus": "Controlo forte de mid e pressão apertada no B",
+    "meta_note": "Ainda é um dos mapas mais táticos do pool"
   },
   {
-    "slug": "anubis",
-    "name": "Anubis",
+    "slug": "dust2",
+    "name": "Dust 2",
     "active_duty": true,
-    "radar_image_url": "/radars/anubis.png"
+    "radar_image_url": "/radars/dust2.png",
+    "tactical_focus": "Estrutura simples e duelos de mira limpos",
+    "meta_note": "Ótimo mapa de entrada para jogadores iniciantes"
+  },
+  {
+    "slug": "inferno",
+    "name": "Inferno",
+    "active_duty": true,
+    "radar_image_url": "/radars/inferno.png",
+    "tactical_focus": "Batalhas de utility e retakes fortes",
+    "meta_note": "O controlo da Banana ainda decide muitas rondas"
+  },
+  {
+    "slug": "mirage",
+    "name": "Mirage",
+    "active_duty": true,
+    "radar_image_url": "/radars/mirage.png",
+    "tactical_focus": "Controlo de mid e defaults flexíveis",
+    "meta_note": "Ainda é um dos mapas mais jogados do CS2"
   },
   {
     "slug": "nuke",
     "name": "Nuke",
     "active_duty": true,
-    "radar_image_url": "/radars/nuke.png"
+    "radar_image_url": "/radars/nuke.png",
+    "tactical_focus": "Gameplay vertical e rotações em camadas",
+    "meta_note": "Exige mais coordenação de equipa do que pura mira"
+  },
+  {
+    "slug": "overpass",
+    "name": "Overpass",
+    "active_duty": true,
+    "radar_image_url": "/radars/overpass.png",
+    "tactical_focus": "Controlo longo de espaço e negação de informação",
+    "meta_note": "Está de volta ao Active Duty e é forte para equipas com utility treinada"
+  },
+  {
+    "slug": "cobblestone",
+    "name": "Cobblestone",
+    "active_duty": false,
+    "radar_image_url": "/radars/cobblestone.png",
+    "tactical_focus": "Controlo de Drop, Long A e executes pesados no B",
+    "meta_note": "Mapa clássico icónico com rotações longas e duelos de curta distância"
   },
   {
     "slug": "train",
     "name": "Train",
-    "active_duty": true,
-    "radar_image_url": "/radars/train.png"
+    "active_duty": false,
+    "radar_image_url": "/radars/train.png",
+    "tactical_focus": "Controlo de Ivy, Popdog e ângulos longos de AWP",
+    "meta_note": "Mapa de reserva com foco em execuções coordenadas"
   }
 ]

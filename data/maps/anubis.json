@@ -1,19 +1,168 @@
 {
   "map_slug": "anubis",
   "callouts": [
-    { "name_en": "T Spawn", "aliases_en": ["T Base"], "name_pt": "Base TR", "description_pt": "Zona inicial dos Terroristas na parte inferior do mapa.", "radar_x": 48.0, "radar_y": 90.0, "side_relevance": "TR", "tip_pt": "Dá para smokar o Meio (Bridge) logo da Base TR." },
-    { "name_en": "CT Spawn", "aliases_en": ["CT Base"], "name_pt": "Base CT", "description_pt": "Zona inicial dos CTs no topo esquerdo.", "radar_x": 43.0, "radar_y": 22.0, "side_relevance": "CT", "tip_pt": "Ligação rápida entre Temple (B) e Camera/Heaven (A)." },
-    { "name_en": "A Site", "aliases_en": ["Bomb A"], "name_pt": "Bomb A", "description_pt": "Site A no canto superior direito.", "radar_x": 75.0, "radar_y": 26.0, "side_relevance": "BOTH", "tip_pt": "Smokes em Heaven, Camera/Mid e Balcony fecham completamente o Bomb A." },
-    { "name_en": "A Main", "aliases_en": ["Boat", "Canal A"], "name_pt": "A Main / Barco", "description_pt": "Entrada principal dos TR para o Bomb A pelo lado direito.", "radar_x": 79.0, "radar_y": 54.0, "side_relevance": "TR", "tip_pt": "Podes lançar o execute A inteiro daqui (Heaven, Balcony e Mid)." },
-    { "name_en": "Heaven", "aliases_en": ["A Heaven"], "name_pt": "Heaven A", "description_pt": "Janela elevada no topo do Bomb A vinda da Base CT.", "radar_x": 63.0, "radar_y": 26.0, "side_relevance": "CT", "tip_pt": "Posição de AWP CT; smoke prioritária em qualquer execute A." },
-    { "name_en": "Camera", "aliases_en": ["A Connector", "Mid A"], "name_pt": "Câmara / Connector A", "description_pt": "Ligação central entre o Meio/Templo e o Bomb A.", "radar_x": 60.0, "radar_y": 37.0, "side_relevance": "BOTH", "tip_pt": "Smoke em Camera impede o CT de ajudar a partir do Meio." },
-    { "name_en": "Balcony", "aliases_en": ["Plateau"], "name_pt": "Varanda A", "description_pt": "Zona elevada lateral no Bomb A.", "radar_x": 78.0, "radar_y": 34.0, "side_relevance": "CT", "tip_pt": "Smoke aqui nega informação ao anchor A." },
-    { "name_en": "Mid", "aliases_en": ["Bridge", "Double Doors"], "name_pt": "Meio / Ponte", "description_pt": "Ponte central e portas duplas no meio do mapa.", "radar_x": 55.0, "radar_y": 52.0, "side_relevance": "BOTH", "tip_pt": "Controlo de Meio dá acesso rápido ao Canal/Connector e ao Bomb B." },
-    { "name_en": "B Site", "aliases_en": ["Bomb B"], "name_pt": "Bomb B", "description_pt": "Site B no lado médio esquerdo.", "radar_x": 33.0, "radar_y": 49.0, "side_relevance": "BOTH", "tip_pt": "Smokes em CT (Temple) e Pillars/Palace abrem facilmente o site B." },
-    { "name_en": "B Main", "aliases_en": ["Outside B"], "name_pt": "Entrada B / Rua", "description_pt": "Entrada principal dos TR para o Bomb B pela esquerda.", "radar_x": 24.0, "radar_y": 62.0, "side_relevance": "TR", "tip_pt": "Zona principal para preparar smokes de CT e Pillars." },
-    { "name_en": "Temple", "aliases_en": ["CT B", "Back B"], "name_pt": "Templo / CT B", "description_pt": "Entrada dos CTs no topo do Bomb B.", "radar_x": 35.0, "radar_y": 33.0, "side_relevance": "CT", "tip_pt": "Smoke obrigatória no execute B." },
-    { "name_en": "Pillars", "aliases_en": ["Palace", "E-Box"], "name_pt": "Pilares / Palácio B", "description_pt": "Passagem entre o Meio e o Bomb B junto aos pilares.", "radar_x": 45.0, "radar_y": 41.0, "side_relevance": "CT", "tip_pt": "Smoke em Pillars corta o crossfire dos CTs vindos do Meio." },
-    { "name_en": "Connector", "aliases_en": ["Canal", "Dark"], "name_pt": "Canal / Connector B", "description_pt": "Túnel inferior com água que liga o Meio ao Bomb B.", "radar_x": 41.0, "radar_y": 58.0, "side_relevance": "BOTH", "tip_pt": "Excelente para splits B coordenados com quem entra de B Main." }
+    {
+      "name_en": "T Spawn",
+      "aliases_en": [
+        "T Base"
+      ],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas na parte inferior do mapa.",
+      "radar_x": 48.0,
+      "radar_y": 90.0,
+      "side_relevance": "TR",
+      "tip_pt": "Dá para smokar o Meio (Bridge) logo da Base TR."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": [
+        "CT Base"
+      ],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos CTs no topo esquerdo.",
+      "radar_x": 43.0,
+      "radar_y": 22.0,
+      "side_relevance": "CT",
+      "tip_pt": "Ligação rápida entre Temple (B) e Camera/Heaven (A)."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": [
+        "Bomb A"
+      ],
+      "name_pt": "Bomb A",
+      "description_pt": "Site A no canto superior direito.",
+      "radar_x": 75.0,
+      "radar_y": 26.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokes em Heaven, Camera/Mid e Balcony fecham completamente o Bomb A."
+    },
+    {
+      "name_en": "A Main",
+      "aliases_en": [
+        "Boat",
+        "Canal A"
+      ],
+      "name_pt": "A Main / Barco",
+      "description_pt": "Entrada principal dos TR para o Bomb A pelo lado direito.",
+      "radar_x": 79.0,
+      "radar_y": 54.0,
+      "side_relevance": "TR",
+      "tip_pt": "Podes lançar o execute A inteiro daqui (Heaven, Balcony e Mid)."
+    },
+    {
+      "name_en": "Heaven",
+      "aliases_en": [
+        "A Heaven"
+      ],
+      "name_pt": "Heaven A",
+      "description_pt": "Janela elevada no topo do Bomb A vinda da Base CT.",
+      "radar_x": 63.0,
+      "radar_y": 26.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição de AWP CT; smoke prioritária em qualquer execute A."
+    },
+    {
+      "name_en": "Camera",
+      "aliases_en": [
+        "A Connector",
+        "Mid A"
+      ],
+      "name_pt": "Câmara / Connector A",
+      "description_pt": "Ligação central entre o Meio/Templo e o Bomb A.",
+      "radar_x": 60.0,
+      "radar_y": 37.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke em Camera impede o CT de ajudar a partir do Meio."
+    },
+    {
+      "name_en": "Balcony",
+      "aliases_en": [
+        "Plateau"
+      ],
+      "name_pt": "Varanda A",
+      "description_pt": "Zona elevada lateral no Bomb A.",
+      "radar_x": 78.0,
+      "radar_y": 34.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke aqui nega informação ao anchor A."
+    },
+    {
+      "name_en": "Mid",
+      "aliases_en": [
+        "Bridge",
+        "Double Doors"
+      ],
+      "name_pt": "Meio / Ponte",
+      "description_pt": "Ponte central e portas duplas no meio do mapa.",
+      "radar_x": 55.0,
+      "radar_y": 52.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlo de Meio dá acesso rápido ao Canal/Connector e ao Bomb B."
+    },
+    {
+      "name_en": "B Site",
+      "aliases_en": [
+        "Bomb B"
+      ],
+      "name_pt": "Bomb B",
+      "description_pt": "Site B no lado médio esquerdo.",
+      "radar_x": 33.0,
+      "radar_y": 49.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokes em CT (Temple) e Pillars/Palace abrem facilmente o site B."
+    },
+    {
+      "name_en": "B Main",
+      "aliases_en": [
+        "Outside B"
+      ],
+      "name_pt": "Entrada B / Rua",
+      "description_pt": "Entrada principal dos TR para o Bomb B pela esquerda.",
+      "radar_x": 24.0,
+      "radar_y": 62.0,
+      "side_relevance": "TR",
+      "tip_pt": "Zona principal para preparar smokes de CT e Pillars."
+    },
+    {
+      "name_en": "Temple",
+      "aliases_en": [
+        "CT B",
+        "Back B"
+      ],
+      "name_pt": "Templo / CT B",
+      "description_pt": "Entrada dos CTs no topo do Bomb B.",
+      "radar_x": 35.0,
+      "radar_y": 33.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke obrigatória no execute B."
+    },
+    {
+      "name_en": "Pillars",
+      "aliases_en": [
+        "Palace",
+        "E-Box"
+      ],
+      "name_pt": "Pilares / Palácio B",
+      "description_pt": "Passagem entre o Meio e o Bomb B junto aos pilares.",
+      "radar_x": 45.0,
+      "radar_y": 41.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke em Pillars corta o crossfire dos CTs vindos do Meio."
+    },
+    {
+      "name_en": "Connector",
+      "aliases_en": [
+        "Canal",
+        "Dark"
+      ],
+      "name_pt": "Canal / Connector B",
+      "description_pt": "Túnel inferior com água que liga o Meio ao Bomb B.",
+      "radar_x": 41.0,
+      "radar_y": 58.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Excelente para splits B coordenados com quem entra de B Main."
+    }
   ],
   "lineups": [
     {
@@ -28,7 +177,10 @@
       "position_image_url": "/media/lineups/anubis/mid-from-spawn-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/mid-from-spawn-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/mid-from-spawn-t-smoke-3.jpg",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Temple / Meio (TR)",
@@ -42,7 +194,9 @@
       "position_image_url": "/media/lineups/anubis/temple-mid-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/temple-mid-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/temple-mid-t-smoke-3.jpg",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
     },
     {
       "title": "Smoke Heaven — Execute A Lower (TR)",
@@ -56,7 +210,10 @@
       "position_image_url": "/media/lineups/anubis/heaven-lower-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/heaven-lower-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/heaven-lower-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Heaven — Execute A Upper (TR)",
@@ -70,7 +227,9 @@
       "position_image_url": "/media/lineups/anubis/heaven-upper-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/heaven-upper-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/heaven-upper-t-smoke-3.jpg",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Smoke Balcony — Execute A Lower (TR)",
@@ -84,7 +243,9 @@
       "position_image_url": "/media/lineups/anubis/balcony-lower-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/balcony-lower-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/balcony-lower-t-smoke-3.jpg",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Smoke Balcony — Execute A Upper (TR)",
@@ -98,7 +259,9 @@
       "position_image_url": "/media/lineups/anubis/balcony-upper-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/balcony-upper-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/balcony-upper-t-smoke-3.jpg",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Smoke Camera / Mid — Execute A Lower (TR)",
@@ -112,7 +275,10 @@
       "position_image_url": "/media/lineups/anubis/mid-lower-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/mid-lower-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/mid-lower-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Camera / Mid — Execute A Upper (TR)",
@@ -126,7 +292,9 @@
       "position_image_url": "/media/lineups/anubis/mid-upper-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/mid-upper-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/mid-upper-t-smoke-3.jpg",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Smoke CT / Temple (Execute B)",
@@ -140,7 +308,10 @@
       "position_image_url": "/media/lineups/anubis/ct-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/ct-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/ct-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Pillars / Palácio (Execute B)",
@@ -154,7 +325,10 @@
       "position_image_url": "/media/lineups/anubis/pillars-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/pillars-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/pillars-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Duo Mid — Tunnel (TR)",
@@ -168,7 +342,9 @@
       "position_image_url": "/media/lineups/anubis/de_anubis-i_hZ0UEp-1.webp",
       "aim_image_url": "/media/lineups/anubis/de_anubis-i_hZ0UEp-2.webp",
       "result_image_url": "/media/lineups/anubis/de_anubis-i_hZ0UEp-3.webp",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
     },
     {
       "title": "Smoke Duo Mid — Camera (TR)",
@@ -182,7 +358,9 @@
       "position_image_url": "/media/lineups/anubis/de_anubis-pZC4qiNz-1.webp",
       "aim_image_url": "/media/lineups/anubis/de_anubis-pZC4qiNz-2.webp",
       "result_image_url": "/media/lineups/anubis/de_anubis-pZC4qiNz-3.webp",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
     },
     {
       "title": "Molotov Duo Mid — Tunnels (TR)",
@@ -196,7 +374,9 @@
       "position_image_url": "/media/lineups/anubis/de_anubis-pYclUWCM-1.webp",
       "aim_image_url": "/media/lineups/anubis/de_anubis-pYclUWCM-2.webp",
       "result_image_url": "/media/lineups/anubis/de_anubis-pYclUWCM-3.webp",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
     },
     {
       "title": "Molotov Duo Mid — Camera (TR)",
@@ -210,7 +390,9 @@
       "position_image_url": "/media/lineups/anubis/de_anubis-UI_yjCoW-1.webp",
       "aim_image_url": "/media/lineups/anubis/de_anubis-UI_yjCoW-2.webp",
       "result_image_url": "/media/lineups/anubis/de_anubis-UI_yjCoW-3.webp",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
     },
     {
       "title": "Smoke Escadas Meio da Base CT (CT)",
@@ -224,7 +406,10 @@
       "position_image_url": "/media/lineups/anubis/spawn-4-stairs-ct-smoke-1.jpg",
       "aim_image_url": "/media/lineups/anubis/spawn-4-stairs-ct-smoke-2.jpg",
       "result_image_url": "/media/lineups/anubis/spawn-4-stairs-ct-smoke-3.jpg",
-      "tags": ["ct-default", "essential"]
+      "tags": [
+        "ct-default",
+        "essential"
+      ]
     },
     {
       "title": "Molotov A Main Anti-Rush (CT)",
@@ -238,7 +423,224 @@
       "position_image_url": "/media/lineups/anubis/a-main-rush-stop-ct-molo-1.jpg",
       "aim_image_url": "/media/lineups/anubis/a-main-rush-stop-ct-molo-2.jpg",
       "result_image_url": "/media/lineups/anubis/a-main-rush-stop-ct-molo-3.jpg",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
+    },
+    {
+      "title": "Smoke A Main Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Heaven",
+      "to_callout": "A Main",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Heaven/A Site, lança para a entrada de A Main (Barco) para atrasar o execute A.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke B Main Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Temple",
+      "to_callout": "B Main",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Do Templo no Bomb B, lança diretamente para a boca de B Main para travar rushes rápidos.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/anubis/b-main-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/b-main-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/anubis/b-main-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Top Mid de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Top Mid (Mid).",
+      "position_image_url": "/media/lineups/anubis/top-mid-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/anubis/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/top-mid-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Heaven de Water (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Heaven",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Water (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Heaven (Heaven).",
+      "position_image_url": "/media/lineups/anubis/heaven-from-water-result.webp",
+      "aim_image_url": "/media/lineups/anubis/heaven-from-water-aim.webp",
+      "result_image_url": "/media/lineups/anubis/heaven-from-water-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke EBox de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir EBox (A Site).",
+      "position_image_url": "/media/lineups/anubis/canals-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/anubis/canals-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/canals-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Heaven de Door (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Mid",
+      "to_callout": "Heaven",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Door (Mid), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Heaven (Heaven).",
+      "position_image_url": "/media/lineups/anubis/heaven-from-door-result.webp",
+      "aim_image_url": "/media/lineups/anubis/heaven-from-door-aim.webp",
+      "result_image_url": "/media/lineups/anubis/heaven-from-door-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Heaven de T Upper (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Heaven",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Upper (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Heaven (Heaven).",
+      "position_image_url": "/media/lineups/anubis/heaven-from-t-upper-result.webp",
+      "aim_image_url": "/media/lineups/anubis/heaven-from-t-upper-aim.webp",
+      "result_image_url": "/media/lineups/anubis/heaven-from-t-upper-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Connector de T Upper (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Connector",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Upper (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Connector (Connector).",
+      "position_image_url": "/media/lineups/anubis/connector-from-t-upper-result.webp",
+      "aim_image_url": "/media/lineups/anubis/connector-from-t-upper-aim.webp",
+      "result_image_url": "/media/lineups/anubis/connector-from-t-upper-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke A Main de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "A Main",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Main (A Main).",
+      "position_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/a-main-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Platform de Water (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Water (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Platform (A Site).",
+      "position_image_url": "/media/lineups/anubis/platform-from-water-result.webp",
+      "aim_image_url": "/media/lineups/anubis/platform-from-water-aim.webp",
+      "result_image_url": "/media/lineups/anubis/platform-from-water-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Mid B Door de Street (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Street (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Mid B Door (Mid).",
+      "position_image_url": "/media/lineups/anubis/mid-b-door-from-street-result.webp",
+      "aim_image_url": "/media/lineups/anubis/mid-b-door-from-street-aim.webp",
+      "result_image_url": "/media/lineups/anubis/mid-b-door-from-street-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Mid de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Mid (Mid).",
+      "position_image_url": "/media/lineups/anubis/mid-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/anubis/mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/anubis/mid-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
     }
   ]
 }

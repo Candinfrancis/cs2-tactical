@@ -1,20 +1,178 @@
 {
   "map_slug": "ancient",
   "callouts": [
-    { "name_en": "T Spawn", "aliases_en": ["T Base"], "name_pt": "Base TR", "description_pt": "Zona inicial dos Terroristas no fundo do mapa.", "radar_x": 48.0, "radar_y": 86.0, "side_relevance": "TR", "tip_pt": "Combina instant smoke para Red Room conforme o teu spawn." },
-    { "name_en": "CT Spawn", "aliases_en": ["CT Base"], "name_pt": "Base CT", "description_pt": "Zona inicial dos CTs no topo central do mapa.", "radar_x": 50.0, "radar_y": 15.0, "side_relevance": "CT", "tip_pt": "Rota central rápida para rodar entre Temple (A) e Cave/Site (B)." },
-    { "name_en": "A Site", "aliases_en": ["Bomb A"], "name_pt": "Bomb A", "description_pt": "Site A no canto superior esquerdo.", "radar_x": 30.0, "radar_y": 26.0, "side_relevance": "BOTH", "tip_pt": "Smokes em Donut, CT e Temple fecham completamente todas as rotações CT." },
-    { "name_en": "A Main", "aliases_en": ["Main"], "name_pt": "Entrada A / Main", "description_pt": "Entrada principal dos TR para o Bomb A à esquerda.", "radar_x": 20.0, "radar_y": 42.0, "side_relevance": "TR", "tip_pt": "Ponto de partida das smokes clássicas de execute A." },
-    { "name_en": "Donut", "aliases_en": ["A Donut"], "name_pt": "Donut", "description_pt": "Sala quadrada com pilar central que liga o Meio ao Bomb A.", "radar_x": 31.0, "radar_y": 45.0, "side_relevance": "BOTH", "tip_pt": "Controlar Donut permite split A muito forte." },
-    { "name_en": "Temple", "aliases_en": ["A Temple"], "name_pt": "Templo", "description_pt": "Passagem elevada por trás do Bomb A vinda da Base CT.", "radar_x": 31.0, "radar_y": 18.0, "side_relevance": "CT", "tip_pt": "Posição comum de AWP CT; smoke obrigatória no execute A." },
-    { "name_en": "CT A", "aliases_en": ["CT"], "name_pt": "Entrada CT do A", "description_pt": "Ligação direta da Base CT para o Bomb A.", "radar_x": 39.0, "radar_y": 21.0, "side_relevance": "CT", "tip_pt": "Smoke aqui corta o retake rápido pelo Meio/CT." },
-    { "name_en": "Mid", "aliases_en": ["Middle"], "name_pt": "Meio", "description_pt": "Zona central aberta entre Red Room, Donut e Cave.", "radar_x": 48.0, "radar_y": 48.0, "side_relevance": "BOTH", "tip_pt": "Luta crítica no início da ronda; usa HE + Molotov no Meio." },
-    { "name_en": "Red Room", "aliases_en": ["House", "Window"], "name_pt": "Sala Vermelha / Red Room", "description_pt": "Sala dos CTs no topo do Meio com vista direta para os TR.", "radar_x": 47.0, "radar_y": 27.0, "side_relevance": "CT", "tip_pt": "A smoke mais importante de Ancient para ganhar controlo de Meio." },
-    { "name_en": "B Site", "aliases_en": ["Bomb B"], "name_pt": "Bomb B", "description_pt": "Site B no lado direito com pilar central.", "radar_x": 75.0, "radar_y": 41.0, "side_relevance": "BOTH", "tip_pt": "Smokes em Sun/Long e Moon/Short isolam totalmente o site." },
-    { "name_en": "B Ramp", "aliases_en": ["Ramp"], "name_pt": "Rampa B", "description_pt": "Entrada principal dos TR para o Bomb B pelo sul direito.", "radar_x": 77.0, "radar_y": 57.0, "side_relevance": "BOTH", "tip_pt": "De CT, molotov cedo na Rampa trava o rush B." },
-    { "name_en": "Cheetah", "aliases_en": ["Cave", "Dark"], "name_pt": "Cheetah / Caverna", "description_pt": "Passagem interior entre o Meio e o Bomb B.", "radar_x": 66.0, "radar_y": 41.0, "side_relevance": "BOTH", "tip_pt": "Controlar Cheetah/Cave abre o split B pelo flanco." },
-    { "name_en": "Sun", "aliases_en": ["Long B", "B Long"], "name_pt": "Sol / Long B", "description_pt": "Passagem traseira direita (exterior) do Bomb B para CT.", "radar_x": 82.0, "radar_y": 31.0, "side_relevance": "CT", "tip_pt": "Smoke obrigatória no execute B para cortar a rotação longa." },
-    { "name_en": "Moon", "aliases_en": ["Short B", "B Short"], "name_pt": "Lua / Short B", "description_pt": "Passagem traseira esquerda (interior) do Bomb B para CT.", "radar_x": 71.0, "radar_y": 31.0, "side_relevance": "CT", "tip_pt": "Junto com a smoke de Sun, fecha completamente as entradas CT no B." }
+    {
+      "name_en": "T Spawn",
+      "aliases_en": [
+        "T Base"
+      ],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas no fundo do mapa.",
+      "radar_x": 48.0,
+      "radar_y": 86.0,
+      "side_relevance": "TR",
+      "tip_pt": "Combina instant smoke para Red Room conforme o teu spawn."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": [
+        "CT Base"
+      ],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos CTs no topo central do mapa.",
+      "radar_x": 50.0,
+      "radar_y": 15.0,
+      "side_relevance": "CT",
+      "tip_pt": "Rota central rápida para rodar entre Temple (A) e Cave/Site (B)."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": [
+        "Bomb A"
+      ],
+      "name_pt": "Bomb A",
+      "description_pt": "Site A no canto superior esquerdo.",
+      "radar_x": 30.0,
+      "radar_y": 26.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokes em Donut, CT e Temple fecham completamente todas as rotações CT."
+    },
+    {
+      "name_en": "A Main",
+      "aliases_en": [
+        "Main"
+      ],
+      "name_pt": "Entrada A / Main",
+      "description_pt": "Entrada principal dos TR para o Bomb A à esquerda.",
+      "radar_x": 20.0,
+      "radar_y": 42.0,
+      "side_relevance": "TR",
+      "tip_pt": "Ponto de partida das smokes clássicas de execute A."
+    },
+    {
+      "name_en": "Donut",
+      "aliases_en": [
+        "A Donut"
+      ],
+      "name_pt": "Donut",
+      "description_pt": "Sala quadrada com pilar central que liga o Meio ao Bomb A.",
+      "radar_x": 31.0,
+      "radar_y": 45.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlar Donut permite split A muito forte."
+    },
+    {
+      "name_en": "Temple",
+      "aliases_en": [
+        "A Temple"
+      ],
+      "name_pt": "Templo",
+      "description_pt": "Passagem elevada por trás do Bomb A vinda da Base CT.",
+      "radar_x": 31.0,
+      "radar_y": 18.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição comum de AWP CT; smoke obrigatória no execute A."
+    },
+    {
+      "name_en": "CT A",
+      "aliases_en": [
+        "CT"
+      ],
+      "name_pt": "Entrada CT do A",
+      "description_pt": "Ligação direta da Base CT para o Bomb A.",
+      "radar_x": 39.0,
+      "radar_y": 21.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke aqui corta o retake rápido pelo Meio/CT."
+    },
+    {
+      "name_en": "Mid",
+      "aliases_en": [
+        "Middle"
+      ],
+      "name_pt": "Meio",
+      "description_pt": "Zona central aberta entre Red Room, Donut e Cave.",
+      "radar_x": 48.0,
+      "radar_y": 48.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Luta crítica no início da ronda; usa HE + Molotov no Meio."
+    },
+    {
+      "name_en": "Red Room",
+      "aliases_en": [
+        "House",
+        "Window"
+      ],
+      "name_pt": "Sala Vermelha / Red Room",
+      "description_pt": "Sala dos CTs no topo do Meio com vista direta para os TR.",
+      "radar_x": 47.0,
+      "radar_y": 27.0,
+      "side_relevance": "CT",
+      "tip_pt": "A smoke mais importante de Ancient para ganhar controlo de Meio."
+    },
+    {
+      "name_en": "B Site",
+      "aliases_en": [
+        "Bomb B"
+      ],
+      "name_pt": "Bomb B",
+      "description_pt": "Site B no lado direito com pilar central.",
+      "radar_x": 75.0,
+      "radar_y": 41.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokes em Sun/Long e Moon/Short isolam totalmente o site."
+    },
+    {
+      "name_en": "B Ramp",
+      "aliases_en": [
+        "Ramp"
+      ],
+      "name_pt": "Rampa B",
+      "description_pt": "Entrada principal dos TR para o Bomb B pelo sul direito.",
+      "radar_x": 77.0,
+      "radar_y": 57.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De CT, molotov cedo na Rampa trava o rush B."
+    },
+    {
+      "name_en": "Cheetah",
+      "aliases_en": [
+        "Cave",
+        "Dark"
+      ],
+      "name_pt": "Cheetah / Caverna",
+      "description_pt": "Passagem interior entre o Meio e o Bomb B.",
+      "radar_x": 66.0,
+      "radar_y": 41.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlar Cheetah/Cave abre o split B pelo flanco."
+    },
+    {
+      "name_en": "Sun",
+      "aliases_en": [
+        "Long B",
+        "B Long"
+      ],
+      "name_pt": "Sol / Long B",
+      "description_pt": "Passagem traseira direita (exterior) do Bomb B para CT.",
+      "radar_x": 82.0,
+      "radar_y": 31.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke obrigatória no execute B para cortar a rotação longa."
+    },
+    {
+      "name_en": "Moon",
+      "aliases_en": [
+        "Short B",
+        "B Short"
+      ],
+      "name_pt": "Lua / Short B",
+      "description_pt": "Passagem traseira esquerda (interior) do Bomb B para CT.",
+      "radar_x": 71.0,
+      "radar_y": 31.0,
+      "side_relevance": "CT",
+      "tip_pt": "Junto com a smoke de Sun, fecha completamente as entradas CT no B."
+    }
   ],
   "lineups": [
     {
@@ -29,7 +187,10 @@
       "position_image_url": "/media/lineups/ancient/red-room-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/red-room-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/red-room-t-smoke-3.jpg",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Instant Red Room (TR)",
@@ -43,7 +204,10 @@
       "position_image_url": "/media/lineups/ancient/insta-red-room-t-smoke-1.png",
       "aim_image_url": "/media/lineups/ancient/insta-red-room-t-smoke-2.png",
       "result_image_url": "/media/lineups/ancient/insta-red-room-t-smoke-3.png",
-      "tags": ["mid-control", "instant"]
+      "tags": [
+        "mid-control",
+        "instant"
+      ]
     },
     {
       "title": "Smoke Donut (Execute A)",
@@ -57,7 +221,10 @@
       "position_image_url": "/media/lineups/ancient/donut-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/donut-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/donut-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke CT A (Execute A)",
@@ -71,7 +238,10 @@
       "position_image_url": "/media/lineups/ancient/ct-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/ct-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/ct-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Temple (Execute A)",
@@ -85,7 +255,10 @@
       "position_image_url": "/media/lineups/ancient/temple-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/temple-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/temple-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Sun / Long B (Execute B)",
@@ -99,7 +272,10 @@
       "position_image_url": "/media/lineups/ancient/sun-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/sun-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/sun-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Moon / Short B (Execute B)",
@@ -113,7 +289,10 @@
       "position_image_url": "/media/lineups/ancient/moon-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/moon-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/moon-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Cheetah / Cave (Execute B)",
@@ -127,7 +306,10 @@
       "position_image_url": "/media/lineups/ancient/cheetah-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/ancient/cheetah-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/ancient/cheetah-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Molotov Rampa B — Anti-Rush (CT)",
@@ -141,7 +323,10 @@
       "position_image_url": "/media/lineups/ancient/ramp-ct-molo-1.jpg",
       "aim_image_url": "/media/lineups/ancient/ramp-ct-molo-2.jpg",
       "result_image_url": "/media/lineups/ancient/ramp-ct-molo-3.jpg",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
     },
     {
       "title": "Molotov Cheetah / Heaven Rush Stop (CT)",
@@ -155,7 +340,240 @@
       "position_image_url": "/media/lineups/ancient/heaven-cheetah-rush-stop-ct-molo-1.jpg",
       "aim_image_url": "/media/lineups/ancient/heaven-cheetah-rush-stop-ct-molo-2.jpg",
       "result_image_url": "/media/lineups/ancient/heaven-cheetah-rush-stop-ct-molo-3.jpg",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
+    },
+    {
+      "title": "Smoke A Main Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT A",
+      "to_callout": "A Main",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De CT A atrás do templo, lança por cima da parede para cair na boca de A Main e travar o execute.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/ancient/a-main-from-big-box-aim.webp",
+      "result_image_url": "/media/lineups/ancient/a-main-from-big-box-result.webp",
+      "position_image_url": "/media/lineups/ancient/a-main-from-big-box-result.webp"
+    },
+    {
+      "title": "Smoke Mid / Elbow (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Logo da Base CT, mira acima da pirâmide central e faz Jumpthrow para smokar a saída de Elbow no Meio.",
+      "tags": [
+        "mid-control",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke B Ramp Entrada (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "B Site",
+      "to_callout": "B Ramp",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Do pilar do Bomb B, tabela na parede da entrada para fechar a visão de B Ramp.",
+      "tags": [
+        "anti-rush"
+      ],
+      "aim_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Top Mid de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Top Mid (Mid).",
+      "position_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/top-mid-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke CT de Outside A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "CT A",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Outside A (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir CT (CT A).",
+      "position_image_url": "/media/lineups/ancient/ct-from-outside-a-result.webp",
+      "aim_image_url": "/media/lineups/ancient/ct-from-outside-a-aim.webp",
+      "result_image_url": "/media/lineups/ancient/ct-from-outside-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Back Alley de Ruins (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Ruins (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Back Alley (A Site).",
+      "position_image_url": "/media/lineups/ancient/back-alley-from-ruins-result.webp",
+      "aim_image_url": "/media/lineups/ancient/back-alley-from-ruins-aim.webp",
+      "result_image_url": "/media/lineups/ancient/back-alley-from-ruins-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Donut Tunnel de Outside A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Donut",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Outside A (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Donut Tunnel (Donut).",
+      "position_image_url": "/media/lineups/ancient/donut-tunnel-from-outside-a-result.webp",
+      "aim_image_url": "/media/lineups/ancient/donut-tunnel-from-outside-a-aim.webp",
+      "result_image_url": "/media/lineups/ancient/donut-tunnel-from-outside-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Temple de Outside A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Temple",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Outside A (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Temple (Temple).",
+      "position_image_url": "/media/lineups/ancient/temple-from-outside-a-result.webp",
+      "aim_image_url": "/media/lineups/ancient/temple-from-outside-a-aim.webp",
+      "result_image_url": "/media/lineups/ancient/temple-from-outside-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke A Stairs de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Stairs (A Site).",
+      "position_image_url": "/media/lineups/ancient/a-stairs-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/ancient/a-stairs-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/a-stairs-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Plat de Outside A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Outside A (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Plat (A Site).",
+      "position_image_url": "/media/lineups/ancient/plat-from-outside-a-result.webp",
+      "aim_image_url": "/media/lineups/ancient/plat-from-outside-a-aim.webp",
+      "result_image_url": "/media/lineups/ancient/plat-from-outside-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Top Mid de Elbow (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Elbow (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Top Mid (Mid).",
+      "position_image_url": "/media/lineups/ancient/top-mid-from-elbow-result.webp",
+      "aim_image_url": "/media/lineups/ancient/top-mid-from-elbow-aim.webp",
+      "result_image_url": "/media/lineups/ancient/top-mid-from-elbow-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Elbow de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Elbow (A Site).",
+      "position_image_url": "/media/lineups/ancient/elbow-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/ancient/elbow-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/elbow-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke B Ramp de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "B Ramp",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir B Ramp (B Ramp).",
+      "position_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/ancient/b-ramp-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
     }
   ]
 }

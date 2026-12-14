@@ -198,5 +198,52 @@ export function MapFloorplanSvg({ mapSlug }: MapFloorplanSvgProps) {
     );
   }
 
+  if (mapSlug === 'overpass') {
+    return (
+      <g className="pointer-events-none">
+        <g fill="#162032" stroke="#334155" strokeWidth="0.65" strokeLinejoin="round">
+          <rect x="36" y="82" width="18" height="14" rx="1.5" />
+          <rect x="28" y="62" width="20" height="16" rx="1.5" />
+          <rect x="16" y="30" width="12" height="36" rx="1.2" />
+          <rect x="38" y="40" width="14" height="18" rx="1.2" />
+          <rect x="26" y="13" width="22" height="18" rx="1.5" fill="#1c273b" />
+          <rect x="46" y="16" width="14" height="14" rx="1" />
+          <rect x="51" y="48" width="12" height="14" rx="1" />
+          <rect x="60" y="27" width="20" height="20" rx="1.5" fill="#1c273b" />
+          <polygon points="70,47 82,56 80,68 68,62" />
+        </g>
+        <g>
+          <rect x="28" y="16" width="14" height="12" rx="1.2" fill="rgba(245, 158, 11, 0.09)" stroke="rgba(245, 158, 11, 0.45)" strokeWidth="0.45" strokeDasharray="1.5 1" />
+          <text x="35" y="23" textAnchor="middle" fill="rgba(245, 158, 11, 0.55)" fontSize="2.8" fontWeight="800" fontFamily="monospace">A SITE</text>
+          <rect x="62" y="30" width="14" height="12" rx="1.2" fill="rgba(245, 158, 11, 0.09)" stroke="rgba(245, 158, 11, 0.45)" strokeWidth="0.45" strokeDasharray="1.5 1" />
+          <text x="69" y="37" textAnchor="middle" fill="rgba(245, 158, 11, 0.55)" fontSize="2.8" fontWeight="800" fontFamily="monospace">B SITE</text>
+        </g>
+      </g>
+    );
+  }
+
+  if (mapSlug === 'cobblestone') {
+    return (
+      <g className="pointer-events-none">
+        <g fill="#162032" stroke="#334155" strokeWidth="0.65" strokeLinejoin="round">
+          <rect x="40" y="82" width="20" height="14" rx="1.5" />
+          <rect x="42" y="10" width="20" height="12" rx="1.5" />
+          <rect x="16" y="22" width="22" height="20" rx="1.5" fill="#1c273b" />
+          <rect x="18" y="45" width="12" height="24" rx="1.2" />
+          <rect x="39" y="40" width="14" height="18" rx="1.2" />
+          <rect x="50" y="48" width="16" height="16" rx="1.2" />
+          <rect x="72" y="44" width="12" height="26" rx="1.2" />
+          <rect x="62" y="20" width="22" height="18" rx="1.5" fill="#1c273b" />
+        </g>
+        <g>
+          <rect x="19" y="25" width="14" height="12" rx="1.2" fill="rgba(245, 158, 11, 0.09)" stroke="rgba(245, 158, 11, 0.45)" strokeWidth="0.45" strokeDasharray="1.5 1" />
+          <text x="26" y="32" textAnchor="middle" fill="rgba(245, 158, 11, 0.55)" fontSize="2.8" fontWeight="800" fontFamily="monospace">B SITE</text>
+          <rect x="65" y="23" width="14" height="12" rx="1.2" fill="rgba(245, 158, 11, 0.09)" stroke="rgba(245, 158, 11, 0.45)" strokeWidth="0.45" strokeDasharray="1.5 1" />
+          <text x="72" y="30" textAnchor="middle" fill="rgba(245, 158, 11, 0.55)" fontSize="2.8" fontWeight="800" fontFamily="monospace">A SITE</text>
+        </g>
+      </g>
+    );
+  }
+
   return null;
 }

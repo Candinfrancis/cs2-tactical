@@ -12,7 +12,7 @@ def analyze_clutches_from_demo(demo: NormalizedDemo) -> dict[str, Any]:
         kills_by_round.setdefault(k.round_num, []).append(k)
 
     team_rosters: dict[str, set[str]] = {"CT": set(), "TR": set()}
-    for p in demo.players.values():
+    for p in demo.players:
         if p.team in team_rosters and p.name:
             team_rosters[p.team].add(p.name)
 

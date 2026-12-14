@@ -129,7 +129,7 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
             className="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-            <span>Buscar Meus Jogos FACEIT</span>
+            <span>Obter os Meus Jogos FACEIT</span>
           </button>
 
           <button
@@ -331,7 +331,7 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
           {!report || report.recent_matches.length === 0 ? (
             <p className="text-xs text-slate-400 bg-hud-bg/70 border border-hud-border rounded-lg p-3">
               Ainda sem jogos sincronizados. Coloca o teu nickname acima e carrega em{' '}
-              <span className="text-orange-300 font-semibold">Buscar Meus Jogos FACEIT</span> (requer <code className="text-slate-200">FACEIT_API_KEY</code> no <code className="text-slate-200">.env</code>).
+              <span className="text-orange-300 font-semibold">Obter os Meus Jogos FACEIT</span> (requer <code className="text-slate-200">FACEIT_API_KEY</code> no <code className="text-slate-200">.env</code>).
             </p>
           ) : (
             <div className="space-y-2">

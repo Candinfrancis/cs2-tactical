@@ -3,7 +3,9 @@
   "callouts": [
     {
       "name_en": "T Spawn",
-      "aliases_en": ["T Base"],
+      "aliases_en": [
+        "T Base"
+      ],
       "name_pt": "Base TR",
       "description_pt": "Zona inicial dos Terroristas; contém o caixote do lixo (trash can) usado para a smoke instantânea da Janela.",
       "radar_x": 88.0,
@@ -13,7 +15,10 @@
     },
     {
       "name_en": "A Ramp",
-      "aliases_en": ["Ramp", "A Main"],
+      "aliases_en": [
+        "Ramp",
+        "A Main"
+      ],
       "name_pt": "Caverna / Rampa A",
       "description_pt": "Entrada principal dos TR para o Bomb A, vindo da Base TR.",
       "radar_x": 70.0,
@@ -23,7 +28,9 @@
     },
     {
       "name_en": "Palace",
-      "aliases_en": ["A Palace"],
+      "aliases_en": [
+        "A Palace"
+      ],
       "name_pt": "Palácio",
       "description_pt": "Corredor elevado à direita da Rampa A com saída por cima do Bomb A.",
       "radar_x": 76.0,
@@ -33,7 +40,9 @@
     },
     {
       "name_en": "Tetris",
-      "aliases_en": ["Boxes A"],
+      "aliases_en": [
+        "Boxes A"
+      ],
       "name_pt": "Tetris",
       "description_pt": "Conjunto de caixas empilhadas logo à saída da Rampa A.",
       "radar_x": 60.0,
@@ -43,7 +52,9 @@
     },
     {
       "name_en": "Sandwich",
-      "aliases_en": ["Sand"],
+      "aliases_en": [
+        "Sand"
+      ],
       "name_pt": "Sanduíche",
       "description_pt": "Canto apertado entre o Tetris e as Escadas (Stairs).",
       "radar_x": 57.0,
@@ -53,7 +64,9 @@
     },
     {
       "name_en": "Stairs",
-      "aliases_en": ["A Stairs"],
+      "aliases_en": [
+        "A Stairs"
+      ],
       "name_pt": "Escadas / Cabecinha",
       "description_pt": "Escada de pedra entre o Bomb A e a ligação para Jungle/Connector.",
       "radar_x": 53.0,
@@ -63,7 +76,9 @@
     },
     {
       "name_en": "Jungle",
-      "aliases_en": ["Jgl"],
+      "aliases_en": [
+        "Jgl"
+      ],
       "name_pt": "Jungle / Selva",
       "description_pt": "Passagem entre a Janela/Base CT e o Bomb A, atrás das Escadas.",
       "radar_x": 42.0,
@@ -73,7 +88,9 @@
     },
     {
       "name_en": "Connector",
-      "aliases_en": ["Con"],
+      "aliases_en": [
+        "Con"
+      ],
       "name_pt": "Ligação / Connector",
       "description_pt": "Escada fechada que liga o Meio diretamente ao Bomb A.",
       "radar_x": 50.0,
@@ -83,7 +100,9 @@
     },
     {
       "name_en": "Firebox",
-      "aliases_en": ["Double Box"],
+      "aliases_en": [
+        "Double Box"
+      ],
       "name_pt": "Firebox / Caixas Duplas",
       "description_pt": "Canto escondido atrás das caixas duplas no canto sul/Palácio do Bomb A.",
       "radar_x": 57.0,
@@ -93,7 +112,9 @@
     },
     {
       "name_en": "Triple",
-      "aliases_en": ["Triple Box"],
+      "aliases_en": [
+        "Triple Box"
+      ],
       "name_pt": "Tripla",
       "description_pt": "Pilha de três caixas no lado oeste do Bomb A virado para CT/Ticket.",
       "radar_x": 51.0,
@@ -103,7 +124,9 @@
     },
     {
       "name_en": "Default A",
-      "aliases_en": ["Default"],
+      "aliases_en": [
+        "Default"
+      ],
       "name_pt": "Default A",
       "description_pt": "Ponto padrão de plant da C4 junto à caixa central do Bomb A.",
       "radar_x": 57.0,
@@ -113,7 +136,10 @@
     },
     {
       "name_en": "Ticket",
-      "aliases_en": ["Ticket Booth", "CT Ticket"],
+      "aliases_en": [
+        "Ticket Booth",
+        "CT Ticket"
+      ],
       "name_pt": "Bilheteria / CT",
       "description_pt": "Cabine na saída da Base CT para o Bomb A.",
       "radar_x": 45.0,
@@ -123,7 +149,9 @@
     },
     {
       "name_en": "CT Spawn",
-      "aliases_en": ["CT Base"],
+      "aliases_en": [
+        "CT Base"
+      ],
       "name_pt": "Base CT",
       "description_pt": "Zona inicial dos Counter-Terrorists entre o Bomb A e o Market do B.",
       "radar_x": 31.0,
@@ -133,7 +161,9 @@
     },
     {
       "name_en": "Top Mid",
-      "aliases_en": ["Top Middle"],
+      "aliases_en": [
+        "Top Middle"
+      ],
       "name_pt": "Topo Meio",
       "description_pt": "Entrada dos TR no Meio junto às caixas de cima.",
       "radar_x": 69.0,
@@ -143,7 +173,10 @@
     },
     {
       "name_en": "Window",
-      "aliases_en": ["Sniper's Nest", "Nest"],
+      "aliases_en": [
+        "Sniper's Nest",
+        "Nest"
+      ],
       "name_pt": "Janela",
       "description_pt": "Posição central elevada dos CTs que controla todo o Meio.",
       "radar_x": 40.0,
@@ -153,7 +186,10 @@
     },
     {
       "name_en": "Short",
-      "aliases_en": ["Catwalk", "Cat"],
+      "aliases_en": [
+        "Catwalk",
+        "Cat"
+      ],
       "name_pt": "L / Catwalk / Short",
       "description_pt": "Passagem elevada do Meio em direção ao Bomb B e Arches.",
       "radar_x": 46.0,
@@ -163,7 +199,9 @@
     },
     {
       "name_en": "Underpass",
-      "aliases_en": ["Under"],
+      "aliases_en": [
+        "Under"
+      ],
       "name_pt": "Subsolo / Under",
       "description_pt": "Túnel inferior que liga o Meio aos Apartamentos do B e dá acesso à Janela por baixo.",
       "radar_x": 50.0,
@@ -173,7 +211,10 @@
     },
     {
       "name_en": "B Apartments",
-      "aliases_en": ["B Apps", "Apps"],
+      "aliases_en": [
+        "B Apps",
+        "Apps"
+      ],
       "name_pt": "Apartamentos B / Tapete",
       "description_pt": "Corredor interior no topo do mapa que leva os TR ao Bomb B.",
       "radar_x": 37.0,
@@ -183,7 +224,9 @@
     },
     {
       "name_en": "Van",
-      "aliases_en": ["Car B"],
+      "aliases_en": [
+        "Car B"
+      ],
       "name_pt": "Carrinha / Van",
       "description_pt": "Carrinha branca estacionada por baixo da saída dos Apartamentos no Bomb B.",
       "radar_x": 18.0,
@@ -193,7 +236,9 @@
     },
     {
       "name_en": "Bench",
-      "aliases_en": ["B Bench"],
+      "aliases_en": [
+        "B Bench"
+      ],
       "name_pt": "Banco",
       "description_pt": "Banco de madeira no fundo esquerdo do Bomb B encostado à parede traseira.",
       "radar_x": 14.0,
@@ -203,7 +248,9 @@
     },
     {
       "name_en": "Market",
-      "aliases_en": ["Kitchen"],
+      "aliases_en": [
+        "Kitchen"
+      ],
       "name_pt": "Mercado / Cozinha",
       "description_pt": "Loja entre a Base CT e o Bomb B, com janela e porta viradas para o site.",
       "radar_x": 22.0,
@@ -213,7 +260,10 @@
     },
     {
       "name_en": "Edward",
-      "aliases_en": ["Forest", "Jail"],
+      "aliases_en": [
+        "Forest",
+        "Jail"
+      ],
       "name_pt": "Edward / Jaula",
       "description_pt": "Canto rebaixado à esquerda de quem sai do Short/Arches para o Bomb B.",
       "radar_x": 31.0,
@@ -235,7 +285,11 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-CNHBVX6J-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-CNHBVX6J-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-CNHBVX6J-3.webp",
-      "tags": ["mid-control", "essential", "execute"]
+      "tags": [
+        "mid-control",
+        "essential",
+        "execute"
+      ]
     },
     {
       "title": "Smoke Stairs (Execute A - Telhado Rampa)",
@@ -249,7 +303,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-VPcUtv9M-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-VPcUtv9M-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-VPcUtv9M-3.webp",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Jungle / Connector (Execute A)",
@@ -263,7 +320,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-28mA0VRX-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-28mA0VRX-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-28mA0VRX-3.webp",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Connector (Execute A)",
@@ -277,7 +337,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-cmY6budT-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-cmY6budT-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-cmY6budT-3.webp",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke CT Ticket (Execute A)",
@@ -291,7 +354,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-ObhYiqd_-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-ObhYiqd_-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-ObhYiqd_-3.webp",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Molotov Firebox / Default (de Tetris)",
@@ -305,7 +371,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-AHuEUUkd-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-AHuEUUkd-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-AHuEUUkd-3.webp",
-      "tags": ["a-execute", "clear-angle"]
+      "tags": [
+        "a-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "Smoke Janela do Mercado (Execute B)",
@@ -319,7 +388,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-1LAlb281-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-1LAlb281-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-1LAlb281-3.webp",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Porta do Mercado (Execute B)",
@@ -333,7 +405,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-FazQHpP6-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-FazQHpP6-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-FazQHpP6-3.webp",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Short / Catwalk (Controlo Meio)",
@@ -347,7 +422,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-kvzR8Vki-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-kvzR8Vki-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-kvzR8Vki-3.webp",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Connector (do Topo Meio)",
@@ -361,7 +439,10 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-MT6lgl2_-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-MT6lgl2_-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-MT6lgl2_-3.webp",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Underpass / Rats (Controlo Meio)",
@@ -375,7 +456,239 @@
       "position_image_url": "/media/lineups/mirage/de_mirage-48i_e4_P-1.webp",
       "aim_image_url": "/media/lineups/mirage/de_mirage-48i_e4_P-2.webp",
       "result_image_url": "/media/lineups/mirage/de_mirage-48i_e4_P-3.webp",
-      "tags": ["mid-control"]
+      "tags": [
+        "mid-control"
+      ]
+    },
+    {
+      "title": "Smoke A Ramp Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Ticket",
+      "to_callout": "A Ramp",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Ticket/CT Spawn, tabela na parede lateral de A Ramp para fechar a entrada principal dos TR.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/mirage/a-ramp-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/mirage/a-ramp-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/mirage/a-ramp-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Palace Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Stairs",
+      "to_callout": "Palace",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Stairs/Jungle, lança diretamente para a boca do Palácio para anular o awper ou lurker TR.",
+      "tags": [
+        "a-defense"
+      ],
+      "aim_image_url": "/media/lineups/mirage/palace-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/mirage/palace-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/mirage/palace-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Apartamentos B (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Van",
+      "to_callout": "B Apartments",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De trás da Van no Bomb B, lança para a janela de Apartamentos B para travar o rush B.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-aim.webp",
+      "result_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-result.webp",
+      "position_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-result.webp"
+    },
+    {
+      "title": "Smoke Ticket Booth de Tetris (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Tetris",
+      "to_callout": "Ticket",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Tetris (Tetris), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Ticket Booth (Ticket).",
+      "position_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-result.webp",
+      "aim_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-aim.webp",
+      "result_image_url": "/media/lineups/mirage/ticket-booth-from-tetris-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Top Mid de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Top Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Top Mid (Top Mid).",
+      "position_image_url": "/media/lineups/mirage/top-mid-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/mirage/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/mirage/top-mid-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Catwalk de Top Mid (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Top Mid",
+      "to_callout": "Short",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Top Mid (Top Mid), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Catwalk (Short).",
+      "position_image_url": "/media/lineups/mirage/catwalk-from-top-mid-result.webp",
+      "aim_image_url": "/media/lineups/mirage/catwalk-from-top-mid-aim.webp",
+      "result_image_url": "/media/lineups/mirage/catwalk-from-top-mid-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Market Window de Back Alley (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Window",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Back Alley (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Market Window (Window).",
+      "position_image_url": "/media/lineups/mirage/market-window-from-back-alley-result.webp",
+      "aim_image_url": "/media/lineups/mirage/market-window-from-back-alley-aim.webp",
+      "result_image_url": "/media/lineups/mirage/market-window-from-back-alley-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Ticket Booth de A Ramp (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Ramp",
+      "to_callout": "Ticket",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De A Ramp (A Ramp), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Ticket Booth (Ticket).",
+      "position_image_url": "/media/lineups/mirage/ticket-booth-from-a-ramp-result.webp",
+      "aim_image_url": "/media/lineups/mirage/ticket-booth-from-a-ramp-aim.webp",
+      "result_image_url": "/media/lineups/mirage/ticket-booth-from-a-ramp-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Jungle de Tetris (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Tetris",
+      "to_callout": "Jungle",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Tetris (Tetris), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Jungle (Jungle).",
+      "position_image_url": "/media/lineups/mirage/jungle-from-tetris-result.webp",
+      "aim_image_url": "/media/lineups/mirage/jungle-from-tetris-aim.webp",
+      "result_image_url": "/media/lineups/mirage/jungle-from-tetris-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Market Door de Back Alley (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Market",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Back Alley (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Market Door (Market).",
+      "position_image_url": "/media/lineups/mirage/market-door-from-back-alley-result.webp",
+      "aim_image_url": "/media/lineups/mirage/market-door-from-back-alley-aim.webp",
+      "result_image_url": "/media/lineups/mirage/market-door-from-back-alley-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Palace de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "Palace",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Palace (Palace).",
+      "position_image_url": "/media/lineups/mirage/palace-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/mirage/palace-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/mirage/palace-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Left Arch de Back Alley (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Top Mid",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Back Alley (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Left Arch (Top Mid).",
+      "position_image_url": "/media/lineups/mirage/left-arch-from-back-alley-result.webp",
+      "aim_image_url": "/media/lineups/mirage/left-arch-from-back-alley-aim.webp",
+      "result_image_url": "/media/lineups/mirage/left-arch-from-back-alley-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Palace de Outside Market (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Market",
+      "to_callout": "Palace",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Outside Market (Market), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Palace (Palace).",
+      "position_image_url": "/media/lineups/mirage/palace-from-outside-market-result.webp",
+      "aim_image_url": "/media/lineups/mirage/palace-from-outside-market-aim.webp",
+      "result_image_url": "/media/lineups/mirage/palace-from-outside-market-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
     }
   ]
 }

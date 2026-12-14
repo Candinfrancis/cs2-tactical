@@ -3,7 +3,9 @@
   "callouts": [
     {
       "name_en": "T Spawn",
-      "aliases_en": ["T Base"],
+      "aliases_en": [
+        "T Base"
+      ],
       "name_pt": "Base TR",
       "description_pt": "Zona inicial dos Terroristas com saída para T Ramp (Meio/Banana) e Second Mid.",
       "radar_x": 10.0,
@@ -13,7 +15,9 @@
     },
     {
       "name_en": "Banana",
-      "aliases_en": ["B Ramp"],
+      "aliases_en": [
+        "B Ramp"
+      ],
       "name_pt": "Banana",
       "description_pt": "Corredor curvo e estreito que liga a Base TR ao Bomb B.",
       "radar_x": 46.0,
@@ -23,7 +27,10 @@
     },
     {
       "name_en": "Car",
-      "aliases_en": ["Half Wall", "Logs"],
+      "aliases_en": [
+        "Half Wall",
+        "Logs"
+      ],
       "name_pt": "Carro / Mureta",
       "description_pt": "Zona superior da Banana junto à mureta de pedra e barraca.",
       "radar_x": 50.0,
@@ -33,7 +40,9 @@
     },
     {
       "name_en": "Sandbags",
-      "aliases_en": ["Bags"],
+      "aliases_en": [
+        "Bags"
+      ],
       "name_pt": "Sacos de Areia",
       "description_pt": "Canto à esquerda no topo da Banana atrás dos sacos de areia.",
       "radar_x": 50.0,
@@ -43,7 +52,10 @@
     },
     {
       "name_en": "Coffins",
-      "aliases_en": ["Spools", "Church"],
+      "aliases_en": [
+        "Spools",
+        "Church"
+      ],
       "name_pt": "Caixão / Igreja",
       "description_pt": "Caixotes no fundo do Bomb B junto à entrada das Ruínas/Igreja.",
       "radar_x": 57.0,
@@ -53,7 +65,11 @@
     },
     {
       "name_en": "CT B",
-      "aliases_en": ["CT", "Construction", "Speedway"],
+      "aliases_en": [
+        "CT",
+        "Construction",
+        "Speedway"
+      ],
       "name_pt": "Entrada CT do B / Construção",
       "description_pt": "Entrada principal dos CTs para o Bomb B vindo da Base CT.",
       "radar_x": 66.0,
@@ -63,7 +79,9 @@
     },
     {
       "name_en": "CT Spawn",
-      "aliases_en": ["CT Base"],
+      "aliases_en": [
+        "CT Base"
+      ],
       "name_pt": "Base CT",
       "description_pt": "Zona inicial dos Counter-Terrorists no canto superior direito do mapa.",
       "radar_x": 89.0,
@@ -73,7 +91,10 @@
     },
     {
       "name_en": "Newbox",
-      "aliases_en": ["Tribox", "First Oranges"],
+      "aliases_en": [
+        "Tribox",
+        "First Oranges"
+      ],
       "name_pt": "Newbox / Primeira Caixa",
       "description_pt": "Caixa grande no canto esquerdo do Bomb B onde os CTs se escondem contra executes.",
       "radar_x": 43.0,
@@ -83,7 +104,9 @@
     },
     {
       "name_en": "Dark",
-      "aliases_en": ["Emo"],
+      "aliases_en": [
+        "Emo"
+      ],
       "name_pt": "Escuro / Emo",
       "description_pt": "Canto escuro atrás da fonte/Newbox no fundo esquerdo do Bomb B.",
       "radar_x": 43.0,
@@ -93,7 +116,9 @@
     },
     {
       "name_en": "Fountain",
-      "aliases_en": ["B Site"],
+      "aliases_en": [
+        "B Site"
+      ],
       "name_pt": "Fonte (Bomb B)",
       "description_pt": "Fonte central no meio do Bomb B, usada para jogar around-the-pillar em pós-plant.",
       "radar_x": 48.0,
@@ -103,7 +128,9 @@
     },
     {
       "name_en": "Mid",
-      "aliases_en": ["Middle"],
+      "aliases_en": [
+        "Middle"
+      ],
       "name_pt": "Meio",
       "description_pt": "Avenida principal entre a Base TR e a bifurcação para Short/Long (Brackets).",
       "radar_x": 54.0,
@@ -113,7 +140,10 @@
     },
     {
       "name_en": "Second Mid",
-      "aliases_en": ["Alt Mid", "2nd Mid"],
+      "aliases_en": [
+        "Alt Mid",
+        "2nd Mid"
+      ],
       "name_pt": "Meio Falso / Segundo Meio",
       "description_pt": "Rua paralela ao Meio que leva aos Apartamentos do A e à ligação para o Meio.",
       "radar_x": 44.0,
@@ -123,7 +153,9 @@
     },
     {
       "name_en": "Boiler",
-      "aliases_en": ["A Boiler"],
+      "aliases_en": [
+        "A Boiler"
+      ],
       "name_pt": "Caldeira / Boiler",
       "description_pt": "Sala pequena com escadas que liga o Meio/Short aos Apartamentos do A.",
       "radar_x": 63.0,
@@ -133,7 +165,10 @@
     },
     {
       "name_en": "Short A",
-      "aliases_en": ["Lane", "A Short"],
+      "aliases_en": [
+        "Lane",
+        "A Short"
+      ],
       "name_pt": "Short A / Curta",
       "description_pt": "Entrada sul a partir do Meio para o Bomb A, passando por fora dos Apartamentos.",
       "radar_x": 73.0,
@@ -143,7 +178,10 @@
     },
     {
       "name_en": "Long A",
-      "aliases_en": ["Arch Side", "A Long"],
+      "aliases_en": [
+        "Arch Side",
+        "A Long"
+      ],
       "name_pt": "Long A / Arco",
       "description_pt": "Entrada norte a partir do Meio em direção ao Arco e Biblioteca.",
       "radar_x": 70.0,
@@ -153,7 +191,9 @@
     },
     {
       "name_en": "Arch",
-      "aliases_en": ["A Arch"],
+      "aliases_en": [
+        "A Arch"
+      ],
       "name_pt": "Arco",
       "description_pt": "Passagem em arco no topo do Long A que liga diretamente à Base CT e Biblioteca.",
       "radar_x": 78.0,
@@ -163,7 +203,9 @@
     },
     {
       "name_en": "Library",
-      "aliases_en": ["Lib"],
+      "aliases_en": [
+        "Lib"
+      ],
       "name_pt": "Biblioteca",
       "description_pt": "Sala no canto direito do Bomb A ligada ao Arco e Base CT.",
       "radar_x": 91.0,
@@ -173,7 +215,9 @@
     },
     {
       "name_en": "Moto",
-      "aliases_en": ["Bike"],
+      "aliases_en": [
+        "Bike"
+      ],
       "name_pt": "Moto",
       "description_pt": "Zona junto à mota entre Long A, Biblioteca e o Bomb A.",
       "radar_x": 87.0,
@@ -183,7 +227,10 @@
     },
     {
       "name_en": "Pit",
-      "aliases_en": ["A Pit", "Mini Pit"],
+      "aliases_en": [
+        "A Pit",
+        "Mini Pit"
+      ],
       "name_pt": "Areia / Pit",
       "description_pt": "Fosso no canto inferior direito do Bomb A por baixo da Varanda dos Apartamentos.",
       "radar_x": 89.0,
@@ -193,7 +240,10 @@
     },
     {
       "name_en": "Apartments A",
-      "aliases_en": ["Apps", "Halls"],
+      "aliases_en": [
+        "Apps",
+        "Halls"
+      ],
       "name_pt": "Apartamentos A / Tapete",
       "description_pt": "Interior da casa que dá acesso à Varanda (Balcony) sobre o Bomb A.",
       "radar_x": 73.0,
@@ -203,7 +253,9 @@
     },
     {
       "name_en": "Balcony",
-      "aliases_en": ["Balc"],
+      "aliases_en": [
+        "Balc"
+      ],
       "name_pt": "Varanda",
       "description_pt": "Varanda elevada na saída dos Apartamentos com vista direta para o Pit e Bomb A.",
       "radar_x": 81.0,
@@ -213,7 +265,9 @@
     },
     {
       "name_en": "Graveyard",
-      "aliases_en": ["GY"],
+      "aliases_en": [
+        "GY"
+      ],
       "name_pt": "Cemitério",
       "description_pt": "Plataforma elevada atrás do Pit com grades metálicas.",
       "radar_x": 90.0,
@@ -235,7 +289,10 @@
       "position_image_url": "/media/lineups/inferno/church-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/church-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/church-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke CT B (Execute B - Banana)",
@@ -249,7 +306,10 @@
       "position_image_url": "/media/lineups/inferno/ct-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/ct-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/ct-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Molotov Newbox (Execute B - de Car)",
@@ -263,7 +323,10 @@
       "position_image_url": "/media/lineups/inferno/first-t-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/first-t-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/first-t-molo-3.jpg",
-      "tags": ["b-execute", "clear-angle"]
+      "tags": [
+        "b-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "HE Combo CT B (Execute B)",
@@ -277,7 +340,10 @@
       "position_image_url": "/media/lineups/inferno/ct-combo-1-t-nade-1.jpg",
       "aim_image_url": "/media/lineups/inferno/ct-combo-1-t-nade-2.jpg",
       "result_image_url": "",
-      "tags": ["b-execute", "damage"]
+      "tags": [
+        "b-execute",
+        "damage"
+      ]
     },
     {
       "title": "Smoke Moto (Execute A - do Meio)",
@@ -291,7 +357,10 @@
       "position_image_url": "/media/lineups/inferno/moto-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/moto-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/moto-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Long A / Biblioteca (Execute A)",
@@ -305,7 +374,10 @@
       "position_image_url": "/media/lineups/inferno/long-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/long-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/long-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Pit & MiniPit (Execute A)",
@@ -319,7 +391,10 @@
       "position_image_url": "/media/lineups/inferno/pit-minipit-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/pit-minipit-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/pit-minipit-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Pop-Flash Boiler / Short A",
@@ -333,7 +408,10 @@
       "position_image_url": "/media/lineups/inferno/boiler-short-pop-t-flash-1.jpg",
       "aim_image_url": "/media/lineups/inferno/boiler-short-pop-t-flash-2.jpg",
       "result_image_url": "",
-      "tags": ["a-execute", "flash"]
+      "tags": [
+        "a-execute",
+        "flash"
+      ]
     },
     {
       "title": "Molotov Banana Fundo (CT Anti-Rush)",
@@ -347,7 +425,10 @@
       "position_image_url": "/media/lineups/inferno/early-banana-barrels-ct-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/early-banana-barrels-ct-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/early-banana-barrels-ct-molo-3.jpg",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
     },
     {
       "title": "Flash Retake Banana (CT)",
@@ -361,7 +442,10 @@
       "position_image_url": "/media/lineups/inferno/retake-banana-ct-flash-1.jpg",
       "aim_image_url": "/media/lineups/inferno/retake-banana-ct-flash-2.jpg",
       "result_image_url": "",
-      "tags": ["ct-default", "retake"]
+      "tags": [
+        "ct-default",
+        "retake"
+      ]
     },
     {
       "title": "Smoke Long para Split Arch (TR)",
@@ -375,7 +459,10 @@
       "position_image_url": "/media/lineups/inferno/long-for-arch-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/inferno/long-for-arch-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/inferno/long-for-arch-t-smoke-3.jpg",
-      "tags": ["a-execute", "split"]
+      "tags": [
+        "a-execute",
+        "split"
+      ]
     },
     {
       "title": "Flash Short A (TR)",
@@ -389,7 +476,10 @@
       "position_image_url": "/media/lineups/inferno/short-t-flash-1.jpg",
       "aim_image_url": "/media/lineups/inferno/short-t-flash-2.jpg",
       "result_image_url": "",
-      "tags": ["a-execute", "flash"]
+      "tags": [
+        "a-execute",
+        "flash"
+      ]
     },
     {
       "title": "Flash Entrada Bomb A (TR)",
@@ -403,7 +493,10 @@
       "position_image_url": "/media/lineups/inferno/site-t-flash-1.jpg",
       "aim_image_url": "/media/lineups/inferno/site-t-flash-2.jpg",
       "result_image_url": "",
-      "tags": ["a-execute", "flash"]
+      "tags": [
+        "a-execute",
+        "flash"
+      ]
     },
     {
       "title": "Molotov Short / Pátio (TR)",
@@ -417,7 +510,10 @@
       "position_image_url": "/media/lineups/inferno/short-patio-t-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/short-patio-t-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/short-patio-t-molo-3.jpg",
-      "tags": ["a-execute", "clear-angle"]
+      "tags": [
+        "a-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "Molotov Caixa Escondida Site A (TR)",
@@ -431,7 +527,10 @@
       "position_image_url": "/media/lineups/inferno/site-hide-box-t-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/site-hide-box-t-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/site-hide-box-t-molo-3.jpg",
-      "tags": ["a-execute", "clear-angle"]
+      "tags": [
+        "a-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "Molotov Default Plant A (TR)",
@@ -445,7 +544,10 @@
       "position_image_url": "/media/lineups/inferno/default-plant-t-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/default-plant-t-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/default-plant-t-molo-3.jpg",
-      "tags": ["a-execute", "post-plant"]
+      "tags": [
+        "a-execute",
+        "post-plant"
+      ]
     },
     {
       "title": "Molotov Triples / Oranges B (TR)",
@@ -459,7 +561,10 @@
       "position_image_url": "/media/lineups/inferno/triples-t-molo-1.jpg",
       "aim_image_url": "/media/lineups/inferno/triples-t-molo-2.jpg",
       "result_image_url": "/media/lineups/inferno/triples-t-molo-3.jpg",
-      "tags": ["b-execute", "clear-angle"]
+      "tags": [
+        "b-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "HE Combo 2 CT B (TR)",
@@ -473,7 +578,256 @@
       "position_image_url": "/media/lineups/inferno/ct-combo-2-t-nade-1.jpg",
       "aim_image_url": "/media/lineups/inferno/ct-combo-2-t-nade-2.jpg",
       "result_image_url": "",
-      "tags": ["b-execute", "damage"]
+      "tags": [
+        "b-execute",
+        "damage"
+      ]
+    },
+    {
+      "title": "Smoke Banana / Fundo (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT B",
+      "to_callout": "Banana",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao cruzar de CT Spawn para B, lança em corrida por cima da parede de madeira para cair na entrada da Banana.",
+      "tags": [
+        "banana-control",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/inferno/ct-from-banana-aim.webp",
+      "result_image_url": "/media/lineups/inferno/ct-from-banana-result.webp",
+      "position_image_url": "/media/lineups/inferno/ct-from-banana-result.webp"
+    },
+    {
+      "title": "Smoke Mid Profunda (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Arch",
+      "to_callout": "Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Arch/Meio CT, lança para a rampa de Mid para atrasar o avanço TR pelo Meio e Second Mid.",
+      "tags": [
+        "mid-control"
+      ],
+      "aim_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Arch de Second Mid (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Second Mid",
+      "to_callout": "Arch",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Da esquina de Second Mid antes da ponte, mira acima do telhado da casa amarela e faz Jumpthrow para fechar Arch.",
+      "tags": [
+        "a-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/inferno/arches-from-alt-mid-aim.webp",
+      "result_image_url": "/media/lineups/inferno/arches-from-alt-mid-result.webp",
+      "position_image_url": "/media/lineups/inferno/arches-from-alt-mid-result.webp"
+    },
+    {
+      "title": "Smoke Varanda / Balcony (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Second Mid",
+      "to_callout": "Balcony",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Second Mid junto à caixa, lança para a varanda de Apartamentos A para bloquear o ângulo de Pit/Balcony.",
+      "tags": [
+        "a-execute"
+      ],
+      "aim_image_url": "/media/lineups/inferno/ct-from-banana-aim.webp",
+      "result_image_url": "/media/lineups/inferno/ct-from-banana-result.webp",
+      "position_image_url": "/media/lineups/inferno/ct-from-banana-result.webp"
+    },
+    {
+      "title": "Smoke CT de Banana (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Banana",
+      "to_callout": "CT B",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Banana (Banana), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir CT (CT B).",
+      "position_image_url": "/media/lineups/inferno/ct-from-banana-result.webp",
+      "aim_image_url": "/media/lineups/inferno/ct-from-banana-aim.webp",
+      "result_image_url": "/media/lineups/inferno/ct-from-banana-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Coffins de Half-Wall (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Coffins",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Half-Wall (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Coffins (Coffins).",
+      "position_image_url": "/media/lineups/inferno/coffins-from-half-wall-a-result.webp",
+      "aim_image_url": "/media/lineups/inferno/coffins-from-half-wall-a-aim.webp",
+      "result_image_url": "/media/lineups/inferno/coffins-from-half-wall-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Arches de Alt Mid (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Second Mid",
+      "to_callout": "Arch",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Alt Mid (Second Mid), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Arches (Arch).",
+      "position_image_url": "/media/lineups/inferno/arches-from-alt-mid-result.webp",
+      "aim_image_url": "/media/lineups/inferno/arches-from-alt-mid-aim.webp",
+      "result_image_url": "/media/lineups/inferno/arches-from-alt-mid-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke CT de Car (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Car",
+      "to_callout": "CT B",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Car (Car), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir CT (CT B).",
+      "position_image_url": "/media/lineups/inferno/ct-from-car-result.webp",
+      "aim_image_url": "/media/lineups/inferno/ct-from-car-aim.webp",
+      "result_image_url": "/media/lineups/inferno/ct-from-car-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke CT de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "CT B",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir CT (CT B).",
+      "position_image_url": "/media/lineups/inferno/ct-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/inferno/ct-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/inferno/ct-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke B Site de Banana (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Banana",
+      "to_callout": "Fountain",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Banana (Banana), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir B Site (Fountain).",
+      "position_image_url": "/media/lineups/inferno/b-site-from-banana-result.webp",
+      "aim_image_url": "/media/lineups/inferno/b-site-from-banana-aim.webp",
+      "result_image_url": "/media/lineups/inferno/b-site-from-banana-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Moto de Alt-Mid (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Mid",
+      "to_callout": "Moto",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Alt-Mid (Mid), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Moto (Moto).",
+      "position_image_url": "/media/lineups/inferno/moto-from-alt-mid-result.webp",
+      "aim_image_url": "/media/lineups/inferno/moto-from-alt-mid-aim.webp",
+      "result_image_url": "/media/lineups/inferno/moto-from-alt-mid-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Moto de Pit (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Pit",
+      "to_callout": "Moto",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Pit (Pit), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Moto (Moto).",
+      "position_image_url": "/media/lineups/inferno/moto-from-pit-result.webp",
+      "aim_image_url": "/media/lineups/inferno/moto-from-pit-aim.webp",
+      "result_image_url": "/media/lineups/inferno/moto-from-pit-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Top Mid de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Top Mid (Mid).",
+      "position_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/inferno/top-mid-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Arches de Mid (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Mid",
+      "to_callout": "Arch",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Mid (Mid), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Arches (Arch).",
+      "position_image_url": "/media/lineups/inferno/arches-from-mid-result.webp",
+      "aim_image_url": "/media/lineups/inferno/arches-from-mid-aim.webp",
+      "result_image_url": "/media/lineups/inferno/arches-from-mid-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
     }
   ]
 }

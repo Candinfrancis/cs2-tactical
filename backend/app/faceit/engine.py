@@ -111,7 +111,7 @@ def recommend_map_veto(
     map_pool: list[str] | None = None,
 ) -> dict[str, Any]:
     """Recommends bans (enemy best - our worst) and picks (our best - enemy worst)."""
-    pool = map_pool or ["mirage", "inferno", "dust2", "nuke", "ancient", "anubis", "vertigo"]
+    pool = map_pool or ["anubis", "ancient", "dust2", "inferno", "mirage", "nuke", "overpass"]
     scored = []
     for m in pool:
         ours = float(our_winrates.get(m, 50.0))

@@ -1,17 +1,140 @@
 {
   "map_slug": "nuke",
   "callouts": [
-    { "name_en": "T Spawn", "aliases_en": ["T Base"], "name_pt": "Base TR", "description_pt": "Zona inicial dos Terroristas na extremidade esquerda.", "radar_x": 19.0, "radar_y": 55.0, "side_relevance": "TR", "tip_pt": "Prepara logo as smokes da parede de Outside (Red/Secret/Garage)." },
-    { "name_en": "CT Spawn", "aliases_en": ["CT Base"], "name_pt": "Base CT", "description_pt": "Zona inicial dos CTs à direita do mapa.", "radar_x": 82.0, "radar_y": 46.0, "side_relevance": "CT", "tip_pt": "Rotação rápida para Outside (Garage), Heaven ou Ramp." },
-    { "name_en": "Lobby", "aliases_en": ["T Lobby"], "name_pt": "Lobby", "description_pt": "Interior principal dos TR que dá acesso a Hut, Squeaky e Ramp.", "radar_x": 47.0, "radar_y": 53.0, "side_relevance": "TR", "tip_pt": "Ponto de coordenação para rushes A (Hut + Squeaky) ou pressão Ramp." },
-    { "name_en": "Hut", "aliases_en": ["Caseta"], "name_pt": "Caseta / Hut", "description_pt": "Cabine interior entre Lobby e o Bomb A.", "radar_x": 54.0, "radar_y": 54.0, "side_relevance": "BOTH", "tip_pt": "De CT, molotov na saída da Caseta trava o rush A." },
-    { "name_en": "Squeaky", "aliases_en": ["Single Door", "Door"], "name_pt": "Porta / Squeaky", "description_pt": "Porta metálica barulhenta entre Lobby e o Bomb A.", "radar_x": 54.0, "radar_y": 59.0, "side_relevance": "BOTH", "tip_pt": "HE/Molotov de CT na porta pune imediatamente qualquer rush." },
-    { "name_en": "A Site", "aliases_en": ["Bomb A"], "name_pt": "Bomb A", "description_pt": "Site superior central com os dois silos nucleares.", "radar_x": 58.0, "radar_y": 50.0, "side_relevance": "BOTH", "tip_pt": "Controla Heaven e Top Hut antes de plantar no A." },
-    { "name_en": "Heaven", "aliases_en": ["A Heaven"], "name_pt": "Heaven", "description_pt": "Passarela elevada dos CTs no lado direito do Bomb A.", "radar_x": 65.0, "radar_y": 47.0, "side_relevance": "CT", "tip_pt": "Pop-flash ou smoke para neutralizar o jogador em Heaven." },
-    { "name_en": "Outside", "aliases_en": ["Yard", "Red"], "name_pt": "Fora / Outside / Red", "description_pt": "Pátio exterior aberto na parte inferior do mapa junto ao contentor vermelho.", "radar_x": 57.0, "radar_y": 71.0, "side_relevance": "BOTH", "tip_pt": "A parede de smokes em Outside permite descer Secret para o B." },
-    { "name_en": "Garage", "aliases_en": ["CT Garage"], "name_pt": "Garagem", "description_pt": "Garagem grande dos CTs no canto inferior direito de Outside.", "radar_x": 73.0, "radar_y": 68.0, "side_relevance": "CT", "tip_pt": "Smoke na Garagem anula o AWP CT de Outside." },
-    { "name_en": "Secret", "aliases_en": ["B Secret"], "name_pt": "Secreta / Secret", "description_pt": "Escadas subterrâneas no fundo direito de Outside que levam ao Bomb B.", "radar_x": 68.0, "radar_y": 73.0, "side_relevance": "BOTH", "tip_pt": "Com smokes em Red/Outside consegues cruzar para Secret sem ser visto." },
-    { "name_en": "Ramp", "aliases_en": ["Radio"], "name_pt": "Rampa", "description_pt": "Rampa interior a norte do Bomb A que desce para o Bomb B.", "radar_x": 57.0, "radar_y": 35.0, "side_relevance": "BOTH", "tip_pt": "Ganhar Rampa garante controlo direto do Bomb B." }
+    {
+      "name_en": "T Spawn",
+      "aliases_en": [
+        "T Base"
+      ],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas na extremidade esquerda.",
+      "radar_x": 19.0,
+      "radar_y": 55.0,
+      "side_relevance": "TR",
+      "tip_pt": "Prepara logo as smokes da parede de Outside (Red/Secret/Garage)."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": [
+        "CT Base"
+      ],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos CTs à direita do mapa.",
+      "radar_x": 82.0,
+      "radar_y": 46.0,
+      "side_relevance": "CT",
+      "tip_pt": "Rotação rápida para Outside (Garage), Heaven ou Ramp."
+    },
+    {
+      "name_en": "Lobby",
+      "aliases_en": [
+        "T Lobby"
+      ],
+      "name_pt": "Lobby",
+      "description_pt": "Interior principal dos TR que dá acesso a Hut, Squeaky e Ramp.",
+      "radar_x": 47.0,
+      "radar_y": 53.0,
+      "side_relevance": "TR",
+      "tip_pt": "Ponto de coordenação para rushes A (Hut + Squeaky) ou pressão Ramp."
+    },
+    {
+      "name_en": "Hut",
+      "aliases_en": [
+        "Caseta"
+      ],
+      "name_pt": "Caseta / Hut",
+      "description_pt": "Cabine interior entre Lobby e o Bomb A.",
+      "radar_x": 54.0,
+      "radar_y": 54.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De CT, molotov na saída da Caseta trava o rush A."
+    },
+    {
+      "name_en": "Squeaky",
+      "aliases_en": [
+        "Single Door",
+        "Door"
+      ],
+      "name_pt": "Porta / Squeaky",
+      "description_pt": "Porta metálica barulhenta entre Lobby e o Bomb A.",
+      "radar_x": 54.0,
+      "radar_y": 59.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "HE/Molotov de CT na porta pune imediatamente qualquer rush."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": [
+        "Bomb A"
+      ],
+      "name_pt": "Bomb A",
+      "description_pt": "Site superior central com os dois silos nucleares.",
+      "radar_x": 58.0,
+      "radar_y": 50.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controla Heaven e Top Hut antes de plantar no A."
+    },
+    {
+      "name_en": "Heaven",
+      "aliases_en": [
+        "A Heaven"
+      ],
+      "name_pt": "Heaven",
+      "description_pt": "Passarela elevada dos CTs no lado direito do Bomb A.",
+      "radar_x": 65.0,
+      "radar_y": 47.0,
+      "side_relevance": "CT",
+      "tip_pt": "Pop-flash ou smoke para neutralizar o jogador em Heaven."
+    },
+    {
+      "name_en": "Outside",
+      "aliases_en": [
+        "Yard",
+        "Red"
+      ],
+      "name_pt": "Fora / Outside / Red",
+      "description_pt": "Pátio exterior aberto na parte inferior do mapa junto ao contentor vermelho.",
+      "radar_x": 57.0,
+      "radar_y": 71.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "A parede de smokes em Outside permite descer Secret para o B."
+    },
+    {
+      "name_en": "Garage",
+      "aliases_en": [
+        "CT Garage"
+      ],
+      "name_pt": "Garagem",
+      "description_pt": "Garagem grande dos CTs no canto inferior direito de Outside.",
+      "radar_x": 73.0,
+      "radar_y": 68.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke na Garagem anula o AWP CT de Outside."
+    },
+    {
+      "name_en": "Secret",
+      "aliases_en": [
+        "B Secret"
+      ],
+      "name_pt": "Secreta / Secret",
+      "description_pt": "Escadas subterrâneas no fundo direito de Outside que levam ao Bomb B.",
+      "radar_x": 68.0,
+      "radar_y": 73.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Com smokes em Red/Outside consegues cruzar para Secret sem ser visto."
+    },
+    {
+      "name_en": "Ramp",
+      "aliases_en": [
+        "Radio"
+      ],
+      "name_pt": "Rampa",
+      "description_pt": "Rampa interior a norte do Bomb A que desce para o Bomb B.",
+      "radar_x": 57.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Ganhar Rampa garante controlo direto do Bomb B."
+    }
   ],
   "lineups": [
     {
@@ -24,9 +147,12 @@
       "difficulty": "EASY",
       "instructions_pt": "Da zona inicial (imagem 1), alinha a mira (imagem 2) e faz Jumpthrow para fechar a Garagem CT.",
       "position_image_url": "/media/lineups/nuke/garage-t-smoke-1.jpg",
-      "aim_image_url": "/media/lineups/nuke/garage-t-smoke-2.jpg",
-      "result_image_url": "",
-      "tags": ["outside", "essential"]
+      "aim_image_url": "/media/lineups/nuke/garage-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/garage-from-under-silo-result.webp",
+      "tags": [
+        "outside",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Red Outside Peek (TR)",
@@ -40,7 +166,10 @@
       "position_image_url": "/media/lineups/nuke/red-outside-peek-t-smoke-1.png",
       "aim_image_url": "/media/lineups/nuke/red-outside-peek-t-smoke-2.png",
       "result_image_url": "/media/lineups/nuke/red-outside-peek-t-smoke-3.png",
-      "tags": ["outside", "essential"]
+      "tags": [
+        "outside",
+        "essential"
+      ]
     },
     {
       "title": "Smoke T Outside Peek (TR)",
@@ -54,7 +183,9 @@
       "position_image_url": "/media/lineups/nuke/t-outside-peek-t-smoke-1.png",
       "aim_image_url": "/media/lineups/nuke/t-outside-peek-t-smoke-2.png",
       "result_image_url": "/media/lineups/nuke/t-outside-peek-t-smoke-3.png",
-      "tags": ["outside"]
+      "tags": [
+        "outside"
+      ]
     },
     {
       "title": "Smoke Secret Cross (TR)",
@@ -68,7 +199,10 @@
       "position_image_url": "/media/lineups/nuke/secret-t-smoke-1.png",
       "aim_image_url": "/media/lineups/nuke/secret-t-smoke-2.png",
       "result_image_url": "/media/lineups/nuke/secret-t-smoke-3.png",
-      "tags": ["outside", "essential"]
+      "tags": [
+        "outside",
+        "essential"
+      ]
     },
     {
       "title": "Molotov Top Hut (TR)",
@@ -82,7 +216,10 @@
       "position_image_url": "/media/lineups/nuke/top-hut-t-molo-1.png",
       "aim_image_url": "/media/lineups/nuke/top-hut-t-molo-2.png",
       "result_image_url": "/media/lineups/nuke/top-hut-t-molo-3.png",
-      "tags": ["a-execute", "clear-angle"]
+      "tags": [
+        "a-execute",
+        "clear-angle"
+      ]
     },
     {
       "title": "Molotov Bomb A (TR)",
@@ -96,7 +233,9 @@
       "position_image_url": "/media/lineups/nuke/a-site-molo-t-molo-1.webp",
       "aim_image_url": "/media/lineups/nuke/a-site-molo-t-molo-2.webp",
       "result_image_url": "/media/lineups/nuke/a-site-molo-t-molo-3.webp",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Flash Entrada Bomb A (TR)",
@@ -110,7 +249,10 @@
       "position_image_url": "/media/lineups/nuke/a-site-flash-t-flash-1.webp",
       "aim_image_url": "/media/lineups/nuke/a-site-flash-t-flash-2.webp",
       "result_image_url": "",
-      "tags": ["a-execute", "flash"]
+      "tags": [
+        "a-execute",
+        "flash"
+      ]
     },
     {
       "title": "Pop-Flash Outside / Heaven (TR)",
@@ -124,7 +266,10 @@
       "position_image_url": "/media/lineups/nuke/pop-outside-ct-heaven-t-flash-1.webp",
       "aim_image_url": "/media/lineups/nuke/pop-outside-ct-heaven-t-flash-2.webp",
       "result_image_url": "",
-      "tags": ["outside", "flash"]
+      "tags": [
+        "outside",
+        "flash"
+      ]
     },
     {
       "title": "Molotov Anti-Rush Caseta / Hut (CT)",
@@ -138,7 +283,10 @@
       "position_image_url": "/media/lineups/nuke/stop-rush-caseta-ct-molo-1.png",
       "aim_image_url": "/media/lineups/nuke/stop-rush-caseta-ct-molo-2.png",
       "result_image_url": "",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
     },
     {
       "title": "Molotov Squeaky / Porta (CT)",
@@ -152,7 +300,10 @@
       "position_image_url": "/media/lineups/nuke/molo-single-door-ct-molo-1.webp",
       "aim_image_url": "/media/lineups/nuke/molo-single-door-ct-molo-2.webp",
       "result_image_url": "",
-      "tags": ["ct-default", "anti-rush"]
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
     },
     {
       "title": "HE Anti-Push Squeaky / Porta (CT)",
@@ -166,7 +317,273 @@
       "position_image_url": "/media/lineups/nuke/image_1.webp",
       "aim_image_url": "/media/lineups/nuke/image_2.webp",
       "result_image_url": "",
-      "tags": ["ct-default", "damage"]
+      "tags": [
+        "ct-default",
+        "damage"
+      ]
+    },
+    {
+      "title": "Smoke Outside Cross Parede 1 (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Outside",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Da Base TR junto ao camião, alinha com o canto do telhado do Lobby e faz Jumpthrow para formar a primeira smoke da parede de Secret.",
+      "tags": [
+        "outside-wall",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Outside Cross Parede 2 (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Garage",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Do mesmo spot na Base TR, ajusta ligeiramente à direita da chaminé e faz Jumpthrow para fechar a visão da Garagem.",
+      "tags": [
+        "outside-wall",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/nuke/garage-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/garage-from-under-silo-result.webp",
+      "position_image_url": "/media/lineups/nuke/garage-from-under-silo-result.webp"
+    },
+    {
+      "title": "Smoke Heaven — Execute A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Lobby",
+      "to_callout": "Heaven",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "No Lobby antes de Squeaky, parte a claraboia ou lança pela abertura superior para cair diretamente em Heaven.",
+      "tags": [
+        "a-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/nuke/heaven-from-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/heaven-from-silo-result.webp",
+      "position_image_url": "/media/lineups/nuke/heaven-from-silo-result.webp"
+    },
+    {
+      "title": "Smoke Outside Cross (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "Outside",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao sair da Base CT em direção a Garagem, lança em corrida para o lado esquerdo do Red para negar info ao awper TR.",
+      "tags": [
+        "outside-control"
+      ],
+      "aim_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Hut / Squeaky Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "A Site",
+      "to_callout": "Hut",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De trás do silo no Bomb A, lança à frente da porta de Hut para travar a saída rápida de Lobby.",
+      "tags": [
+        "anti-rush"
+      ],
+      "aim_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Secret Close de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Secret",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Secret Close (Secret).",
+      "position_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/secret-close-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Secret Far de Under Silo (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Secret",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Under Silo (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Secret Far (Secret).",
+      "position_image_url": "/media/lineups/nuke/secret-far-from-under-silo-result.webp",
+      "aim_image_url": "/media/lineups/nuke/secret-far-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/secret-far-from-under-silo-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Secret Far de Outside T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Secret",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Outside T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Secret Far (Secret).",
+      "position_image_url": "/media/lineups/nuke/secret-far-from-outside-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/nuke/secret-far-from-outside-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/secret-far-from-outside-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Secret Far de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Secret",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Secret Far (Secret).",
+      "position_image_url": "/media/lineups/nuke/secret-far-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/nuke/secret-far-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/secret-far-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Garage de Under Silo (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Garage",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Under Silo (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Garage (Garage).",
+      "position_image_url": "/media/lineups/nuke/garage-from-under-silo-result.webp",
+      "aim_image_url": "/media/lineups/nuke/garage-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/garage-from-under-silo-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Vent de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Vent (A Site).",
+      "position_image_url": "/media/lineups/nuke/vent-from-t-spawn-a-result.webp",
+      "aim_image_url": "/media/lineups/nuke/vent-from-t-spawn-a-aim.webp",
+      "result_image_url": "/media/lineups/nuke/vent-from-t-spawn-a-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke T Red de Under Silo (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Outside",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Under Silo (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir T Red (Outside).",
+      "position_image_url": "/media/lineups/nuke/t-red-from-under-silo-result.webp",
+      "aim_image_url": "/media/lineups/nuke/t-red-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/t-red-from-under-silo-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke CT Red de Under Silo (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Outside",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Under Silo (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir CT Red (Outside).",
+      "position_image_url": "/media/lineups/nuke/ct-red-from-under-silo-result.webp",
+      "aim_image_url": "/media/lineups/nuke/ct-red-from-under-silo-aim.webp",
+      "result_image_url": "/media/lineups/nuke/ct-red-from-under-silo-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke A Main de T Roof (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De T Roof (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Main (A Site).",
+      "position_image_url": "/media/lineups/nuke/a-main-from-t-roof-result.webp",
+      "aim_image_url": "/media/lineups/nuke/a-main-from-t-roof-aim.webp",
+      "result_image_url": "/media/lineups/nuke/a-main-from-t-roof-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Outside Main de Outside T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Outside",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Outside T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Outside Main (Outside).",
+      "position_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/nuke/outside-main-from-outside-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
     }
   ]
 }

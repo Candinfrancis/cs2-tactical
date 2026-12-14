@@ -27,14 +27,23 @@ def seed_database(db_path: Path | None = None) -> dict[str, int]:
         for m in registry:
             conn.execute(
                 """
-                INSERT INTO maps (slug, name, active_duty, radar_image_url)
-                VALUES (?, ?, ?, ?)
+                INSERT INTO maps (slug, name, active_duty, radar_image_url, tactical_focus, meta_note)
+                VALUES (?, ?, ?, ?, ?, ?)
                 ON CONFLICT(slug) DO UPDATE SET
                     name = excluded.name,
                     active_duty = excluded.active_duty,
-                    radar_image_url = excluded.radar_image_url
+                    radar_image_url = excluded.radar_image_url,
+                    tactical_focus = excluded.tactical_focus,
+                    meta_note = excluded.meta_note
                 """,
-                (m["slug"], m["name"], int(m.get("active_duty", True)), m.get("radar_image_url", "")),
+                (
+                    m["slug"],
+                    m["name"],
+                    int(m.get("active_duty", True)),
+                    m.get("radar_image_url", ""),
+                    m.get("tactical_focus", ""),
+                    m.get("meta_note", ""),
+                ),
             )
             maps_seeded += 1
 

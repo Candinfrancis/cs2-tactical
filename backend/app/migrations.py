@@ -142,12 +142,21 @@ def _m005_tactical_setups_table(conn: sqlite3.Connection) -> None:
         )
 
 
+def _m006_map_tactical_notes(conn: sqlite3.Connection) -> None:
+    """Adds tactical_focus and meta_note columns to maps."""
+    if not _has_column(conn, "maps", "tactical_focus"):
+        conn.execute("ALTER TABLE maps ADD COLUMN tactical_focus TEXT NOT NULL DEFAULT ''")
+    if not _has_column(conn, "maps", "meta_note"):
+        conn.execute("ALTER TABLE maps ADD COLUMN meta_note TEXT NOT NULL DEFAULT ''")
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
     (3, "003_match_metadata_and_jobs_table", _m003_match_metadata_and_jobs_table),
     (4, "004_match_history_tables", _m004_match_history_tables),
     (5, "005_tactical_setups_table", _m005_tactical_setups_table),
+    (6, "006_map_tactical_notes", _m006_map_tactical_notes),
 ]
 
 

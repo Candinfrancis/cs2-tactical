@@ -208,6 +208,7 @@ export function TopBar({
                 key={m.slug}
                 type="button"
                 onClick={() => onSelectMap(m.slug)}
+                title={m.tactical_focus ? `${m.tactical_focus} — ${m.meta_note ?? ''}` : m.name}
                 className={`px-3 py-1.5 rounded-md text-xs font-semibold tracking-wide flex items-center gap-2 whitespace-nowrap transition border ${
                   isActive
                     ? 'bg-slate-100 text-slate-950 border-slate-100 shadow-sm'
@@ -217,6 +218,11 @@ export function TopBar({
                 }`}
               >
                 <span>{m.name}</span>
+                {!m.active_duty && (
+                  <span className="text-[9px] font-mono uppercase px-1 py-0.5 rounded bg-amber-500/20 text-amber-300">
+                    Classic
+                  </span>
+                )}
                 <span
                   className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${
                     isActive
@@ -232,6 +238,17 @@ export function TopBar({
             );
           })}
         </div>
+        {(() => {
+          const active = maps.find((m) => m.slug === selectedMap);
+          if (!active?.tactical_focus && !active?.meta_note) return null;
+          return (
+            <div className="max-w-[1920px] mx-auto px-4 pb-1.5 flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+              <span className="font-semibold text-amber-300">{active.name}:</span>
+              {active.tactical_focus && <span className="text-slate-200">{active.tactical_focus}</span>}
+              {active.meta_note && <span className="text-slate-400">· {active.meta_note}</span>}
+            </div>
+          );
+        })()}
       </div>
     </header>
   );

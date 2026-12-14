@@ -1,18 +1,155 @@
 {
   "map_slug": "dust2",
   "callouts": [
-    { "name_en": "T Spawn", "aliases_en": ["T Base"], "name_pt": "Base TR", "description_pt": "Zona inicial dos Terroristas na parte inferior do mapa.", "radar_x": 38.0, "radar_y": 90.0, "side_relevance": "TR", "tip_pt": "Controla o timing de saída para Long e Meio conforme o spawn." },
-    { "name_en": "CT Spawn", "aliases_en": ["CT Base"], "name_pt": "Base CT", "description_pt": "Passagem central dos CTs sob a ponte do Short A.", "radar_x": 61.0, "radar_y": 21.0, "side_relevance": "CT", "tip_pt": "Usa smoke no cross do Meio ou A Long dependendo da leitura da ronda." },
-    { "name_en": "A Site", "aliases_en": ["Bomb A"], "name_pt": "Bomb A", "description_pt": "Plataforma do Bomb A no canto superior direito.", "radar_x": 80.0, "radar_y": 17.0, "side_relevance": "BOTH", "tip_pt": "Plantar para Short ou Long define onde a equipa deve jogar o pós-plant." },
-    { "name_en": "A Short", "aliases_en": ["Catwalk", "Cat", "Short"], "name_pt": "Varanda / Short A", "description_pt": "Passagem elevada do Meio até ao Bomb A.", "radar_x": 63.0, "radar_y": 35.0, "side_relevance": "BOTH", "tip_pt": "Smoke em Short ou Site permite dividir a defesa do Bomb A com quem entra pelo Long." },
-    { "name_en": "A Long", "aliases_en": ["Long"], "name_pt": "Fundo / Long A", "description_pt": "Corredor longo à direita que liga as Portas Long ao Bomb A.", "radar_x": 87.0, "radar_y": 36.0, "side_relevance": "BOTH", "tip_pt": "Controlo de Long com flashes coordenadas é decisivo em Dust2." },
-    { "name_en": "Long Doors", "aliases_en": ["A Doors", "Bedroom"], "name_pt": "Portas Long / Casa", "description_pt": "Portas duplas na saída TR para o Long A.", "radar_x": 70.0, "radar_y": 60.0, "side_relevance": "BOTH", "tip_pt": "De CT, uma smoke cedo nas portas trava o rush TR; de TR, usa pop-flash por cima." },
-    { "name_en": "Mid", "aliases_en": ["Middle", "Top Mid"], "name_pt": "Meio", "description_pt": "Corredor central entre Base TR, Xbox e Portas do Meio.", "radar_x": 46.0, "radar_y": 54.0, "side_relevance": "BOTH", "tip_pt": "Smoke na Xbox ou Portas do Meio permite subir Short em segurança." },
-    { "name_en": "Mid Doors", "aliases_en": ["Double Doors"], "name_pt": "Portas do Meio", "description_pt": "Portas duplas que ligam o Meio à Base CT e entrada do B.", "radar_x": 45.0, "radar_y": 35.0, "side_relevance": "BOTH", "tip_pt": "Smoke nas Portas do Meio é essencial tanto para splits B como para negar visão ao AWP CT." },
-    { "name_en": "B Site", "aliases_en": ["Bomb B"], "name_pt": "Bomb B", "description_pt": "Site B no canto superior esquerdo.", "radar_x": 20.0, "radar_y": 14.0, "side_relevance": "BOTH", "tip_pt": "Site muito fechado; fechar B Doors e Window com smokes trava o retake CT." },
-    { "name_en": "B Doors", "aliases_en": ["B Mid"], "name_pt": "Portas do B", "description_pt": "Entrada das portas duplas do Meio/CT para o Bomb B.", "radar_x": 27.0, "radar_y": 23.0, "side_relevance": "CT", "tip_pt": "Fazer smoke aqui isola completamente o site B durante o execute." },
-    { "name_en": "B Tunnels", "aliases_en": ["Upper Tunnels", "Tuns"], "name_pt": "Escuro / Túnel B", "description_pt": "Túnel à esquerda que leva os TR ao Bomb B e ao Lower.", "radar_x": 16.0, "radar_y": 44.0, "side_relevance": "TR", "tip_pt": "Usa flash de saída no túnel para cegar quem segura de Carro ou Site." },
-    { "name_en": "CT Mid", "aliases_en": ["CT to B"], "name_pt": "Passagem CT para B", "description_pt": "Corredor entre a Base CT e o Bomb B.", "radar_x": 40.0, "radar_y": 21.0, "side_relevance": "CT", "tip_pt": "Smoke aqui permite aos TR cruzar pelo Meio para o B sem levar tiro de CT." }
+    {
+      "name_en": "T Spawn",
+      "aliases_en": [
+        "T Base"
+      ],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas na parte inferior do mapa.",
+      "radar_x": 38.0,
+      "radar_y": 90.0,
+      "side_relevance": "TR",
+      "tip_pt": "Controla o timing de saída para Long e Meio conforme o spawn."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": [
+        "CT Base"
+      ],
+      "name_pt": "Base CT",
+      "description_pt": "Passagem central dos CTs sob a ponte do Short A.",
+      "radar_x": 61.0,
+      "radar_y": 21.0,
+      "side_relevance": "CT",
+      "tip_pt": "Usa smoke no cross do Meio ou A Long dependendo da leitura da ronda."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": [
+        "Bomb A"
+      ],
+      "name_pt": "Bomb A",
+      "description_pt": "Plataforma do Bomb A no canto superior direito.",
+      "radar_x": 80.0,
+      "radar_y": 17.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Plantar para Short ou Long define onde a equipa deve jogar o pós-plant."
+    },
+    {
+      "name_en": "A Short",
+      "aliases_en": [
+        "Catwalk",
+        "Cat",
+        "Short"
+      ],
+      "name_pt": "Varanda / Short A",
+      "description_pt": "Passagem elevada do Meio até ao Bomb A.",
+      "radar_x": 63.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke em Short ou Site permite dividir a defesa do Bomb A com quem entra pelo Long."
+    },
+    {
+      "name_en": "A Long",
+      "aliases_en": [
+        "Long"
+      ],
+      "name_pt": "Fundo / Long A",
+      "description_pt": "Corredor longo à direita que liga as Portas Long ao Bomb A.",
+      "radar_x": 87.0,
+      "radar_y": 36.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlo de Long com flashes coordenadas é decisivo em Dust2."
+    },
+    {
+      "name_en": "Long Doors",
+      "aliases_en": [
+        "A Doors",
+        "Bedroom"
+      ],
+      "name_pt": "Portas Long / Casa",
+      "description_pt": "Portas duplas na saída TR para o Long A.",
+      "radar_x": 70.0,
+      "radar_y": 60.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De CT, uma smoke cedo nas portas trava o rush TR; de TR, usa pop-flash por cima."
+    },
+    {
+      "name_en": "Mid",
+      "aliases_en": [
+        "Middle",
+        "Top Mid"
+      ],
+      "name_pt": "Meio",
+      "description_pt": "Corredor central entre Base TR, Xbox e Portas do Meio.",
+      "radar_x": 46.0,
+      "radar_y": 54.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke na Xbox ou Portas do Meio permite subir Short em segurança."
+    },
+    {
+      "name_en": "Mid Doors",
+      "aliases_en": [
+        "Double Doors"
+      ],
+      "name_pt": "Portas do Meio",
+      "description_pt": "Portas duplas que ligam o Meio à Base CT e entrada do B.",
+      "radar_x": 45.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke nas Portas do Meio é essencial tanto para splits B como para negar visão ao AWP CT."
+    },
+    {
+      "name_en": "B Site",
+      "aliases_en": [
+        "Bomb B"
+      ],
+      "name_pt": "Bomb B",
+      "description_pt": "Site B no canto superior esquerdo.",
+      "radar_x": 20.0,
+      "radar_y": 14.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Site muito fechado; fechar B Doors e Window com smokes trava o retake CT."
+    },
+    {
+      "name_en": "B Doors",
+      "aliases_en": [
+        "B Mid"
+      ],
+      "name_pt": "Portas do B",
+      "description_pt": "Entrada das portas duplas do Meio/CT para o Bomb B.",
+      "radar_x": 27.0,
+      "radar_y": 23.0,
+      "side_relevance": "CT",
+      "tip_pt": "Fazer smoke aqui isola completamente o site B durante o execute."
+    },
+    {
+      "name_en": "B Tunnels",
+      "aliases_en": [
+        "Upper Tunnels",
+        "Tuns"
+      ],
+      "name_pt": "Escuro / Túnel B",
+      "description_pt": "Túnel à esquerda que leva os TR ao Bomb B e ao Lower.",
+      "radar_x": 16.0,
+      "radar_y": 44.0,
+      "side_relevance": "TR",
+      "tip_pt": "Usa flash de saída no túnel para cegar quem segura de Carro ou Site."
+    },
+    {
+      "name_en": "CT Mid",
+      "aliases_en": [
+        "CT to B"
+      ],
+      "name_pt": "Passagem CT para B",
+      "description_pt": "Corredor entre a Base CT e o Bomb B.",
+      "radar_x": 40.0,
+      "radar_y": 21.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke aqui permite aos TR cruzar pelo Meio para o B sem levar tiro de CT."
+    }
   ],
   "lineups": [
     {
@@ -27,7 +164,10 @@
       "position_image_url": "/media/lineups/dust2/mid-doors-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/mid-doors-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/mid-doors-t-smoke-3.jpg",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Short / Varanda (TR)",
@@ -41,7 +181,10 @@
       "position_image_url": "/media/lineups/dust2/short-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/short-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/short-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Short Avançado (TR)",
@@ -55,7 +198,9 @@
       "position_image_url": "/media/lineups/dust2/short-pushed-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/short-pushed-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/short-pushed-t-smoke-3.jpg",
-      "tags": ["a-execute"]
+      "tags": [
+        "a-execute"
+      ]
     },
     {
       "title": "Smoke Site A para Entrada Short (TR)",
@@ -69,7 +214,10 @@
       "position_image_url": "/media/lineups/dust2/site-for-short-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/site-for-short-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/site-for-short-t-smoke-3.jpg",
-      "tags": ["a-execute", "essential"]
+      "tags": [
+        "a-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Portas do B (TR)",
@@ -83,7 +231,10 @@
       "position_image_url": "/media/lineups/dust2/b-doors-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/b-doors-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/b-doors-t-smoke-3.jpg",
-      "tags": ["b-execute", "essential"]
+      "tags": [
+        "b-execute",
+        "essential"
+      ]
     },
     {
       "title": "Smoke CT para B — Split Meio (TR)",
@@ -97,7 +248,10 @@
       "position_image_url": "/media/lineups/dust2/ct-to-b-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/ct-to-b-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/ct-to-b-t-smoke-3.jpg",
-      "tags": ["b-split", "essential"]
+      "tags": [
+        "b-split",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Meio / Xbox (TR)",
@@ -111,7 +265,10 @@
       "position_image_url": "/media/lineups/dust2/mid-t-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/mid-t-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/mid-t-smoke-3.jpg",
-      "tags": ["mid-control", "essential"]
+      "tags": [
+        "mid-control",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Portas do Meio (CT)",
@@ -125,7 +282,10 @@
       "position_image_url": "/media/lineups/dust2/mid-doors-ct-smoke-1.jpg",
       "aim_image_url": "/media/lineups/dust2/mid-doors-ct-smoke-2.jpg",
       "result_image_url": "/media/lineups/dust2/mid-doors-ct-smoke-3.jpg",
-      "tags": ["ct-default", "essential"]
+      "tags": [
+        "ct-default",
+        "essential"
+      ]
     },
     {
       "title": "Smoke Portas Long A (CT)",
@@ -137,9 +297,242 @@
       "difficulty": "EASY",
       "instructions_pt": "A caminho do Long A (imagem 1), alinha a mira (imagem 2) e faz Jumpthrow para fechar a saída das Portas Long dos TR.",
       "position_image_url": "/media/lineups/dust2/a-long-doors-ct-smoke-1.jpg",
-      "aim_image_url": "/media/lineups/dust2/a-long-doors-ct-smoke-2.jpg",
-      "result_image_url": "",
-      "tags": ["ct-default", "anti-rush"]
+      "aim_image_url": "/media/lineups/dust2/long-doors-from-car-aim.webp",
+      "result_image_url": "/media/lineups/dust2/long-doors-from-car-result.webp",
+      "tags": [
+        "ct-default",
+        "anti-rush"
+      ]
+    },
+    {
+      "title": "Smoke Long Corner Cross (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Long Doors",
+      "to_callout": "A Long",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao sair das Portas de Long, lança à frente da esquina para cruzar com segurança contra o AWP CT.",
+      "tags": [
+        "a-control",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-aim.webp",
+      "result_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp",
+      "position_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp"
+    },
+    {
+      "title": "Smoke Janela B — Execute B (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "B Tunnels",
+      "to_callout": "B Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Da saída dos Túneis B, lança por cima das caixas para fechar a Janela B contra retakes.",
+      "tags": [
+        "b-execute"
+      ],
+      "aim_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-aim.webp",
+      "result_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp",
+      "position_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp"
+    },
+    {
+      "title": "Smoke Túneis B Defensiva (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "B Site",
+      "to_callout": "B Tunnels",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao chegar ao Bomb B, lança diretamente para a boca dos Túneis para travar o rush TR.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/dust2/b-tunnels-from-ct-mid-aim.webp",
+      "result_image_url": "/media/lineups/dust2/b-tunnels-from-ct-mid-result.webp",
+      "position_image_url": "/media/lineups/dust2/b-tunnels-from-ct-mid-result.webp"
+    },
+    {
+      "title": "Smoke XBox de Lower Tunnels (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Lower Tunnels (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir XBox (A Site).",
+      "position_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp",
+      "aim_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-aim.webp",
+      "result_image_url": "/media/lineups/dust2/xbox-from-lower-tunnels-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Bottom Mid de CT Mid (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Mid",
+      "to_callout": "Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De CT Mid (CT Mid), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Bottom Mid (Mid).",
+      "position_image_url": "/media/lineups/dust2/bottom-mid-from-ct-mid-result.webp",
+      "aim_image_url": "/media/lineups/dust2/bottom-mid-from-ct-mid-aim.webp",
+      "result_image_url": "/media/lineups/dust2/bottom-mid-from-ct-mid-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Car de Outside A Long (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Long",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Outside A Long (A Long), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Car (A Site).",
+      "position_image_url": "/media/lineups/dust2/car-from-outside-a-long-result.webp",
+      "aim_image_url": "/media/lineups/dust2/car-from-outside-a-long-aim.webp",
+      "result_image_url": "/media/lineups/dust2/car-from-outside-a-long-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke XBox de T Spawn Corner (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De T Spawn Corner (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir XBox (A Site).",
+      "position_image_url": "/media/lineups/dust2/xbox-from-t-spawn-corner-result.webp",
+      "aim_image_url": "/media/lineups/dust2/xbox-from-t-spawn-corner-aim.webp",
+      "result_image_url": "/media/lineups/dust2/xbox-from-t-spawn-corner-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke A Cross de Long Doors (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Long Doors",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Long Doors (Long Doors), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Cross (A Site).",
+      "position_image_url": "/media/lineups/dust2/a-cross-from-long-doors-result.webp",
+      "aim_image_url": "/media/lineups/dust2/a-cross-from-long-doors-aim.webp",
+      "result_image_url": "/media/lineups/dust2/a-cross-from-long-doors-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke A Cross de A Long (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Long",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De A Long (A Long), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Cross (A Site).",
+      "position_image_url": "/media/lineups/dust2/a-cross-from-a-long-result.webp",
+      "aim_image_url": "/media/lineups/dust2/a-cross-from-a-long-aim.webp",
+      "result_image_url": "/media/lineups/dust2/a-cross-from-a-long-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke XBox de T Spawn (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De T Spawn (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir XBox (A Site).",
+      "position_image_url": "/media/lineups/dust2/xbox-from-t-spawn-result.webp",
+      "aim_image_url": "/media/lineups/dust2/xbox-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/dust2/xbox-from-t-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Long Doors de Car (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Long Doors",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "De Car (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Long Doors (Long Doors).",
+      "position_image_url": "/media/lineups/dust2/long-doors-from-car-result.webp",
+      "aim_image_url": "/media/lineups/dust2/long-doors-from-car-aim.webp",
+      "result_image_url": "/media/lineups/dust2/long-doors-from-car-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke CT Spawn de XBox (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "CT Spawn",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De XBox (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir CT Spawn (CT Spawn).",
+      "position_image_url": "/media/lineups/dust2/ct-spawn-from-xbox-result.webp",
+      "aim_image_url": "/media/lineups/dust2/ct-spawn-from-xbox-aim.webp",
+      "result_image_url": "/media/lineups/dust2/ct-spawn-from-xbox-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Short de Short (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Short",
+      "to_callout": "A Short",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Short (A Short), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Short (A Short).",
+      "position_image_url": "/media/lineups/dust2/short-from-short-result.webp",
+      "aim_image_url": "/media/lineups/dust2/short-from-short-aim.webp",
+      "result_image_url": "/media/lineups/dust2/short-from-short-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
     }
   ]
 }

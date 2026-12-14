@@ -1,0 +1,478 @@
+{
+  "map_slug": "overpass",
+  "callouts": [
+    {
+      "name_en": "T Spawn",
+      "aliases_en": [
+        "T Base"
+      ],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas no fundo do mapa.",
+      "radar_x": 45.0,
+      "radar_y": 90.0,
+      "side_relevance": "TR",
+      "tip_pt": "Controla Fountain ou Monster logo no início do round."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": [
+        "CT Base"
+      ],
+      "name_pt": "Base CT",
+      "description_pt": "Zona central dos CTs entre o Bomb A e o Bomb B.",
+      "radar_x": 52.0,
+      "radar_y": 24.0,
+      "side_relevance": "CT",
+      "tip_pt": "Rotação rápida para Heaven (B) ou Bank (A)."
+    },
+    {
+      "name_en": "Fountain",
+      "aliases_en": [
+        "Playground"
+      ],
+      "name_pt": "Fonte / Parque",
+      "description_pt": "Área aberta inicial entre Base TR, Long A e Bathrooms.",
+      "radar_x": 38.0,
+      "radar_y": 70.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlo de Fountain abre espaço para Bathrooms e Connector."
+    },
+    {
+      "name_en": "Bathrooms",
+      "aliases_en": [
+        "Toilets"
+      ],
+      "name_pt": "Casas de Banho",
+      "description_pt": "Passagem coberta que liga Fountain ao Meio/A Short.",
+      "radar_x": 44.0,
+      "radar_y": 48.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Nega informação aos CTs com smoke na saída de Bathrooms."
+    },
+    {
+      "name_en": "Long A",
+      "aliases_en": [
+        "A Long"
+      ],
+      "name_pt": "Long A",
+      "description_pt": "Corredor longo exterior à esquerda até ao Bomb A.",
+      "radar_x": 22.0,
+      "radar_y": 42.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Molotov no tronco/pedra atrasa avanços iniciais."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": [
+        "Bomb A"
+      ],
+      "name_pt": "Bomb A",
+      "description_pt": "Site A no topo esquerdo junto ao Bank e Dumpster.",
+      "radar_x": 35.0,
+      "radar_y": 22.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokes em Bank e Dumpster/Truck isolam o site."
+    },
+    {
+      "name_en": "Bank",
+      "aliases_en": [
+        "A Back"
+      ],
+      "name_pt": "Banco",
+      "description_pt": "Edifício atrás do Bomb A com ligação à Base CT.",
+      "radar_x": 42.0,
+      "radar_y": 15.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke prioritária antes de plantar no A."
+    },
+    {
+      "name_en": "Connector",
+      "aliases_en": [
+        "Underpass"
+      ],
+      "name_pt": "Connector",
+      "description_pt": "Escadas interiores que ligam o Meio/Bathrooms ao Water/B.",
+      "radar_x": 55.0,
+      "radar_y": 55.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlo de Connector permite rotações rápidas entre A e B."
+    },
+    {
+      "name_en": "Monster",
+      "aliases_en": [
+        "Tunnels B"
+      ],
+      "name_pt": "Monster / Túnel",
+      "description_pt": "Entrada direta dos TR para o Bomb B pelo canal de água.",
+      "radar_x": 76.0,
+      "radar_y": 62.0,
+      "side_relevance": "TR",
+      "tip_pt": "CT costuma smokar ou molotovar Monster no início do round."
+    },
+    {
+      "name_en": "Water",
+      "aliases_en": [
+        "Short B",
+        "Canal"
+      ],
+      "name_pt": "Água / Short B",
+      "description_pt": "Zona de água à frente de Short B e Construction.",
+      "radar_x": 65.0,
+      "radar_y": 54.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Fundamental para splits B sincronizados com Monster."
+    },
+    {
+      "name_en": "B Site",
+      "aliases_en": [
+        "Bomb B"
+      ],
+      "name_pt": "Bomb B",
+      "description_pt": "Site B no lado direito inferior/médio com Pillar e Toxic.",
+      "radar_x": 69.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke em Heaven e Bridge fecha o retake CT."
+    },
+    {
+      "name_en": "Heaven",
+      "aliases_en": [
+        "B Heaven"
+      ],
+      "name_pt": "Heaven B",
+      "description_pt": "Posição elevada sobre o Bomb B vinda da Base CT.",
+      "radar_x": 62.0,
+      "radar_y": 23.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke obrigatória em qualquer execute no Bomb B."
+    }
+  ],
+  "lineups": [
+    {
+      "title": "Smoke Heaven B de Short/Água (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Water",
+      "to_callout": "Heaven",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Da esquina da Água junto aos barris, alinha acima da viga metálica de Heaven e faz Jumpthrow.",
+      "tags": [
+        "b-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/overpass/heaven-from-water-aim.webp",
+      "result_image_url": "/media/lineups/overpass/heaven-from-water-result.webp",
+      "position_image_url": "/media/lineups/overpass/heaven-from-water-result.webp"
+    },
+    {
+      "title": "Smoke Bank de Bathrooms (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Bathrooms",
+      "to_callout": "Bank",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Encosta à saída de Bathrooms, mira no topo do poste à direita do Banco e faz Jumpthrow.",
+      "tags": [
+        "a-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/overpass/bank-from-a-short-aim.webp",
+      "result_image_url": "/media/lineups/overpass/bank-from-a-short-result.webp",
+      "position_image_url": "/media/lineups/overpass/bank-from-a-short-result.webp"
+    },
+    {
+      "title": "Molotov Monster Início de Round (CT)",
+      "side": "CT",
+      "utility_type": "MOLOTOV",
+      "from_callout": "B Site",
+      "to_callout": "Monster",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao descer para o Bomb B pelo pilar, lança em corrida para a boca do túnel Monster para travar rush.",
+      "tags": [
+        "anti-rush"
+      ]
+    },
+    {
+      "title": "Smoke Dumpster / Truck — Execute A (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Bathrooms",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Da entrada de Bathrooms junto ao banco, mira acima da borda do telhado à direita do camião e faz Jumpthrow para fechar Dumpster/Truck.",
+      "tags": [
+        "a-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-aim.webp",
+      "result_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-result.webp",
+      "position_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-result.webp"
+    },
+    {
+      "title": "Smoke Connector / Escadas (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Fountain",
+      "to_callout": "Connector",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Fountain atrás do banco, alinha com a porta superior de Connector e lança em Left Click para isolar o meio.",
+      "tags": [
+        "mid-control"
+      ],
+      "aim_image_url": "/media/lineups/overpass/top-connector-from-t-spawn-aim.webp",
+      "result_image_url": "/media/lineups/overpass/top-connector-from-t-spawn-result.webp",
+      "position_image_url": "/media/lineups/overpass/top-connector-from-t-spawn-result.webp"
+    },
+    {
+      "title": "Smoke A Site Cross / Dice (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Long A",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Da curva de Long A atrás da pedra, mira no topo da árvore central e faz Jumpthrow para cortar a visão de Bank e Dice.",
+      "tags": [
+        "a-execute"
+      ],
+      "aim_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-aim.webp",
+      "result_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-result.webp",
+      "position_image_url": "/media/lineups/overpass/mid-a-site-from-divider-bench-result.webp"
+    },
+    {
+      "title": "Smoke Bridge / CT — Execute B (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Water",
+      "to_callout": "B Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Da parede de Water, tabela na viga da ponte para fechar a rotação CT por Bridge/ABC.",
+      "tags": [
+        "b-execute",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/overpass/b-site-from-alley-aim.webp",
+      "result_image_url": "/media/lineups/overpass/b-site-from-alley-result.webp",
+      "position_image_url": "/media/lineups/overpass/b-site-from-alley-result.webp"
+    },
+    {
+      "title": "Smoke Monster Profunda (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "B Site",
+      "to_callout": "Monster",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao chegar ao Bomb B pelo pilar, lança em Left Click para dentro da boca do Monster para travar rushes rápidos.",
+      "tags": [
+        "anti-rush",
+        "essential"
+      ],
+      "aim_image_url": "/media/lineups/overpass/monster-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/overpass/monster-from-ct-spawn-result.webp",
+      "position_image_url": "/media/lineups/overpass/monster-from-ct-spawn-result.webp"
+    },
+    {
+      "title": "Smoke Bathrooms / Balões (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "A Site",
+      "to_callout": "Bathrooms",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Do lado do camião no Bomb A, lança para a saída de Bathrooms para negar informação e atrasar o split A.",
+      "tags": [
+        "mid-control"
+      ],
+      "aim_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-aim.webp",
+      "result_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-result.webp",
+      "position_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-result.webp"
+    },
+    {
+      "title": "Smoke Dumpster de Divider Bench (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Divider Bench (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Dumpster (A Site).",
+      "position_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-result.webp",
+      "aim_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-aim.webp",
+      "result_image_url": "/media/lineups/overpass/dumpster-from-divider-bench-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Monster de CT Spawn (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "CT Spawn",
+      "to_callout": "Monster",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De CT Spawn (CT Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Monster (Monster).",
+      "position_image_url": "/media/lineups/overpass/monster-from-ct-spawn-result.webp",
+      "aim_image_url": "/media/lineups/overpass/monster-from-ct-spawn-aim.webp",
+      "result_image_url": "/media/lineups/overpass/monster-from-ct-spawn-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Heaven de Water (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Water",
+      "to_callout": "Heaven",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Water (Water), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Heaven (Heaven).",
+      "position_image_url": "/media/lineups/overpass/heaven-from-water-result.webp",
+      "aim_image_url": "/media/lineups/overpass/heaven-from-water-aim.webp",
+      "result_image_url": "/media/lineups/overpass/heaven-from-water-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke T Ramp de A Main (CT)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De A Main (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir T Ramp (A Site).",
+      "position_image_url": "/media/lineups/overpass/t-ramp-from-a-main-result.webp",
+      "aim_image_url": "/media/lineups/overpass/t-ramp-from-a-main-aim.webp",
+      "result_image_url": "/media/lineups/overpass/t-ramp-from-a-main-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "ct"
+      ]
+    },
+    {
+      "title": "Smoke Bridge de Water (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Water",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Water (Water), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Bridge (A Site).",
+      "position_image_url": "/media/lineups/overpass/bridge-from-water-result.webp",
+      "aim_image_url": "/media/lineups/overpass/bridge-from-water-aim.webp",
+      "result_image_url": "/media/lineups/overpass/bridge-from-water-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Barrels de Short Tunnel (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Short Tunnel (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Barrels (A Site).",
+      "position_image_url": "/media/lineups/overpass/barrels-from-short-tunnel-result.webp",
+      "aim_image_url": "/media/lineups/overpass/barrels-from-short-tunnel-aim.webp",
+      "result_image_url": "/media/lineups/overpass/barrels-from-short-tunnel-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Dumpster de Long (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Long A",
+      "to_callout": "A Site",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De Long (Long A), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Dumpster (A Site).",
+      "position_image_url": "/media/lineups/overpass/dumpster-from-long-result.webp",
+      "aim_image_url": "/media/lineups/overpass/dumpster-from-long-aim.webp",
+      "result_image_url": "/media/lineups/overpass/dumpster-from-long-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Truck de Divider Bench (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Divider Bench (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Truck (A Site).",
+      "position_image_url": "/media/lineups/overpass/truck-from-divider-bench-result.webp",
+      "aim_image_url": "/media/lineups/overpass/truck-from-divider-bench-aim.webp",
+      "result_image_url": "/media/lineups/overpass/truck-from-divider-bench-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Bank de A Short (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Bank",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "De A Short (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Bank (Bank).",
+      "position_image_url": "/media/lineups/overpass/bank-from-a-short-result.webp",
+      "aim_image_url": "/media/lineups/overpass/bank-from-a-short-aim.webp",
+      "result_image_url": "/media/lineups/overpass/bank-from-a-short-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    },
+    {
+      "title": "Smoke Pit de Water (TR)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Water",
+      "to_callout": "A Site",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "De Water (Water), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Pit (A Site).",
+      "position_image_url": "/media/lineups/overpass/pit-from-water-result.webp",
+      "aim_image_url": "/media/lineups/overpass/pit-from-water-aim.webp",
+      "result_image_url": "/media/lineups/overpass/pit-from-water-result.webp",
+      "tags": [
+        "csnades",
+        "smoke",
+        "tr"
+      ]
+    }
+  ]
+}
