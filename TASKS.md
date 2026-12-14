@@ -104,9 +104,18 @@ Branch: `main`
 - **Files changed:** `backend/app/analytics/player_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `15 passed in 1.58s`
+- **Git commit hash:** `310290e`
+- **Push confirmation:** Confirmed (`60eb636..310290e main -> main`)
+
+### TASK-10: Weapon statistics
+- **Status:** COMPLETED
+- **Description:** Build weapon category classifier, demo weapon performance extractor (kills, deaths, HS%, damage/ADR), persistence into `player_weapon_stats`, and `GET /api/analytics/weapons`.
+- **Implementation summary:** Created `backend/app/analytics/weapon_stats.py` (`classify_weapon`, `compute_weapon_breakdown_from_demo`, `upsert_demo_weapon_stats`, `get_weapon_analytics` with category rollups), exposed `GET /api/analytics/weapons` in `routers/analytics.py`, and added `test_weapon_statistics_extraction_and_endpoint`.
+- **Files changed:** `backend/app/analytics/weapon_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `16 passed in 1.55s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-10:** Weapon statistics — `PENDING`
 - **TASK-11:** Map and side statistics — `PENDING`
 - **TASK-12:** Round-by-round analysis — `PENDING`
 - **TASK-13:** Opening kills and deaths analysis — `PENDING`

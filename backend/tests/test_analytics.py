@@ -4,6 +4,7 @@ import pytest
 
 from app.analytics.normalizer import normalize_raw_events, normalize_side
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
+from app.analytics.weapon_stats import classify_weapon, upsert_demo_weapon_stats
 from app.config import settings
 from app.db import get_db, init_db
 from app.main import create_app
@@ -207,3 +208,49 @@ def test_persist_match_history_and_analytics_endpoints(
         assert p_body["impact_rating"] > 1.0
         assert len(p_body["by_map"]) == 1
         assert p_body["by_map"][0]["map_slug"] == "inferno"
+
+
+def test_weapon_statistics_extraction_and_endpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    assert classify_weapon("AK-47") == "RIFLE"
+    assert classify_weapon("AWP") == "SNIPER"
+    assert classify_weapon("MP9") == "SMG"
+    assert classify_weapon("Desert Eagle") == "PISTOL"
+
+    db_path = tmp_path / "weapon_stats_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="weapon_match_1",
+        map_slug="mirage",
+        raw_kills=[
+            {"tick": 100, "round_num": 1, "attacker_name": "XGundiX", "victim_name": "E1", "weapon": "ak47", "headshot": True},
+            {"tick": 200, "round_num": 1, "attacker_name": "XGundiX", "victim_name": "E2", "weapon": "deagle", "headshot": True},
+        ],
+        raw_damages=[
+            {"tick": 90, "round_num": 1, "attacker_name": "XGundiX", "victim_steamid": "e1", "weapon": "ak47", "dmg_health": 100},
+            {"tick": 190, "round_num": 1, "attacker_name": "XGundiX", "victim_steamid": "e2", "weapon": "deagle", "dmg_health": 100},
+        ],
+        raw_rounds=[{"round_num": 1, "winner": "TR"}],
+    )
+
+    with get_db(db_path) as conn:
+        count = upsert_demo_weapon_stats(conn, demo, player_name="XGundiX")
+        assert count == 2
+
+    app = create_app()
+    with TestClient(app) as client:
+        res = client.get("/api/analytics/weapons")
+        assert res.status_code == 200
+        body = res.json()
+        names = {w["weapon_name"] for w in body["weapons"]}
+        assert {"AK-47", "Desert Eagle"}.issubset(names)
+        cats = {c["category"] for c in body["by_category"]}
+        assert {"RIFLE", "PISTOL"}.issubset(cats)
+
+        rifle_only = client.get("/api/analytics/weapons", params={"category": "RIFLE"})
+        assert rifle_only.status_code == 200
+        assert all(w["category"] == "RIFLE" for w in rifle_only.json()["weapons"])
