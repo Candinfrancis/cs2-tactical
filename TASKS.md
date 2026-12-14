@@ -114,9 +114,18 @@ Branch: `main`
 - **Files changed:** `backend/app/analytics/weapon_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `16 passed in 1.55s`
+- **Git commit hash:** `f1eab57`
+- **Push confirmation:** Confirmed (`310290e..f1eab57 main -> main`)
+
+### TASK-11: Map and side statistics
+- **Status:** COMPLETED
+- **Description:** Aggregate per-map win rates, CT vs TR round win rates, bomb plant/defuse rates, and side splits across persisted matches and rounds.
+- **Implementation summary:** Created `backend/app/analytics/map_side_stats.py` (`compute_map_and_side_stats` with per-map win/loss/draw, CT/TR round win %, bomb plant/defuse rates, and overall side split), exposed `GET /api/analytics/maps` in `routers/analytics.py`, and added `test_map_and_side_statistics_endpoint`.
+- **Files changed:** `backend/app/analytics/map_side_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `17 passed in 1.53s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-11:** Map and side statistics — `PENDING`
 - **TASK-12:** Round-by-round analysis — `PENDING`
 - **TASK-13:** Opening kills and deaths analysis — `PENDING`
 - **TASK-14:** Trade kill analysis — `PENDING`

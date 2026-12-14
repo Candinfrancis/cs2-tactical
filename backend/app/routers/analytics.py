@@ -1,6 +1,7 @@
 from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 
+from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.persistence import get_match_detail, list_match_history
 from app.analytics.player_stats import compute_player_summary, list_tracked_players
 from app.analytics.weapon_stats import get_weapon_analytics
@@ -47,3 +48,9 @@ def get_player_analytics(player_name: str) -> dict[str, Any]:
 def get_weapons_analytics(category: str | None = Query(default=None)) -> dict[str, Any]:
     with get_db() as conn:
         return get_weapon_analytics(conn, category=category)
+
+
+@router.get("/maps")
+def get_maps_and_sides_analytics(map_slug: str | None = Query(default=None)) -> dict[str, Any]:
+    with get_db() as conn:
+        return compute_map_and_side_stats(conn, map_slug=map_slug)

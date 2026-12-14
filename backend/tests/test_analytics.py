@@ -254,3 +254,37 @@ def test_weapon_statistics_extraction_and_endpoint(
         rifle_only = client.get("/api/analytics/weapons", params={"category": "RIFLE"})
         assert rifle_only.status_code == 200
         assert all(w["category"] == "RIFLE" for w in rifle_only.json()["weapons"])
+
+
+def test_map_and_side_statistics_endpoint(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "map_side_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="map_side_m1",
+        map_slug="de_mirage",
+        raw_rounds=[
+            {"round_num": 1, "winner": "CT", "bomb_planted": True, "bomb_defused": True},
+            {"round_num": 2, "winner": "TR", "bomb_planted": True, "bomb_defused": False},
+            {"round_num": 3, "winner": "CT", "bomb_planted": False, "bomb_defused": False},
+        ],
+    )
+    with get_db(db_path) as conn:
+        persist_normalized_demo(conn, demo)
+
+    app = create_app()
+    with TestClient(app) as client:
+        res = client.get("/api/analytics/maps", params={"map_slug": "mirage"})
+        assert res.status_code == 200
+        body = res.json()
+        assert len(body["maps"]) == 1
+        m = body["maps"][0]
+        assert m["rounds_total"] == 3
+        assert m["ct_rounds_won"] == 2
+        assert m["tr_rounds_won"] == 1
+        assert m["bomb_defuse_rate_pct"] == 50.0
+        assert body["overall_sides"]["ct_rounds_won"] == 2
