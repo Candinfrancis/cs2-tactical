@@ -62,11 +62,20 @@ Branch: `main`
 - **Files changed:** `backend/app/ws.py`, `backend/app/routers/live.py`, `frontend/src/hooks/useCopilotSocket.ts`, `frontend/src/types.ts`, `backend/tests/test_api.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`, `tsc -b && vite build`
 - **Test results:** Backend `11 passed in 1.82s`; Frontend `0 TS errors`, Vite build succeeded (`2.87s`).
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `c0bd7c9`
+- **Push confirmation:** Confirmed (`2a579b2..c0bd7c9 main -> main`)
 
 ## Phase 1 — Analytics Engine
-- **TASK-06:** Review demoparser2 capabilities — `PENDING`
+
+### TASK-06: Review demoparser2 capabilities
+- **Status:** COMPLETED
+- **Description:** Inspect installed `demoparser2` API surface, supported CS2 game events, tick/player props, and document the extraction blueprint for Phase 1 analytics.
+- **Implementation summary:** Audited `demoparser2==0.42.2` methods (`parse_header`, `parse_event`, `parse_events`, `parse_ticks`, `parse_grenades`, `parse_player_info`, `list_game_events`), documented Phase 1 event mapping and normalized contract in `docs/DEMOPARSER2_CAPABILITIES.md`, and added `test_demoparser2_availability_and_capabilities`.
+- **Files changed:** `docs/DEMOPARSER2_CAPABILITIES.md`, `backend/tests/test_api.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `12 passed in 1.42s`
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 - **TASK-07:** Normalize demo events — `PENDING`
 - **TASK-08:** Persist match history — `PENDING`
 - **TASK-09:** Individual player statistics — `PENDING`

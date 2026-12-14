@@ -317,3 +317,19 @@ def test_websocket_reliability_and_state_sync(client: TestClient) -> None:
         hello2 = ws2.receive_json()
         assert hello2["type"] == "CONNECTED"
         assert hello2["payload"]["last_map_slug"] == "anubis"
+
+
+def test_demoparser2_availability_and_capabilities() -> None:
+    from demoparser2 import DemoParser
+
+    required_methods = {
+        "parse_header",
+        "parse_event",
+        "parse_events",
+        "parse_ticks",
+        "parse_grenades",
+        "parse_player_info",
+        "list_game_events",
+    }
+    available = set(dir(DemoParser))
+    assert required_methods.issubset(available)
