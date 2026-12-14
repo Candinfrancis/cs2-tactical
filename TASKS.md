@@ -94,9 +94,18 @@ Branch: `main`
 - **Files changed:** `backend/app/migrations.py`, `backend/app/analytics/persistence.py`, `backend/app/routers/analytics.py`, `backend/app/main.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `python -m app.seed`, `pytest -v`
 - **Test results:** `15 passed in 1.51s`
+- **Git commit hash:** `60eb636`
+- **Push confirmation:** Confirmed (`db23938..60eb636 main -> main`)
+
+### TASK-09: Individual player statistics
+- **Status:** COMPLETED
+- **Description:** Aggregate individual player career and per-map KPIs (K/D, ADR, HS%, KPR, opening ratio, utility/round, impact rating) across persisted matches.
+- **Implementation summary:** Created `backend/app/analytics/player_stats.py` (`list_tracked_players`, `compute_player_summary` with K/D, KPR, DPR, ADR, HS%, opening ratio, utility/round, composite impact rating, and per-map breakdown), exposed `GET /api/analytics/players` and `GET /api/analytics/players/{player_name}` in `routers/analytics.py`, and added API verification in `tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/player_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `15 passed in 1.58s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-09:** Individual player statistics — `PENDING`
 - **TASK-10:** Weapon statistics — `PENDING`
 - **TASK-11:** Map and side statistics — `PENDING`
 - **TASK-12:** Round-by-round analysis — `PENDING`

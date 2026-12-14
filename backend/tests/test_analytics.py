@@ -193,3 +193,17 @@ def test_persist_match_history_and_analytics_endpoints(
         assert det_res.status_code == 200
         assert det_res.json()["match"]["map_slug"] == "inferno"
         assert len(det_res.json()["players"]) == 2
+
+        players_res = client.get("/api/analytics/players")
+        assert players_res.status_code == 200
+        assert any(p["player_name"] == "XGundiX" for p in players_res.json())
+
+        p_res = client.get("/api/analytics/players/XGundiX")
+        assert p_res.status_code == 200
+        p_body = p_res.json()
+        assert p_body["matches_played"] == 1
+        assert p_body["kills"] == 2
+        assert p_body["adr"] == 100.0
+        assert p_body["impact_rating"] > 1.0
+        assert len(p_body["by_map"]) == 1
+        assert p_body["by_map"][0]["map_slug"] == "inferno"

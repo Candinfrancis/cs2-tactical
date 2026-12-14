@@ -2,6 +2,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 
 from app.analytics.persistence import get_match_detail, list_match_history
+from app.analytics.player_stats import compute_player_summary, list_tracked_players
 from app.db import get_db
 
 
@@ -24,3 +25,18 @@ def get_single_match_detail(match_id: int) -> dict[str, Any]:
     if not detail:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return detail
+
+
+@router.get("/players")
+def get_tracked_players(limit: int = Query(default=30, ge=1, le=100)) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        return list_tracked_players(conn, limit=limit)
+
+
+@router.get("/players/{player_name}")
+def get_player_analytics(player_name: str) -> dict[str, Any]:
+    with get_db() as conn:
+        summary = compute_player_summary(conn, player_name)
+    if not summary:
+        raise HTTPException(status_code=404, detail=f"No match stats found for player '{player_name}'")
+    return summary
