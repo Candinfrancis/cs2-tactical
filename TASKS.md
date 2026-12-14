@@ -12,11 +12,18 @@ Branch: `main`
 - **Files changed:** `docs/AUDIT.md`, `TASKS.md`
 - **Tests executed:** `pytest -v` (backend), `tsc -b && vite build` (frontend)
 - **Test results:** Backend `7 passed in 0.97s`; Frontend `0 TS errors`, Vite production build succeeded (`5.07s`).
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `b2d11a7`
+- **Push confirmation:** Confirmed (`7431080..b2d11a7 main -> main`)
 
 ### TASK-01: Architecture documentation
-- **Status:** PENDING
+- **Status:** COMPLETED
+- **Description:** Document system architecture, data flows, external-only CS2 safety boundaries, ports, and module responsibilities in `docs/ARCHITECTURE.md`.
+- **Implementation summary:** Created `docs/ARCHITECTURE.md` with Mermaid system architecture diagram, backend/frontend module responsibility matrix, live GSI/WebSocket/post-match demo data flows, and Windows standalone isolation guarantees; updated `README.md` with documentation links and strictly factual external-only safety wording.
+- **Files changed:** `docs/ARCHITECTURE.md`, `README.md`, `TASKS.md`
+- **Tests executed:** `pytest -v` (backend)
+- **Test results:** `7 passed`
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 
 ### TASK-02: Database integrity, indexes and migrations
 - **Status:** PENDING

@@ -2,8 +2,14 @@
 
 External CS2 Tactical, Lineup, Callout & Demo Stats Copilot designed for a **2nd monitor** (FACEIT-focused).
 
-> **Anti-Cheat Safety Guarantee (FACEIT AC / VAC):**
-> This application is 100% external. It **never** reads `cs2.exe` memory, **never** injects DLLs, and **never** draws in-game overlays. Live round/economy integration uses only Valve's official **CS2 Game State Integration (GSI)** HTTP webhook and post-match `.dem` replay files.
+> **External-Only Architecture:**
+> This application is 100% external and runs standalone on a 2nd monitor. It **never** reads `cs2.exe` process memory, **never** injects DLLs, **never** draws in-game overlays, and **never** automates inputs. Live round/economy integration uses only Valve's official **CS2 Game State Integration (GSI)** HTTP webhook and offline post-match `.dem` replay files.
+
+## Documentation
+
+- [System Architecture](docs/ARCHITECTURE.md)
+- [Initial Project Audit](docs/AUDIT.md)
+- [Development Roadmap & Task Tracker](TASKS.md)
 
 ## Architecture & Stack
 
