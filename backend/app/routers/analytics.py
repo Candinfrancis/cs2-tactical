@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.persistence import get_match_detail, list_match_history
 from app.analytics.player_stats import compute_player_summary, list_tracked_players
+from app.analytics.round_analysis import get_match_rounds_analysis
 from app.analytics.weapon_stats import get_weapon_analytics
 from app.db import get_db
 
@@ -27,6 +28,15 @@ def get_single_match_detail(match_id: int) -> dict[str, Any]:
     if not detail:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return detail
+
+
+@router.get("/matches/{match_id}/rounds")
+def get_match_rounds_timeline(match_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        analysis = get_match_rounds_analysis(conn, match_id)
+    if not analysis:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return analysis
 
 
 @router.get("/players")

@@ -124,9 +124,18 @@ Branch: `main`
 - **Files changed:** `backend/app/analytics/map_side_stats.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `17 passed in 1.53s`
+- **Git commit hash:** `2357f21`
+- **Push confirmation:** Confirmed (`f1eab57..2357f21 main -> main`)
+
+### TASK-12: Round-by-round analysis
+- **Status:** COMPLETED
+- **Description:** Build round-by-round timeline analysis (multi-kills, utility per round, half splits, pistol rounds, win streaks, and momentum swings) with REST endpoint.
+- **Implementation summary:** Created `backend/app/analytics/round_analysis.py` (`analyze_rounds_from_demo`, `get_match_rounds_analysis` with half splits, pistol tracking, CT/TR max streaks, opening duels, multi-kills, and utility counts), exposed `GET /api/analytics/matches/{match_id}/rounds`, and added `test_round_by_round_analysis`.
+- **Files changed:** `backend/app/analytics/round_analysis.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `18 passed in 1.64s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-12:** Round-by-round analysis — `PENDING`
 - **TASK-13:** Opening kills and deaths analysis — `PENDING`
 - **TASK-14:** Trade kill analysis — `PENDING`
 - **TASK-15:** Clutch analysis — `PENDING`

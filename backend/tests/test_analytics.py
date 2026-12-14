@@ -4,6 +4,7 @@ import pytest
 
 from app.analytics.normalizer import normalize_raw_events, normalize_side
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
+from app.analytics.round_analysis import analyze_rounds_from_demo
 from app.analytics.weapon_stats import classify_weapon, upsert_demo_weapon_stats
 from app.config import settings
 from app.db import get_db, init_db
@@ -288,3 +289,45 @@ def test_map_and_side_statistics_endpoint(
         assert m["tr_rounds_won"] == 1
         assert m["bomb_defuse_rate_pct"] == 50.0
         assert body["overall_sides"]["ct_rounds_won"] == 2
+
+
+def test_round_by_round_analysis(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    db_path = tmp_path / "rounds_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="rounds_m1",
+        map_slug="de_mirage",
+        raw_kills=[
+            {"tick": 100, "round_num": 1, "attacker_name": "XGundiX", "attacker_team": "TR", "victim_name": "CT1", "victim_team": "CT", "weapon": "glock"},
+            {"tick": 200, "round_num": 1, "attacker_name": "XGundiX", "attacker_team": "TR", "victim_name": "CT2", "victim_team": "CT", "weapon": "glock"},
+        ],
+        raw_grenades=[
+            {"tick": 50, "round_num": 1, "user_name": "XGundiX", "grenade_type": "SMOKE"},
+        ],
+        raw_rounds=[
+            {"round_num": 1, "winner": "TR", "bomb_planted": True},
+            {"round_num": 2, "winner": "TR", "bomb_planted": False},
+            {"round_num": 3, "winner": "CT", "bomb_planted": False},
+        ],
+    )
+    demo_rounds = analyze_rounds_from_demo(demo)
+    assert demo_rounds[0]["is_pistol"] is True
+    assert demo_rounds[0]["multikills"] == [{"player": "XGundiX", "kills": 2}]
+    assert demo_rounds[0]["utility"]["SMOKE"] == 1
+    assert demo_rounds[0]["opening_duel"]["killer"] == "XGundiX"
+
+    with get_db(db_path) as conn:
+        mid = persist_normalized_demo(conn, demo)
+
+    app = create_app()
+    with TestClient(app) as client:
+        res = client.get(f"/api/analytics/matches/{mid}/rounds")
+        assert res.status_code == 200
+        body = res.json()
+        assert body["max_tr_streak"] == 2
+        assert body["max_ct_streak"] == 1
+        assert body["pistol_rounds"] == [{"round_num": 1, "winner_side": "TR"}]
+        assert body["half_summary"]["first_half"] == {"ct": 1, "tr": 2}
