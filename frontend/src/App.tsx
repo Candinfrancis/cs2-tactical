@@ -1,0 +1,259 @@
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { api } from './api';
+import { EconomyPanel } from './components/EconomyPanel';
+import { LineupViewer } from './components/LineupViewer';
+import { TacticalRadar } from './components/TacticalRadar';
+import { TopBar } from './components/TopBar';
+import { useCopilotSocket } from './hooks/useCopilotSocket';
+import type {
+  Callout,
+  CommandResponse,
+  EconomyRecommendation,
+  GsiState,
+  Lineup,
+  MapSummary,
+  SideType,
+  UtilityType,
+  WsEvent,
+} from './types';
+
+export default function App() {
+  const [maps, setMaps] = useState<MapSummary[]>([]);
+  const [selectedMap, setSelectedMap] = useState<string>('mirage');
+  const [activeSide, setActiveSide] = useState<SideType>('TR');
+
+  const [callouts, setCallouts] = useState<Callout[]>([]);
+  const [selectedCallout, setSelectedCallout] = useState<Callout | null>(null);
+
+  const [lineups, setLineups] = useState<Lineup[]>([]);
+  const [selectedLineup, setSelectedLineup] = useState<Lineup | null>(null);
+  const [lineupSideFilter, setLineupSideFilter] = useState<SideType | 'ALL'>('ALL');
+  const [lineupUtilityFilter, setLineupUtilityFilter] = useState<UtilityType | 'ALL'>('ALL');
+  const [lineupSearch, setLineupSearch] = useState('');
+
+  const [gsiState, setGsiState] = useState<GsiState | null>(null);
+  const [externalEconomyRec, setExternalEconomyRec] = useState<EconomyRecommendation | null>(null);
+  const [commandFeedback, setCommandFeedback] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
+
+  // Initial load: maps & GSI state
+  useEffect(() => {
+    api
+      .getMaps()
+      .then((data) => {
+        setMaps(data);
+        setApiError(null);
+      })
+      .catch(() => {
+        setApiError(
+          'Não foi possível ligar ao backend FastAPI em http://127.0.0.1:8000. Confirma que o servidor uvicorn está a correr.'
+        );
+      });
+
+    api
+      .getGsiState()
+      .then((state) => {
+        if (state.active) setGsiState(state);
+      })
+      .catch(() => {
+        // ignore if backend offline
+      });
+  }, []);
+
+  // Load callouts & lineups when selectedMap changes
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getCallouts(selectedMap)
+      .then((data) => {
+        if (cancelled) return;
+        setCallouts(data);
+        setSelectedCallout((prev) =>
+          prev && prev.map_slug === selectedMap ? prev : data[0] ?? null
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setCallouts([]);
+      });
+
+    api
+      .getLineups({ map_slug: selectedMap })
+      .then((data) => {
+        if (cancelled) return;
+        setLineups(data);
+        setSelectedLineup((prev) =>
+          prev && prev.map_slug === selectedMap ? prev : data[0] ?? null
+        );
+      })
+      .catch(() => {
+        if (!cancelled) setLineups([]);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMap]);
+
+  // Apply CommandResponse (both from local submit and WS broadcast)
+  const applyCommandResult = useCallback((cmd: CommandResponse) => {
+    setCommandFeedback(cmd.message_pt);
+    if (cmd.resolved_map_slug) {
+      setSelectedMap(cmd.resolved_map_slug);
+    }
+    if (cmd.callout) {
+      setSelectedCallout(cmd.callout);
+    }
+    if (cmd.lineups && cmd.lineups.length > 0) {
+      setSelectedLineup(cmd.lineups[0]);
+      setLineupSideFilter('ALL');
+      setLineupUtilityFilter('ALL');
+      setLineupSearch('');
+    }
+  }, []);
+
+  // Live WebSocket event handler
+  const handleWsEvent = useCallback(
+    (event: WsEvent) => {
+      const payload = event.payload;
+      if (!payload) return;
+
+      switch (event.type) {
+        case 'MAP_SWITCHED':
+          if (typeof payload.map_slug === 'string') {
+            setSelectedMap(payload.map_slug);
+          }
+          break;
+        case 'CALLOUT_HIGHLIGHTED': {
+          const callout = payload as unknown as Callout;
+          if (callout.map_slug) setSelectedMap(callout.map_slug);
+          setSelectedCallout(callout);
+          break;
+        }
+        case 'LINEUP_FOCUSED': {
+          const lineup = payload as unknown as Lineup;
+          if (lineup.map_slug) setSelectedMap(lineup.map_slug);
+          setSelectedLineup(lineup);
+          break;
+        }
+        case 'ECONOMY_UPDATED': {
+          const rec = payload as unknown as EconomyRecommendation;
+          setExternalEconomyRec(rec);
+          break;
+        }
+        case 'GSI_UPDATE': {
+          const state = payload as unknown as GsiState;
+          setGsiState(state);
+          if (state.map_slug) setSelectedMap(state.map_slug);
+          if (state.side) setActiveSide(state.side);
+          if (state.recommendation) setExternalEconomyRec(state.recommendation);
+          break;
+        }
+        case 'COMMAND_RESULT': {
+          applyCommandResult(payload as unknown as CommandResponse);
+          break;
+        }
+      }
+    },
+    [applyCommandResult]
+  );
+
+  const wsStatus = useCopilotSocket(handleWsEvent);
+
+  const handleSendCommand = async (text: string) => {
+    try {
+      const res = await api.sendCommand(text, selectedMap, activeSide);
+      applyCommandResult(res);
+    } catch (err) {
+      setCommandFeedback(err instanceof Error ? err.message : 'Erro ao executar comando');
+    }
+  };
+
+  const filteredLineups = useMemo(() => {
+    const q = lineupSearch.trim().toLowerCase();
+    return lineups.filter((lu) => {
+      if (lineupSideFilter !== 'ALL' && lu.side !== lineupSideFilter) return false;
+      if (lineupUtilityFilter !== 'ALL' && lu.utility_type !== lineupUtilityFilter) return false;
+      if (
+        q &&
+        !lu.title.toLowerCase().includes(q) &&
+        !lu.from_callout.toLowerCase().includes(q) &&
+        !lu.to_callout.toLowerCase().includes(q) &&
+        !lu.instructions_pt.toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [lineups, lineupSideFilter, lineupUtilityFilter, lineupSearch]);
+
+  const currentMapName =
+    maps.find((m) => m.slug === selectedMap)?.name ?? selectedMap.toUpperCase();
+
+  return (
+    <div className="min-h-screen bg-hud-bg text-slate-100 flex flex-col">
+      <TopBar
+        maps={maps}
+        selectedMap={selectedMap}
+        onSelectMap={(slug) => {
+          setSelectedMap(slug);
+          setLineupSearch('');
+        }}
+        activeSide={activeSide}
+        onToggleSide={setActiveSide}
+        wsStatus={wsStatus}
+        gsiState={gsiState}
+        commandFeedback={commandFeedback}
+        onSendCommand={handleSendCommand}
+      />
+
+      {apiError && (
+        <div className="max-w-[1920px] w-full mx-auto px-4 pt-3">
+          <div className="p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-mono">
+            {apiError}
+          </div>
+        </div>
+      )}
+
+      {/* Main 2nd-Monitor 2-Column Tactical Grid */}
+      <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        {/* Left: Interactive Tactical Radar + Callout EN/PT Inspector */}
+        <div className="lg:col-span-6 xl:col-span-6">
+          <TacticalRadar
+            mapSlug={selectedMap}
+            mapName={currentMapName}
+            callouts={callouts}
+            selectedCallout={selectedCallout}
+            onSelectCallout={setSelectedCallout}
+            onFilterLineupsByCallout={(calloutName) => {
+              setLineupSearch(calloutName);
+              setLineupSideFilter('ALL');
+              setLineupUtilityFilter('ALL');
+            }}
+          />
+        </div>
+
+        {/* Right: Lineup Viewer + Freeze Time Economy Panel */}
+        <div className="lg:col-span-6 xl:col-span-6 space-y-4">
+          <LineupViewer
+            lineups={filteredLineups}
+            selectedLineup={selectedLineup}
+            onSelectLineup={setSelectedLineup}
+            sideFilter={lineupSideFilter}
+            onSideFilterChange={setLineupSideFilter}
+            utilityFilter={lineupUtilityFilter}
+            onUtilityFilterChange={setLineupUtilityFilter}
+            searchQuery={lineupSearch}
+            onSearchQueryChange={setLineupSearch}
+          />
+
+          <EconomyPanel
+            mapSlug={selectedMap}
+            side={activeSide}
+            externalRecommendation={externalEconomyRec}
+            gsiMoney={gsiState?.money ?? null}
+          />
+        </div>
+      </main>
+    </div>
+  );
+}

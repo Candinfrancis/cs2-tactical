@@ -25,7 +25,9 @@ cs2-tactical/
 └── scripts/          # Helper & seed scripts
 ```
 
-## Quick Start (Phase 1 — Backend)
+## Quick Start
+
+### 1. Backend (FastAPI + SQLite + WebSockets)
 
 ```powershell
 cd backend
@@ -37,7 +39,17 @@ pip install -r requirements.txt
 python -m app.seed
 
 # Run FastAPI server
-uvicorn app.main:app --reload --port 8000
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
 ```
 
-Interactive API docs will be available at `http://127.0.0.1:8000/docs`.
+Interactive API docs: `http://127.0.0.1:8000/docs`.
+
+### 2. Frontend (2nd Monitor UI — React + Tailwind via Yarn)
+
+```powershell
+cd frontend
+yarn install --cache-folder .\.yarn-cache
+yarn dev
+```
+
+Open `http://127.0.0.1:5173` on your 2nd monitor (Vite proxies `/api`, `/ws`, and `/media` to `127.0.0.1:8000`).
