@@ -84,9 +84,18 @@ Branch: `main`
 - **Files changed:** `backend/app/analytics/__init__.py`, `backend/app/analytics/normalizer.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `14 passed in 1.33s`
+- **Git commit hash:** `db23938`
+- **Push confirmation:** Confirmed (`e2f97ed..db23938 main -> main`)
+
+### TASK-08: Persist match history
+- **Status:** COMPLETED
+- **Description:** Add SQLite migration 004 (`match_players`, `match_rounds`), idempotent demo match persistence, and match history REST endpoints.
+- **Implementation summary:** Added migration `004_match_history_tables` (`match_players`, `match_rounds` with foreign keys and indexes) in `migrations.py`, created `backend/app/analytics/persistence.py` (`persist_normalized_demo`, `list_match_history`, `get_match_detail`), exposed `GET /api/analytics/matches` and `GET /api/analytics/matches/{match_id}` in `backend/app/routers/analytics.py`, and added persistence & API tests in `tests/test_analytics.py`.
+- **Files changed:** `backend/app/migrations.py`, `backend/app/analytics/persistence.py`, `backend/app/routers/analytics.py`, `backend/app/main.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `python -m app.seed`, `pytest -v`
+- **Test results:** `15 passed in 1.51s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-08:** Persist match history — `PENDING`
 - **TASK-09:** Individual player statistics — `PENDING`
 - **TASK-10:** Weapon statistics — `PENDING`
 - **TASK-11:** Map and side statistics — `PENDING`

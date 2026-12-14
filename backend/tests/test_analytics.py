@@ -1,4 +1,13 @@
+from pathlib import Path
+from fastapi.testclient import TestClient
+import pytest
+
 from app.analytics.normalizer import normalize_raw_events, normalize_side
+from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
+from app.config import settings
+from app.db import get_db, init_db
+from app.main import create_app
+from app.seed import seed_database
 
 
 def test_normalize_side() -> None:
@@ -106,3 +115,81 @@ def test_normalize_raw_events_sorts_and_cleans_data() -> None:
     assert demo.rounds[0].winner_side == "TR"
     assert demo.rounds[0].t_score == 1
     assert demo.rounds[0].ct_score == 0
+
+
+def test_persist_match_history_and_analytics_endpoints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "analytics_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="faceit_demo_99",
+        map_slug="de_inferno",
+        raw_kills=[
+            {
+                "tick": 1000,
+                "round_num": 1,
+                "attacker_steamid": "s1",
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "victim_steamid": "s2",
+                "victim_name": "BotCT",
+                "victim_team": "CT",
+                "weapon": "ak47",
+                "headshot": True,
+            },
+            {
+                "tick": 2000,
+                "round_num": 2,
+                "attacker_steamid": "s1",
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "victim_steamid": "s2",
+                "victim_name": "BotCT",
+                "victim_team": "CT",
+                "weapon": "ak47",
+                "headshot": False,
+            },
+        ],
+        raw_damages=[
+            {"tick": 990, "round_num": 1, "attacker_steamid": "s1", "victim_steamid": "s2", "weapon": "ak47", "dmg_health": 100},
+            {"tick": 1990, "round_num": 2, "attacker_steamid": "s1", "victim_steamid": "s2", "weapon": "ak47", "dmg_health": 100},
+        ],
+        raw_rounds=[
+            {"round_num": 1, "winner": "TR", "bomb_planted": True},
+            {"round_num": 2, "winner": "TR", "bomb_planted": False},
+        ],
+    )
+
+    with get_db(db_path) as conn:
+        mid1 = persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        # Idempotent second call should return same match ID
+        mid2 = persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        assert mid1 == mid2
+        history = list_match_history(conn, map_slug="inferno")
+        assert len(history) == 1
+        assert history[0]["result"] == "WIN"
+        assert history[0]["score_us"] == 2
+        assert history[0]["total_rounds"] == 2
+        detail = get_match_detail(conn, mid1)
+        assert detail is not None
+        assert len(detail["rounds"]) == 2
+        assert len(detail["players"]) == 2
+        xg = next(p for p in detail["players"] if p["player_name"] == "XGundiX")
+        assert xg["kills"] == 2
+        assert xg["adr"] == 100.0
+        assert xg["opening_kills"] == 2
+
+    app = create_app()
+    with TestClient(app) as client:
+        list_res = client.get("/api/analytics/matches", params={"map_slug": "inferno"})
+        assert list_res.status_code == 200
+        assert len(list_res.json()) == 1
+
+        det_res = client.get(f"/api/analytics/matches/{mid1}")
+        assert det_res.status_code == 200
+        assert det_res.json()["match"]["map_slug"] == "inferno"
+        assert len(det_res.json()["players"]) == 2

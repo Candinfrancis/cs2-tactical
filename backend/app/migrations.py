@@ -55,10 +55,62 @@ def _m003_match_metadata_and_jobs_table(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m004_match_history_tables(conn: sqlite3.Connection) -> None:
+    """Adds normalized match_players and match_rounds tables for full match history analytics."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS match_players (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            steamid TEXT NOT NULL,
+            player_name TEXT NOT NULL,
+            team TEXT NOT NULL DEFAULT 'UNKNOWN',
+            kills INTEGER NOT NULL DEFAULT 0,
+            deaths INTEGER NOT NULL DEFAULT 0,
+            assists INTEGER NOT NULL DEFAULT 0,
+            headshots INTEGER NOT NULL DEFAULT 0,
+            damage INTEGER NOT NULL DEFAULT 0,
+            adr REAL NOT NULL DEFAULT 0.0,
+            hs_pct REAL NOT NULL DEFAULT 0.0,
+            kd_ratio REAL NOT NULL DEFAULT 0.0,
+            opening_kills INTEGER NOT NULL DEFAULT 0,
+            opening_deaths INTEGER NOT NULL DEFAULT 0,
+            trade_kills INTEGER NOT NULL DEFAULT 0,
+            clutches_won INTEGER NOT NULL DEFAULT 0,
+            clutches_attempted INTEGER NOT NULL DEFAULT 0,
+            flash_assists INTEGER NOT NULL DEFAULT 0,
+            utility_thrown INTEGER NOT NULL DEFAULT 0,
+            UNIQUE(match_id, steamid),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_match_players_match_id ON match_players(match_id);
+        CREATE INDEX IF NOT EXISTS idx_match_players_name ON match_players(player_name);
+
+        CREATE TABLE IF NOT EXISTS match_rounds (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            winner_side TEXT NOT NULL DEFAULT 'UNKNOWN',
+            reason TEXT NOT NULL DEFAULT '',
+            bomb_planted INTEGER NOT NULL DEFAULT 0,
+            bomb_defused INTEGER NOT NULL DEFAULT 0,
+            ct_score INTEGER NOT NULL DEFAULT 0,
+            t_score INTEGER NOT NULL DEFAULT 0,
+            opening_killer TEXT NOT NULL DEFAULT '',
+            opening_victim TEXT NOT NULL DEFAULT '',
+            UNIQUE(match_id, round_num),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_match_rounds_match_id ON match_rounds(match_id);
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
     (3, "003_match_metadata_and_jobs_table", _m003_match_metadata_and_jobs_table),
+    (4, "004_match_history_tables", _m004_match_history_tables),
 ]
 
 
