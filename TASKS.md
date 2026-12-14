@@ -52,11 +52,18 @@ Branch: `main`
 - **Files changed:** `backend/app/services/jobs.py`, `backend/app/models.py`, `backend/app/routers/intel.py`, `backend/tests/test_api.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `10 passed in 1.44s`
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `2a579b2`
+- **Push confirmation:** Confirmed (`c7dd914..2a579b2 main -> main`)
 
 ### TASK-05: WebSocket reliability and reconnection
-- **Status:** PENDING
+- **Status:** COMPLETED
+- **Description:** Improve WebSocket reliability with state snapshot on connect/reconnect, malformed frame resilience, client exponential backoff with jitter, and heartbeat pong watchdog.
+- **Implementation summary:** Upgraded `backend/app/ws.py` with live state snapshot (`last_map_slug`, `last_gsi`) sent on `CONNECTED`/`SYNC_STATE`, hardened `backend/app/routers/live.py` against malformed JSON frames, upgraded `frontend/src/hooks/useCopilotSocket.ts` with exponential backoff + jitter and pong timeout watchdog, added `JOB_UPDATED` type to `frontend/src/types.ts`, and added `test_websocket_reliability_and_state_sync`.
+- **Files changed:** `backend/app/ws.py`, `backend/app/routers/live.py`, `frontend/src/hooks/useCopilotSocket.ts`, `frontend/src/types.ts`, `backend/tests/test_api.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`, `tsc -b && vite build`
+- **Test results:** Backend `11 passed in 1.82s`; Frontend `0 TS errors`, Vite build succeeded (`2.87s`).
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 
 ## Phase 1 — Analytics Engine
 - **TASK-06:** Review demoparser2 capabilities — `PENDING`

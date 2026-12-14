@@ -289,3 +289,31 @@ def test_background_job_processing(client: TestClient) -> None:
 
     missing_job = client.get("/api/intel/jobs/does_not_exist")
     assert missing_job.status_code == 404
+
+
+def test_websocket_reliability_and_state_sync(client: TestClient) -> None:
+    with client.websocket_connect("/ws/copilot") as ws1:
+        hello1 = ws1.receive_json()
+        assert hello1["type"] == "CONNECTED"
+
+        ws1.send_json({"type": "SWITCH_MAP", "map_slug": "anubis"})
+        switched = ws1.receive_json()
+        assert switched["type"] == "MAP_SWITCHED"
+        assert switched["payload"]["map_slug"] == "anubis"
+
+        # Invalid JSON text should not crash the socket
+        ws1.send_text("not-valid-json")
+        err_evt = ws1.receive_json()
+        assert err_evt["type"] == "ERROR"
+
+        # SYNC_STATE should return latest snapshot
+        ws1.send_json({"type": "SYNC_STATE"})
+        snap = ws1.receive_json()
+        assert snap["type"] == "CONNECTED"
+        assert snap["payload"]["last_map_slug"] == "anubis"
+
+    # New reconnecting client should immediately receive last_map_slug in CONNECTED snapshot
+    with client.websocket_connect("/ws/copilot") as ws2:
+        hello2 = ws2.receive_json()
+        assert hello2["type"] == "CONNECTED"
+        assert hello2["payload"]["last_map_slug"] == "anubis"

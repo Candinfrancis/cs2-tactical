@@ -126,6 +126,7 @@ export interface WsEvent {
     | 'GSI_UPDATE'
     | 'ECONOMY_UPDATED'
     | 'COMMAND_RESULT'
+    | 'JOB_UPDATED'
     | 'PONG';
   payload?: Record<string, unknown>;
 }
