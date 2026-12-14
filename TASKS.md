@@ -74,9 +74,18 @@ Branch: `main`
 - **Files changed:** `docs/DEMOPARSER2_CAPABILITIES.md`, `backend/tests/test_api.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `12 passed in 1.42s`
+- **Git commit hash:** `e2f97ed`
+- **Push confirmation:** Confirmed (`c0bd7c9..e2f97ed main -> main`)
+
+### TASK-07: Normalize demo events
+- **Status:** COMPLETED
+- **Description:** Build typed normalized demo event models (`NormalizedDemo`, kills, damages, grenades, rounds, players) decoupled from raw `demoparser2` DataFrames.
+- **Implementation summary:** Created `backend/app/analytics/normalizer.py` with typed dataclasses (`NormalizedDemo`, `NormalizedPlayer`, `NormalizedKill`, `NormalizedDamage`, `NormalizedGrenade`, `NormalizedRound`), pure `normalize_raw_events()` function, single-pass `extract_normalized_demo()` using `demoparser2.parse_events`, and added unit tests in `backend/tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/__init__.py`, `backend/app/analytics/normalizer.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `14 passed in 1.33s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-07:** Normalize demo events — `PENDING`
 - **TASK-08:** Persist match history — `PENDING`
 - **TASK-09:** Individual player statistics — `PENDING`
 - **TASK-10:** Weapon statistics — `PENDING`
