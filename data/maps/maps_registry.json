@@ -1,0 +1,44 @@
+[
+  {
+    "slug": "mirage",
+    "name": "Mirage",
+    "active_duty": true,
+    "radar_image_url": "/radars/mirage.png"
+  },
+  {
+    "slug": "inferno",
+    "name": "Inferno",
+    "active_duty": true,
+    "radar_image_url": "/radars/inferno.png"
+  },
+  {
+    "slug": "dust2",
+    "name": "Dust2",
+    "active_duty": true,
+    "radar_image_url": "/radars/dust2.png"
+  },
+  {
+    "slug": "ancient",
+    "name": "Ancient",
+    "active_duty": true,
+    "radar_image_url": "/radars/ancient.png"
+  },
+  {
+    "slug": "anubis",
+    "name": "Anubis",
+    "active_duty": true,
+    "radar_image_url": "/radars/anubis.png"
+  },
+  {
+    "slug": "nuke",
+    "name": "Nuke",
+    "active_duty": true,
+    "radar_image_url": "/radars/nuke.png"
+  },
+  {
+    "slug": "train",
+    "name": "Train",
+    "active_duty": true,
+    "radar_image_url": "/radars/train.png"
+  }
+]

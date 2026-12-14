@@ -1,0 +1,305 @@
+{
+  "map_slug": "inferno",
+  "callouts": [
+    {
+      "name_en": "T Spawn",
+      "aliases_en": ["T Base"],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas com saída para T Ramp (Meio/Banana) e Second Mid.",
+      "radar_x": 14.0,
+      "radar_y": 72.0,
+      "side_relevance": "TR",
+      "tip_pt": "Organiza logo no freezetime quem vai lutar Banana com utilitário duplo (HE + Molotov)."
+    },
+    {
+      "name_en": "Banana",
+      "aliases_en": ["B Ramp"],
+      "name_pt": "Banana",
+      "description_pt": "Corredor curvo e estreito que liga a Base TR ao Bomb B.",
+      "radar_x": 38.0,
+      "radar_y": 46.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "A zona mais disputada do Inferno. Quem ganha controlo de Banana dita o ritmo da ronda inteira."
+    },
+    {
+      "name_en": "Car",
+      "aliases_en": ["Half Wall", "Logs"],
+      "name_pt": "Carro / Mureta",
+      "description_pt": "Zona superior da Banana junto à mureta de pedra e barraca.",
+      "radar_x": 45.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Se fores CT, usa flash por cima do telhado para recuperar o Carro; se fores TR, limpa sempre o canto atrás da mureta."
+    },
+    {
+      "name_en": "Sandbags",
+      "aliases_en": ["Bags"],
+      "name_pt": "Sacos de Areia",
+      "description_pt": "Canto à esquerda no topo da Banana atrás dos sacos de areia.",
+      "radar_x": 43.0,
+      "radar_y": 30.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição clássica de eco/shotgun CT; manda molotov antes de entrar no Bomb B."
+    },
+    {
+      "name_en": "Coffins",
+      "aliases_en": ["Spools", "Church"],
+      "name_pt": "Caixão / Igreja",
+      "description_pt": "Caixotes no fundo do Bomb B junto à entrada das Ruínas/Igreja.",
+      "radar_x": 50.0,
+      "radar_y": 14.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke prioritária em qualquer execute B; atenção ao CT em cima do caixão (boost/headglitch)."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": ["CT B", "CT Arch"],
+      "name_pt": "Base CT",
+      "description_pt": "Entrada principal dos CTs para o Bomb B e rotação para o A.",
+      "radar_x": 64.0,
+      "radar_y": 24.0,
+      "side_relevance": "CT",
+      "tip_pt": "A smoke de CT no B é obrigatória para isolar o site durante o plant."
+    },
+    {
+      "name_en": "Newbox",
+      "aliases_en": ["Tribox", "First Oranges"],
+      "name_pt": "Newbox / Primeira Caixa",
+      "description_pt": "Caixa grande no canto esquerdo do Bomb B onde os CTs se escondem contra executes.",
+      "radar_x": 42.0,
+      "radar_y": 21.0,
+      "side_relevance": "CT",
+      "tip_pt": "Usa sempre molotov aqui na entrada do B para forçar o anchor CT a sair exposto."
+    },
+    {
+      "name_en": "Dark",
+      "aliases_en": ["Emo"],
+      "name_pt": "Escuro / Emo",
+      "description_pt": "Canto escuro atrás da fonte/Newbox no fundo esquerdo do Bomb B.",
+      "radar_x": 39.0,
+      "radar_y": 17.0,
+      "side_relevance": "CT",
+      "tip_pt": "Ângulo letal em situações de 1v1 ou eco; verifica sempre ao limpar o site."
+    },
+    {
+      "name_en": "Fountain",
+      "aliases_en": ["B Site"],
+      "name_pt": "Fonte (Bomb B)",
+      "description_pt": "Fonte central no meio do Bomb B, usada para jogar around-the-pillar em pós-plant.",
+      "radar_x": 48.0,
+      "radar_y": 22.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Plantar aberto para Banana permite defender o pós-plant a partir de fora do site."
+    },
+    {
+      "name_en": "Mid",
+      "aliases_en": ["Middle"],
+      "name_pt": "Meio",
+      "description_pt": "Avenida principal entre a Base TR e a bifurcação para Short/Long (Brackets).",
+      "radar_x": 46.0,
+      "radar_y": 64.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De TR, evita dar peek seco ao AWP de Meio; usa smoke ou flash pela esquerda."
+    },
+    {
+      "name_en": "Second Mid",
+      "aliases_en": ["Alt Mid", "2nd Mid"],
+      "name_pt": "Meio Falso / Segundo Meio",
+      "description_pt": "Rua paralela ao Meio que leva aos Apartamentos do A e à ligação para o Meio.",
+      "radar_x": 44.0,
+      "radar_y": 78.0,
+      "side_relevance": "TR",
+      "tip_pt": "Fundamental para controlar Apartamentos e pressionar quem joga no Short/Boiler."
+    },
+    {
+      "name_en": "Boiler",
+      "aliases_en": ["A Boiler"],
+      "name_pt": "Caldeira / Boiler",
+      "description_pt": "Sala pequena com escadas que liga o Meio/Short aos Apartamentos do A.",
+      "radar_x": 60.0,
+      "radar_y": 68.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Forte para CTs jogarem de perto com MP9/MAG-7 ou para TRs fazerem split A."
+    },
+    {
+      "name_en": "Short A",
+      "aliases_en": ["Lane", "A Short"],
+      "name_pt": "Short A / Curta",
+      "description_pt": "Entrada direita a partir do Meio para o Bomb A, passando por fora dos Apartamentos.",
+      "radar_x": 67.0,
+      "radar_y": 64.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Coordena a entrada pelo Short com quem sai da Varanda (Balcony) para dividir a mira do Pit."
+    },
+    {
+      "name_en": "Long A",
+      "aliases_en": ["Arch Side", "A Long"],
+      "name_pt": "Long A / Arco",
+      "description_pt": "Entrada esquerda a partir do Meio em direção ao Arco e Biblioteca.",
+      "radar_x": 65.0,
+      "radar_y": 49.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smoke em Moto ou Biblioteca isola os CTs do Long e abre o Bomb A pelo flanco."
+    },
+    {
+      "name_en": "Arch",
+      "aliases_en": ["A Arch"],
+      "name_pt": "Arco",
+      "description_pt": "Passagem em arco no topo do Long A que liga diretamente à Base CT e Biblioteca.",
+      "radar_x": 72.0,
+      "radar_y": 38.0,
+      "side_relevance": "CT",
+      "tip_pt": "Controlar o Arco como TR corta completamente as rotações rápidas do B."
+    },
+    {
+      "name_en": "Library",
+      "aliases_en": ["Lib"],
+      "name_pt": "Biblioteca",
+      "description_pt": "Sala no canto superior direito do Bomb A ligada ao Arco e Base CT.",
+      "radar_x": 85.0,
+      "radar_y": 45.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição comum de AWP para segurar o Long; uma smoke na entrada neutraliza-a totalmente."
+    },
+    {
+      "name_en": "Moto",
+      "aliases_en": ["Bike"],
+      "name_pt": "Moto",
+      "description_pt": "Zona junto à mota/arco lateral entre Long A, Biblioteca e o Bomb A.",
+      "radar_x": 77.0,
+      "radar_y": 54.0,
+      "side_relevance": "CT",
+      "tip_pt": "Fazer smoke em Moto permite aos TRs cruzar do Long para o Bomb A em segurança."
+    },
+    {
+      "name_en": "Pit",
+      "aliases_en": ["A Pit", "Mini Pit"],
+      "name_pt": "Areia / Pit",
+      "description_pt": "Fosso no canto direito do Bomb A por baixo da Varanda dos Apartamentos.",
+      "radar_x": 85.0,
+      "radar_y": 72.0,
+      "side_relevance": "CT",
+      "tip_pt": "A posição mais difícil de limpar no mapa. Usa molotov + flash antes de tentar o duelo direto."
+    },
+    {
+      "name_en": "Apartments A",
+      "aliases_en": ["Apps", "Halls"],
+      "name_pt": "Apartamentos A / Tapete",
+      "description_pt": "Interior da casa que dá acesso à Varanda (Balcony) sobre o Bomb A.",
+      "radar_x": 66.0,
+      "radar_y": 80.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Limpa sempre o canto da escada e o quarto escuro antes de avanças para a Varanda."
+    },
+    {
+      "name_en": "Balcony",
+      "aliases_en": ["Balc"],
+      "name_pt": "Varanda",
+      "description_pt": "Varanda elevada na saída dos Apartamentos com vista direta para o Pit e Bomb A.",
+      "radar_x": 76.0,
+      "radar_y": 75.0,
+      "side_relevance": "TR",
+      "tip_pt": "Salta para o Pit com flash do colega no Short para apanhar o anchor CT de costas."
+    },
+    {
+      "name_en": "Graveyard",
+      "aliases_en": ["GY"],
+      "name_pt": "Cemitério",
+      "description_pt": "Plataforma elevada atrás do Pit com grades metálicas.",
+      "radar_x": 88.0,
+      "radar_y": 64.0,
+      "side_relevance": "CT",
+      "tip_pt": "Ângulo de cabeça (headglitch) muito forte para defender o A; difícil de acertar sem molotov."
+    }
+  ],
+  "lineups": [
+    {
+      "title": "Smoke Caixão / Coffins (Execute B - Banana)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Banana",
+      "to_callout": "Coffins",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Encosta nos troncos/parede esquerda a meio da Banana. Aponta para o canto superior direito da chaminé/telhado por cima do Bomb B e lança com Left Click.",
+      "tags": ["b-execute", "essential"]
+    },
+    {
+      "title": "Smoke Base CT (Execute B - Banana)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Banana",
+      "to_callout": "CT Spawn",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Encosta no canto junto à mureta (Half Wall/Car) na Banana. Aponta para a ponta da antena/telhado acima do arco de CT e lança com Left Click.",
+      "tags": ["b-execute", "essential"]
+    },
+    {
+      "title": "Molotov Newbox (Execute B - de Car)",
+      "side": "TR",
+      "utility_type": "MOLOTOV",
+      "from_callout": "Car",
+      "to_callout": "Newbox",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Atrás da mureta do Carro, aponta para a janela superior da parede esquerda do Bomb B e lança com Left Click para queimar atrás da Newbox.",
+      "tags": ["b-execute", "clear-angle"]
+    },
+    {
+      "title": "Smoke Moto (Execute A - do Meio)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Mid",
+      "to_callout": "Moto",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Encosta no canto da parede à esquerda do Meio (perto do Second Mid). Aponta para o fio elétrico/ponta do telhado à direita do Arco e faz Jumpthrow.",
+      "tags": ["a-execute", "essential"]
+    },
+    {
+      "title": "Smoke Biblioteca (Execute A - Long)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "Long A",
+      "to_callout": "Library",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "A partir do canto de Long A perto do Arco, tabela a smoke na parede esquerda da Biblioteca para bloquear completamente o AWP.",
+      "tags": ["a-execute", "essential"]
+    },
+    {
+      "title": "Molotov Pit / Areia (de Short A)",
+      "side": "TR",
+      "utility_type": "MOLOTOV",
+      "from_callout": "Short A",
+      "to_callout": "Pit",
+      "throw_type": "RUNNING",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Do canto esquerdo do Short A (junto ao Boiler), dá dois passos em frente e lança a molotov por cima do telhado baixo da Varanda para cair fundo no Pit.",
+      "tags": ["a-execute", "clear-angle"]
+    },
+    {
+      "title": "Molotov Banana Fundo (CT Anti-Rush)",
+      "side": "CT",
+      "utility_type": "MOLOTOV",
+      "from_callout": "Car",
+      "to_callout": "Banana",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "No início da ronda, corre para o topo da Banana e lança a molotov a correr por cima da mureta para queimar a entrada da rampa e travar o rush TR.",
+      "tags": ["ct-default", "anti-rush"]
+    },
+    {
+      "title": "Smoke Topo Meio / Brackets (CT Control)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Arch",
+      "to_callout": "Mid",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Do início do Long/Arco, lança smoke para a entrada do Meio para negar informação aos TR e permitir agressão no Boiler ou rotação segura.",
+      "tags": ["ct-default", "mid-control"]
+    }
+  ]
+}

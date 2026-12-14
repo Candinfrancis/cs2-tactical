@@ -1,0 +1,315 @@
+{
+  "map_slug": "mirage",
+  "callouts": [
+    {
+      "name_en": "T Spawn",
+      "aliases_en": ["T Base"],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas; contém o caixote do lixo (trash can) usado para a smoke instantânea da Janela.",
+      "radar_x": 85.0,
+      "radar_y": 38.0,
+      "side_relevance": "TR",
+      "tip_pt": "Decora os 4 instant smokes da Janela dependendo do spawn para garantir controlo de Meio sem perder tempo."
+    },
+    {
+      "name_en": "A Ramp",
+      "aliases_en": ["Ramp", "A Main"],
+      "name_pt": "Caverna / Rampa A",
+      "description_pt": "Entrada principal dos TR para o Bomb A, vindo da Base TR.",
+      "radar_x": 72.0,
+      "radar_y": 64.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De CT, uma smoke cedo na Rampa obriga os TR a gastar utilitário ou esperar; de TR, limpa sempre o canto esquerdo (Tetris/Default)."
+    },
+    {
+      "name_en": "Palace",
+      "aliases_en": ["A Palace", "Apartments A"],
+      "name_pt": "Palácio",
+      "description_pt": "Corredor elevado à direita da Rampa A com saída por cima do Bomb A.",
+      "radar_x": 74.0,
+      "radar_y": 82.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Excelente para lurk ou pop-flash de saída coordenada com quem entra pela Rampa."
+    },
+    {
+      "name_en": "Tetris",
+      "aliases_en": ["Boxes A"],
+      "name_pt": "Tetris",
+      "description_pt": "Conjunto de caixas empilhadas logo à saída da Rampa A.",
+      "radar_x": 62.0,
+      "radar_y": 68.0,
+      "side_relevance": "TR",
+      "tip_pt": "Posição chave para ganhar espaço no A sem ficar exposto a Stairs e Jungle ao mesmo tempo."
+    },
+    {
+      "name_en": "Sandwich",
+      "aliases_en": ["Sand"],
+      "name_pt": "Sanduíche",
+      "description_pt": "Canto apertado entre o Tetris e as Escadas (Stairs).",
+      "radar_x": 58.0,
+      "radar_y": 64.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Forte para emboscadas de CT, mas vulnerável a molotov; limpa sempre antes de plantar."
+    },
+    {
+      "name_en": "Stairs",
+      "aliases_en": ["A Stairs"],
+      "name_pt": "Escadas / Cabecinha",
+      "description_pt": "Escada de pedra entre o Bomb A e a ligação para Jungle/Connector.",
+      "radar_x": 53.0,
+      "radar_y": 63.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Uma das melhores posições de AWP no A; smoke obrigatória nos executes de TR."
+    },
+    {
+      "name_en": "Jungle",
+      "aliases_en": ["Jgl"],
+      "name_pt": "Jungle / Selva",
+      "description_pt": "Passagem entre a Janela/Base CT e o Bomb A, atrás das Escadas.",
+      "radar_x": 45.0,
+      "radar_y": 62.0,
+      "side_relevance": "CT",
+      "tip_pt": "Permite rodar rápido entre Meio e A; atenção ao espaço entre a smoke de Jungle e Connector."
+    },
+    {
+      "name_en": "Connector",
+      "aliases_en": ["Con"],
+      "name_pt": "Ligação / Connector",
+      "description_pt": "Escada fechada que liga o Meio diretamente ao Bomb A.",
+      "radar_x": 52.0,
+      "radar_y": 54.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlar Connector como TR parte a defesa CT ao meio e facilita o split A."
+    },
+    {
+      "name_en": "Firebox",
+      "aliases_en": ["Ninja", "Double Box"],
+      "name_pt": "Firebox / Caixas Duplas",
+      "description_pt": "Canto escondido atrás das caixas duplas junto ao Bomb A, entre Default e CT.",
+      "radar_x": 53.0,
+      "radar_y": 77.0,
+      "side_relevance": "CT",
+      "tip_pt": "Ângulo clássico de clutch/anchor CT; manda sempre molotov ou prefira o canto antes de avançar."
+    },
+    {
+      "name_en": "Triple",
+      "aliases_en": ["Triple Box"],
+      "name_pt": "Tripla",
+      "description_pt": "Pilha de três caixas no lado esquerdo do Bomb A virado para CT/Ticket.",
+      "radar_x": 50.0,
+      "radar_y": 72.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Plantar para CT/Palácio aqui oferece boas linhas pós-plant a partir de Palácio e Rampa."
+    },
+    {
+      "name_en": "Default A",
+      "aliases_en": ["Default"],
+      "name_pt": "Default A",
+      "description_pt": "Ponto padrão de plant da C4 atrás da caixa central do Bomb A.",
+      "radar_x": 57.0,
+      "radar_y": 74.0,
+      "side_relevance": "TR",
+      "tip_pt": "Protegido de CT e Stairs durante o plant, mas exposto a Spam/HE se os CTs tiverem informação."
+    },
+    {
+      "name_en": "Ticket",
+      "aliases_en": ["Ticket Booth", "CT Ticket"],
+      "name_pt": "Bilheteria / CT",
+      "description_pt": "Cabine na saída da Base CT para o Bomb A.",
+      "radar_x": 38.0,
+      "radar_y": 78.0,
+      "side_relevance": "CT",
+      "tip_pt": "Sobe para cima da cabine para ver por cima de uma smoke mal colocada no CT."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": ["CT Base"],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos Counter-Terrorists entre o Bomb A e o Market do B.",
+      "radar_x": 27.0,
+      "radar_y": 68.0,
+      "side_relevance": "CT",
+      "tip_pt": "Rota principal de rotação rápida entre A e B."
+    },
+    {
+      "name_en": "Top Mid",
+      "aliases_en": ["Top Middle"],
+      "name_pt": "Topo Meio",
+      "description_pt": "Entrada dos TR no Meio junto às caixas de cima.",
+      "radar_x": 71.0,
+      "radar_y": 42.0,
+      "side_relevance": "TR",
+      "tip_pt": "Nunca faças dry-peek à Janela sem smoke ou flash; um AWP CT ganha este duelo 80% das vezes."
+    },
+    {
+      "name_en": "Window",
+      "aliases_en": ["Sniper's Nest", "Nest"],
+      "name_pt": "Janela",
+      "description_pt": "Posição central elevada dos CTs que controla todo o Meio.",
+      "radar_x": 42.0,
+      "radar_y": 47.0,
+      "side_relevance": "CT",
+      "tip_pt": "O ponto mais importante do mapa. Se fores CT, muda o timing e usa HE para abrir a smoke dos TR."
+    },
+    {
+      "name_en": "Short",
+      "aliases_en": ["Catwalk", "Cat"],
+      "name_pt": "L / Catwalk / Short",
+      "description_pt": "Passagem elevada do Meio em direção ao Bomb B e Arco.",
+      "radar_x": 45.0,
+      "radar_y": 36.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Essencial para o CT ajudar no Meio e rodar para o B sem passar por Market."
+    },
+    {
+      "name_en": "Underpass",
+      "aliases_en": ["Under"],
+      "name_pt": "Subsolo / Under",
+      "description_pt": "Túnel inferior que liga o Meio aos Apartamentos do B e dá acesso à Janela por baixo.",
+      "radar_x": 54.0,
+      "radar_y": 35.0,
+      "side_relevance": "TR",
+      "tip_pt": "Excelente para lurk silencioso em direção a Connector ou para apanhar rotações do Short."
+    },
+    {
+      "name_en": "B Apartments",
+      "aliases_en": ["B Apps", "Apps"],
+      "name_pt": "Apartamentos B / Tapete",
+      "description_pt": "Corredor interior que leva os TR ao Bomb B.",
+      "radar_x": 48.0,
+      "radar_y": 17.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "De TR, usa flash pela janela da cozinha para cegar Van e Bench antes de saltar."
+    },
+    {
+      "name_en": "Van",
+      "aliases_en": ["Car B"],
+      "name_pt": "Carrinha / Van",
+      "description_pt": "Carrinha branca estacionada por baixo da saída dos Apartamentos no Bomb B.",
+      "radar_x": 31.0,
+      "radar_y": 24.0,
+      "side_relevance": "CT",
+      "tip_pt": "Forte em rondas de eco/MP9; fácil de queimar com molotov vindo dos Apartamentos."
+    },
+    {
+      "name_en": "Bench",
+      "aliases_en": ["B Bench"],
+      "name_pt": "Banco",
+      "description_pt": "Banco de madeira no fundo do Bomb B encostado à parede traseira.",
+      "radar_x": 20.0,
+      "radar_y": 18.0,
+      "side_relevance": "CT",
+      "tip_pt": "Bom ângulo de anchor B para jogar anti-flash e apanhar quem salta da janela."
+    },
+    {
+      "name_en": "Market",
+      "aliases_en": ["Kitchen"],
+      "name_pt": "Mercado / Cozinha",
+      "description_pt": "Loja entre a Base CT e o Bomb B, com janela e porta viradas para o site.",
+      "radar_x": 23.0,
+      "radar_y": 41.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smoke na Janela e Porta do Mercado bloqueia totalmente o retake dos CTs no B."
+    },
+    {
+      "name_en": "Edward",
+      "aliases_en": ["Forest", "Jail"],
+      "name_pt": "Edward / Jaula",
+      "description_pt": "Canto rebaixado à esquerda de quem sai do Short/Arco para o Bomb B.",
+      "radar_x": 31.0,
+      "radar_y": 32.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição de um tiro (one-and-done) muito usada em retakes ou contra splits do Short."
+    }
+  ],
+  "lineups": [
+    {
+      "title": "Smoke Janela (Base TR - Caixote do Lixo)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "T Spawn",
+      "to_callout": "Window",
+      "throw_type": "W_JUMPTHROW",
+      "difficulty": "MEDIUM",
+      "instructions_pt": "Encosta no canto direito do caixote do lixo na Base TR. Aponta para o canto inferior direito da moldura da janela no prédio à frente, segura D + W (ou apenas D em CS2 consoante alinhamento) e faz Jumpthrow.",
+      "tags": ["mid-control", "essential", "execute"]
+    },
+    {
+      "title": "Smoke Stairs (Execute A - Telhado Rampa)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Ramp",
+      "to_callout": "Stairs",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Sobe para o segundo degrau junto à parede do Tetris/saída da Base TR. Aponta para o centro do espaço entre as duas vigas do telhado da Rampa e lança com Left Click parado.",
+      "tags": ["a-execute", "essential"]
+    },
+    {
+      "title": "Smoke Jungle / Connector (Execute A)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Ramp",
+      "to_callout": "Jungle",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Encosta no pilar central da entrada da Rampa A. Aponta para a ponta esquerda do degrau superior da parede de barro à frente e lança com Left Click.",
+      "tags": ["a-execute", "essential"]
+    },
+    {
+      "title": "Smoke CT Ticket (Execute A)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "A Ramp",
+      "to_callout": "Ticket",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Encosta na caixa alta no canto de fora da Rampa A (virado para o site). Aponta para o topo da barra metálica vertical da torre ao fundo e faz Jumpthrow.",
+      "tags": ["a-execute", "essential"]
+    },
+    {
+      "title": "Molotov Firebox / Default (de Tetris)",
+      "side": "TR",
+      "utility_type": "MOLOTOV",
+      "from_callout": "Tetris",
+      "to_callout": "Firebox",
+      "throw_type": "LEFT_CLICK",
+      "difficulty": "EASY",
+      "instructions_pt": "Atrás do Tetris, sem te expores a Stairs, faz ricochete na parede traseira acima da caixa Default para a molotov cair exatamente atrás da Firebox.",
+      "tags": ["a-execute", "clear-angle"]
+    },
+    {
+      "title": "Smoke Janela do Mercado (Execute B)",
+      "side": "TR",
+      "utility_type": "SMOKE",
+      "from_callout": "B Apartments",
+      "to_callout": "Market",
+      "throw_type": "JUMPTHROW",
+      "difficulty": "EASY",
+      "instructions_pt": "Na varanda/entrada dos Apartamentos B, encosta no canto da parede esquerda. Aponta para a ponta direita do telhado da torre ao fundo e faz Jumpthrow.",
+      "tags": ["b-execute", "essential"]
+    },
+    {
+      "title": "Smoke Rampa A Rápida (de CT Spawn / Ticket)",
+      "side": "CT",
+      "utility_type": "SMOKE",
+      "from_callout": "Ticket",
+      "to_callout": "A Ramp",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "A correr da Base CT para Ticket, aponta para a parede direita da entrada da Rampa A para fazer tabela e fechar a entrada nos primeiros 8 segundos da ronda.",
+      "tags": ["ct-default", "anti-rush"]
+    },
+    {
+      "title": "Molotov Apartamentos B (Anti-Rush de Van)",
+      "side": "CT",
+      "utility_type": "MOLOTOV",
+      "from_callout": "Van",
+      "to_callout": "B Apartments",
+      "throw_type": "RUNNING",
+      "difficulty": "EASY",
+      "instructions_pt": "Ao chegar a B, corre em direção à Van e tabela a molotov no teto/moldura da janela dos Apartamentos para travar o rush TR no início da ronda.",
+      "tags": ["ct-default", "anti-rush"]
+    }
+  ]
+}
