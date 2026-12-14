@@ -13,7 +13,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import BASE_DIR, settings
 from app.db import get_db, init_db
 from app.logging_config import logger
-from app.routers import analytics, intel, lineups, live, maps, stats
+from app.routers import analytics, coaching, faceit, intel, lineups, live, maps, stats, tactical
 from app.seed import seed_database
 from app.services.demo_watcher import demo_watcher_loop
 
@@ -40,7 +40,7 @@ def create_app() -> FastAPI:
     app = FastAPI(
         title="CS2 Tactical Copilot API",
         description="External CS2 Tactical, Lineup, Callout & Economy Copilot for 2nd Monitor (FACEIT-safe).",
-        version="0.1.0",
+        version="1.0.0",
         lifespan=lifespan,
     )
 
@@ -133,6 +133,9 @@ def create_app() -> FastAPI:
     app.include_router(live.router)
     app.include_router(intel.router)
     app.include_router(analytics.router)
+    app.include_router(tactical.router)
+    app.include_router(faceit.router)
+    app.include_router(coaching.router)
 
     @app.get("/api/health", tags=["System"])
     def health_check() -> dict[str, object]:

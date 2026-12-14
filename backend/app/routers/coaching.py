@@ -1,0 +1,87 @@
+from typing import Any
+from fastapi import APIRouter, Query
+
+from app.coaching.engine import (
+    aim_coach_advice,
+    answer_demo_chat_question,
+    build_ai_coaching_context,
+    compare_demos_metrics,
+    economy_coach_advice,
+    generate_training_plan,
+    tactical_coach_advice,
+    team_coach_advice,
+)
+from app.db import get_db
+
+
+router = APIRouter(prefix="/api/coaching", tags=["AI Coaching"])
+
+
+@router.get("/context")
+def coaching_context(
+    player_name: str | None = Query(default=None),
+    map_slug: str | None = Query(default=None),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        return build_ai_coaching_context(conn, player_name=player_name, map_slug=map_slug)
+
+
+@router.get("/tactical")
+def coaching_tactical(
+    map_slug: str = Query(default="mirage"),
+    side: str = Query(default="TR"),
+    ct_wr: float = Query(default=50.0),
+    tr_wr: float = Query(default=45.0),
+) -> dict[str, Any]:
+    return tactical_coach_advice(map_slug, side, ct_wr, tr_wr)
+
+
+@router.get("/aim")
+def coaching_aim(
+    hs_pct: float = Query(default=44.0),
+    adr: float = Query(default=76.0),
+    kd: float = Query(default=1.05),
+) -> dict[str, Any]:
+    return aim_coach_advice(hs_pct, adr, kd)
+
+
+@router.get("/economy")
+def coaching_economy(
+    avg_money: int = Query(default=3200),
+    loss_streak: int = Query(default=1),
+    side: str = Query(default="TR"),
+) -> dict[str, Any]:
+    return economy_coach_advice(avg_money, loss_streak, side)
+
+
+@router.get("/team")
+def coaching_team(
+    trade_pct: float = Query(default=18.0),
+    utility_per_round: float = Query(default=1.4),
+) -> dict[str, Any]:
+    return team_coach_advice(trade_pct, utility_per_round)
+
+
+@router.post("/compare")
+def coaching_compare(payload: dict[str, Any]) -> dict[str, Any]:
+    return compare_demos_metrics(payload.get("demo_a", {}), payload.get("demo_b", {}))
+
+
+@router.get("/training-plan")
+def coaching_training_plan(
+    kd: float = Query(default=1.05),
+    adr: float = Query(default=75.0),
+    hs_pct: float = Query(default=44.0),
+    days: int = Query(default=7, ge=1, le=14),
+) -> dict[str, Any]:
+    return generate_training_plan(kd, adr, hs_pct, days)
+
+
+@router.post("/chat")
+def coaching_chat(payload: dict[str, Any]) -> dict[str, Any]:
+    with get_db() as conn:
+        return answer_demo_chat_question(
+            conn,
+            question=str(payload.get("question", "How am I performing?")),
+            player_name=payload.get("player_name"),
+        )

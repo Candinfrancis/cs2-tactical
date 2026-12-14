@@ -2,10 +2,14 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 import pytest
 
+from app.analytics.clutches import analyze_clutches_from_demo
+from app.analytics.history import get_historical_performance
 from app.analytics.normalizer import normalize_raw_events, normalize_side
 from app.analytics.openings import analyze_openings_from_demo
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
 from app.analytics.round_analysis import analyze_rounds_from_demo
+from app.analytics.trades import analyze_trades_from_demo
+from app.analytics.utility import analyze_utility_from_demo
 from app.analytics.weapon_stats import classify_weapon, upsert_demo_weapon_stats
 from app.config import settings
 from app.db import get_db, init_db
@@ -372,3 +376,59 @@ def test_opening_kills_and_deaths_analysis(
         api_res = client.get("/api/analytics/openings", params={"map_slug": "mirage"})
         assert api_res.status_code == 200
         assert any(p["player_name"] == "XGundiX" and p["opening_kills"] == 1 for p in api_res.json()["players"])
+
+
+def test_trades_clutches_utility_and_history_analytics(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "phase1_rest_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="phase1_rest_m1",
+        map_slug="de_mirage",
+        raw_kills=[
+            {"tick": 100, "round_num": 1, "attacker_name": "CT1", "attacker_team": "CT", "victim_name": "TR1", "victim_team": "TR", "weapon": "m4a1_silencer"},
+            {"tick": 220, "round_num": 1, "attacker_name": "XGundiX", "attacker_team": "TR", "victim_name": "CT1", "victim_team": "CT", "weapon": "ak47", "assistedflash": True},
+            {"tick": 350, "round_num": 1, "attacker_name": "XGundiX", "attacker_team": "TR", "victim_name": "CT2", "victim_team": "CT", "weapon": "ak47"},
+        ],
+        raw_damages=[
+            {"tick": 180, "round_num": 1, "attacker_name": "XGundiX", "victim_steamid": "ct1", "weapon": "hegrenade", "dmg_health": 42},
+        ],
+        raw_grenades=[
+            {"tick": 90, "round_num": 1, "user_name": "XGundiX", "grenade_type": "FLASH"},
+            {"tick": 150, "round_num": 1, "user_name": "XGundiX", "grenade_type": "HE"},
+        ],
+        raw_rounds=[{"round_num": 1, "winner": "TR"}],
+    )
+
+    trades = analyze_trades_from_demo(demo)
+    assert trades["total_trades"] == 1
+    assert trades["trades"][0]["trader"] == "XGundiX"
+
+    clutches = analyze_clutches_from_demo(demo)
+    assert clutches["total_clutches"] >= 1
+    assert any(c["player_name"] == "XGundiX" and c["won"] for c in clutches["clutches"])
+
+    util = analyze_utility_from_demo(demo)
+    assert util["total_utility_thrown"] == 2
+    xg_util = next(p for p in util["players"] if p["player_name"] == "XGundiX")
+    assert xg_util["flash_assists"] == 1
+    assert xg_util["utility_damage"] == 42
+
+    with get_db(db_path) as conn:
+        persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        hist = get_historical_performance(conn, player_name="XGundiX")
+        assert hist["matches_count"] == 1
+        assert hist["win_rate_pct"] == 100.0
+
+    app = create_app()
+    with TestClient(app) as client:
+        assert client.get("/api/analytics/trades").status_code == 200
+        assert client.get("/api/analytics/clutches").status_code == 200
+        assert client.get("/api/analytics/utility").status_code == 200
+        h_res = client.get("/api/analytics/history", params={"player_name": "XGundiX"})
+        assert h_res.status_code == 200
+        assert h_res.json()["matches_count"] == 1

@@ -7,8 +7,8 @@ interface TopBarProps {
   maps: MapSummary[];
   selectedMap: string;
   onSelectMap: (slug: string) => void;
-  activeView: 'hud' | 'coach';
-  onChangeView: (view: 'hud' | 'coach') => void;
+  activeView: 'hud' | 'coach' | 'suite';
+  onChangeView: (view: 'hud' | 'coach' | 'suite') => void;
   activeSide: SideType;
   onToggleSide: (side: SideType) => void;
   wsStatus: WsStatus;
@@ -156,6 +156,17 @@ export function TopBar({
             >
               <TrendingUp className="w-3.5 h-3.5" />
               <span>Pós-Jogo</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeView('suite')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                activeView === 'suite'
+                  ? 'bg-amber-400 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-amber-300'
+              }`}
+            >
+              Pro Suite
             </button>
           </div>
 

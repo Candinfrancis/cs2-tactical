@@ -145,4 +145,87 @@ export const api = {
     }
     return res.json() as Promise<Lineup>;
   },
+
+  // Phase 1 — Analytics Dashboard
+  getAnalyticsDashboard: (playerName?: string, mapSlug?: string) => {
+    const params = new URLSearchParams();
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    if (mapSlug?.trim()) params.set('map_slug', mapSlug.trim());
+    const qs = params.toString();
+    return request<Record<string, unknown>>(`/api/analytics/dashboard${qs ? `?${qs}` : ''}`);
+  },
+
+  // Phase 2 — Tactical Engine
+  getTacticalSetups: (mapSlug?: string, side?: SideType) => {
+    const params = new URLSearchParams();
+    if (mapSlug) params.set('map_slug', mapSlug);
+    if (side) params.set('side', side);
+    const qs = params.toString();
+    return request<Array<{ id: number; map_slug: string; side: SideType; name: string; roles: Array<{ role: string; position: string; utility: string }> }>>(
+      `/api/tactical/setups${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  createTacticalSetup: (payload: {
+    map_slug: string;
+    side: SideType;
+    name: string;
+    roles: Array<{ role: string; position: string; utility: string }>;
+  }) =>
+    request<{ id: number; map_slug: string; side: SideType; name: string; roles: Array<{ role: string; position: string; utility: string }> }>(
+      '/api/tactical/setups',
+      { method: 'POST', body: JSON.stringify(payload) }
+    ),
+
+  getTacticalRoutes: (mapSlug: string, side: SideType) =>
+    request<{ map_slug: string; side: string; routes: Array<{ name: string; timing_sec: number; priority: string; waypoints: string[] }> }>(
+      `/api/tactical/routes/${encodeURIComponent(mapSlug)}?side=${side}`
+    ),
+
+  getTacticalCombos: (mapSlug: string, site = 'A') =>
+    request<{ map_slug: string; site: string; combos: Array<{ combo_name: string; sync_window_sec: number; grenades: Array<{ order: number; type: string; target: string }> }> }>(
+      `/api/tactical/combos/${encodeURIComponent(mapSlug)}?site=${encodeURIComponent(site)}`
+    ),
+
+  simulateTeamEconomy: (balances: number[], side: SideType, lossStreak: number) =>
+    request<{ side: string; total_money: number; avg_money: number; recommendation: string; next_loss_bonus: number }>(
+      '/api/tactical/economy/team',
+      { method: 'POST', body: JSON.stringify({ balances, side, loss_streak: lossStreak }) }
+    ),
+
+  getFutureEconomy: (currentAvgMoney: number, lossStreak: number, side: SideType) =>
+    request<{ side: string; starting_avg: number; projections: Array<{ round_offset: number; loss_bonus: number; projected_avg_if_eco_and_lose: number; can_full_buy: boolean }> }>(
+      `/api/tactical/economy/future?current_avg_money=${currentAvgMoney}&loss_streak=${lossStreak}&side=${side}`
+    ),
+
+  getMatchCenter: () => request<Record<string, unknown>>('/api/tactical/match-center'),
+
+  // Phase 3 — FACEIT Intelligence
+  getFaceitPlayer: (nickname: string) =>
+    request<{ nickname: string; skill_level: number; faceit_elo: number; region: string; source: string; api_configured: boolean; error?: string }>(
+      `/api/faceit/player/${encodeURIComponent(nickname)}`
+    ),
+
+  recommendFaceitVeto: (ourWinrates: Record<string, number>, enemyWinrates: Record<string, number>) =>
+    request<{ recommended_picks: Array<{ map: string; edge: number; our_wr: number; enemy_wr: number }>; recommended_bans: Array<{ map: string; edge: number; our_wr: number; enemy_wr: number }> }>(
+      '/api/faceit/veto',
+      { method: 'POST', body: JSON.stringify({ our_winrates: ourWinrates, enemy_winrates: enemyWinrates }) }
+    ),
+
+  getFaceitBenchmarks: (kd: number, adr: number, hsPct: number, target = 'level_10') =>
+    request<{ target_tier: string; benchmark: { kd: number; adr: number; hs_pct: number }; deltas: { kd: number; adr: number; hs_pct: number } }>(
+      `/api/faceit/benchmarks?kd=${kd}&adr=${adr}&hs_pct=${hsPct}&target=${encodeURIComponent(target)}`
+    ),
+
+  // Phase 4 — AI Coaching
+  getTrainingPlan: (kd: number, adr: number, hsPct: number, days = 7) =>
+    request<{ days: number; schedule: Array<{ day: number; warmup: string; main_focus: string; demo_review: string }> }>(
+      `/api/coaching/training-plan?kd=${kd}&adr=${adr}&hs_pct=${hsPct}&days=${days}`
+    ),
+
+  askDemoChat: (question: string, playerName?: string) =>
+    request<{ question: string; player_name: string; answer: string }>(
+      '/api/coaching/chat',
+      { method: 'POST', body: JSON.stringify({ question, player_name: playerName || null }) }
+    ),
 };

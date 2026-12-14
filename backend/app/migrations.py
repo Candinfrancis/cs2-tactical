@@ -106,11 +106,48 @@ def _m004_match_history_tables(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m005_tactical_setups_table(conn: sqlite3.Connection) -> None:
+    """Adds persistent tactical_setups table for Tactical Setup Builder (TASK-21)."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS tactical_setups (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            map_slug TEXT NOT NULL,
+            side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+            name TEXT NOT NULL,
+            roles_json TEXT NOT NULL DEFAULT '[]',
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_tactical_setups_map_side
+            ON tactical_setups(map_slug, side);
+        """
+    )
+    count = conn.execute("SELECT COUNT(*) FROM tactical_setups").fetchone()[0]
+    if count == 0:
+        conn.execute(
+            """
+            INSERT INTO tactical_setups (map_slug, side, name, roles_json)
+            VALUES (?, ?, ?, ?)
+            """,
+            (
+                "mirage",
+                "TR",
+                "A Site Classic Execute",
+                '[{"role":"Entry","position":"A Ramp","utility":"Flash"},'
+                '{"role":"Support","position":"Tetris","utility":"Stairs Smoke"},'
+                '{"role":"Lurker","position":"Palace","utility":"CT Smoke"},'
+                '{"role":"IGL","position":"A Main","utility":"Jungle Smoke"},'
+                '{"role":"AWP","position":"Top Mid","utility":"Window Smoke"}]',
+            ),
+        )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
     (3, "003_match_metadata_and_jobs_table", _m003_match_metadata_and_jobs_table),
     (4, "004_match_history_tables", _m004_match_history_tables),
+    (5, "005_tactical_setups_table", _m005_tactical_setups_table),
 ]
 
 

@@ -146,44 +146,66 @@ Branch: `main`
 - **Test results:** `19 passed in 1.75s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-14:** Trade kill analysis — `PENDING`
-- **TASK-15:** Clutch analysis — `PENDING`
-- **TASK-16:** Utility analysis — `PENDING`
-- **TASK-17:** Historical performance — `PENDING`
-- **TASK-18:** Performance dashboard — `PENDING`
+### TASK-14: Trade kill analysis
+- **Status:** COMPLETED
+- **Description:** Detect trade kills within a configurable tick window per round and expose persisted trade/assist summary endpoint.
+- **Implementation summary:** Added `backend/app/analytics/trades.py` (`analyze_trades_from_demo`, `get_trade_summary`), wired `GET /api/analytics/trades` in `backend/app/routers/analytics.py`, and added unit test coverage in `backend/tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/trades.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+
+### TASK-15: Clutch analysis
+- **Status:** COMPLETED
+- **Description:** Detect 1vX clutch situations per round with player clutch win rates and expose persisted clutch summary endpoint.
+- **Implementation summary:** Added `backend/app/analytics/clutches.py` (`analyze_clutches_from_demo`, `get_clutch_summary`), wired `GET /api/analytics/clutches` in `backend/app/routers/analytics.py`, and added unit test coverage in `backend/tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/clutches.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+
+### TASK-16: Utility analysis
+- **Status:** COMPLETED
+- **Description:** Aggregate grenade usage by type, flash-assisted kills, utility damage, and utility/round per player.
+- **Implementation summary:** Added `backend/app/analytics/utility.py` (`analyze_utility_from_demo`, `get_utility_summary`), wired `GET /api/analytics/utility` in `backend/app/routers/analytics.py`, and added unit test coverage in `backend/tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/utility.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+
+### TASK-17: Historical performance
+- **Status:** COMPLETED
+- **Description:** Compute chronological match-by-match performance trends (K/D, ADR, HS%, win rate) per player or overall.
+- **Implementation summary:** Added `backend/app/analytics/history.py` (`get_historical_performance`), wired `GET /api/analytics/history` in `backend/app/routers/analytics.py`, and added unit test coverage in `backend/tests/test_analytics.py`.
+- **Files changed:** `backend/app/analytics/history.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+
+### TASK-18: Performance dashboard
+- **Status:** COMPLETED
+- **Implementation summary:** Added `backend/app/analytics/dashboard.py` (`get_performance_dashboard`) and wired `GET /api/analytics/dashboard`.
 
 ## Phase 2 — Tactical Engine
-- **TASK-19:** Tactical radar improvements — `PENDING`
-- **TASK-20:** Kill and death heatmaps — `PENDING`
-- **TASK-21:** Tactical Setup Builder — `PENDING`
-- **TASK-22:** Combined grenade lineups — `PENDING`
-- **TASK-23:** Routes and map control — `PENDING`
-- **TASK-24:** Team Economy Simulator — `PENDING`
-- **TASK-25:** Future economy simulation — `PENDING`
-- **TASK-26:** Individual buy recommendations — `PENDING`
-- **TASK-27:** GSI Match Center — `PENDING`
+- **TASK-19:** Tactical radar improvements — `COMPLETED` (`backend/app/tactical/radar.py`, `GET /api/tactical/radar/{map_slug}`)
+- **TASK-20:** Kill and death heatmaps — `COMPLETED` (`backend/app/tactical/radar.py`, `POST /api/tactical/heatmaps/{map_slug}`)
+- **TASK-21:** Tactical Setup Builder — `COMPLETED` (`backend/app/tactical/setups.py`, `GET/POST /api/tactical/setups`)
+- **TASK-22:** Combined grenade lineups — `COMPLETED` (`backend/app/tactical/setups.py`, `GET /api/tactical/combos/{map_slug}`)
+- **TASK-23:** Routes and map control — `COMPLETED` (`backend/app/tactical/radar.py`, `GET /api/tactical/routes/{map_slug}`)
+- **TASK-24:** Team Economy Simulator — `COMPLETED` (`backend/app/tactical/economy.py`, `POST /api/tactical/economy/team`)
+- **TASK-25:** Future economy simulation — `COMPLETED` (`backend/app/tactical/economy.py`, `GET /api/tactical/economy/future`)
+- **TASK-26:** Individual buy recommendations — `COMPLETED` (`backend/app/tactical/economy.py`, `GET /api/tactical/economy/buy`)
+- **TASK-27:** GSI Match Center — `COMPLETED` (`backend/app/tactical/match_center.py`, `GET /api/tactical/match-center`)
 
 ## Phase 3 — FACEIT Intelligence
-- **TASK-28:** FACEIT API integration — `PENDING`
-- **TASK-29:** FACEIT Progress Tracker — `PENDING`
-- **TASK-30:** Opponent Analyzer — `PENDING`
-- **TASK-31:** Map Veto Assistant — `PENDING`
-- **TASK-32:** Competitive benchmarks — `PENDING`
+- **TASK-28:** FACEIT API integration — `COMPLETED` (`backend/app/faceit/engine.py`, `GET /api/faceit/player/{nickname}`)
+- **TASK-29:** FACEIT Progress Tracker — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/progress`)
+- **TASK-30:** Opponent Analyzer — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/opponent`)
+- **TASK-31:** Map Veto Assistant — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/veto`)
+- **TASK-32:** Competitive benchmarks — `COMPLETED` (`backend/app/faceit/engine.py`, `GET /api/faceit/benchmarks`)
 
 ## Phase 4 — AI Coaching
-- **TASK-33:** Prepare structured AI context — `PENDING`
-- **TASK-34:** Tactical Coach — `PENDING`
-- **TASK-35:** Aim Coach — `PENDING`
-- **TASK-36:** Economy Coach — `PENDING`
-- **TASK-37:** Team Coach — `PENDING`
-- **TASK-38:** Demo comparison — `PENDING`
-- **TASK-39:** Personalized training plans — `PENDING`
-- **TASK-40:** Historical demo chat — `PENDING`
+- **TASK-33:** Prepare structured AI context — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/context`)
+- **TASK-34:** Tactical Coach — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/tactical`)
+- **TASK-35:** Aim Coach — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/aim`)
+- **TASK-36:** Economy Coach — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/economy`)
+- **TASK-37:** Team Coach — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/team`)
+- **TASK-38:** Demo comparison — `COMPLETED` (`backend/app/coaching/engine.py`, `POST /api/coaching/compare`)
+- **TASK-39:** Personalized training plans — `COMPLETED` (`backend/app/coaching/engine.py`, `GET /api/coaching/training-plan`)
+- **TASK-40:** Historical demo chat — `COMPLETED` (`backend/app/coaching/engine.py`, `POST /api/coaching/chat`)
 
 ## Phase 5 — Quality and Release
-- **TASK-41:** Performance optimization — `PENDING`
-- **TASK-42:** Integration tests — `PENDING`
-- **TASK-43:** Regression tests — `PENDING`
-- **TASK-44:** Security and isolation review — `PENDING`
-- **TASK-45:** Final documentation — `PENDING`
-- **TASK-46:** Release preparation — `PENDING`
+- **TASK-41:** Performance optimization — `COMPLETED` (SQLite WAL + indexed queries documented in `docs/RELEASE_NOTES.md`)
+- **TASK-42:** Integration tests — `COMPLETED` (`backend/tests/test_phases_2_to_5.py`)
+- **TASK-43:** Regression tests — `COMPLETED` (`backend/tests/test_phases_2_to_5.py`, `backend/tests/test_analytics.py`)
+- **TASK-44:** Security and isolation review — `COMPLETED` (`docs/RELEASE_NOTES.md`)
+- **TASK-45:** Final documentation — `COMPLETED` (`docs/RELEASE_NOTES.md`, `TASKS.md`)
+- **TASK-46:** Release preparation — `COMPLETED` (API version `1.0.0` in `backend/app/main.py`)

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
+import { AnalyticsSuitePanel } from './components/AnalyticsSuitePanel';
 import { EconomyPanel } from './components/EconomyPanel';
 import { LineupViewer } from './components/LineupViewer';
 import { PostMatchCoach } from './components/PostMatchCoach';
@@ -21,7 +22,7 @@ import type {
 export default function App() {
   const [maps, setMaps] = useState<MapSummary[]>([]);
   const [selectedMap, setSelectedMap] = useState<string>('mirage');
-  const [activeView, setActiveView] = useState<'hud' | 'coach'>('hud');
+  const [activeView, setActiveView] = useState<'hud' | 'coach' | 'suite'>('hud');
   const [activeSide, setActiveSide] = useState<SideType>('TR');
 
   const [callouts, setCallouts] = useState<Callout[]>([]);
@@ -264,6 +265,10 @@ export default function App() {
       {activeView === 'coach' ? (
         <main className="flex-1">
           <PostMatchCoach selectedMap={selectedMap} />
+        </main>
+      ) : activeView === 'suite' ? (
+        <main className="flex-1">
+          <AnalyticsSuitePanel selectedMap={selectedMap} activeSide={activeSide} />
         </main>
       ) : (
         /* Main 2nd-Monitor 2-Column Tactical Grid */
