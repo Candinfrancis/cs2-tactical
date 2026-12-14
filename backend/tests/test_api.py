@@ -90,7 +90,7 @@ def test_lineups_crud_and_filters(client: TestClient) -> None:
     assert patched.status_code == 200
     assert patched.json()["difficulty"] == "MEDIUM"
 
-    # Test screenshot upload for 'aim' slot
+    # Test screenshot upload for 'aim' slot and clean up created file
     fake_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
     upload_res = client.post(
         f"/api/lineups/{lineup_id}/images/aim",
@@ -98,6 +98,8 @@ def test_lineups_crud_and_filters(client: TestClient) -> None:
     )
     assert upload_res.status_code == 200
     assert upload_res.json()["aim_image_url"].endswith(f"lineup_{lineup_id}_aim.png")
+    created_img = Path(__file__).resolve().parents[2] / "data" / "lineups" / "mirage" / f"lineup_{lineup_id}_aim.png"
+    created_img.unlink(missing_ok=True)
 
     deleted = client.delete(f"/api/lineups/{lineup_id}")
     assert deleted.status_code == 204
@@ -240,3 +242,14 @@ def test_faceit_pro_meta_and_intel_endpoints(client: TestClient) -> None:
     assert len(coach["strengths_pt"]) >= 1
     assert len(coach["weaknesses_pt"]) >= 1
     assert len(coach["action_plan_pt"]) >= 1
+
+
+def test_database_migrations_and_integrity(client: TestClient) -> None:
+    health = client.get("/api/health")
+    assert health.status_code == 200
+    body = health.json()
+    assert body["status"] == "ok"
+    assert body["db"]["ok"] is True
+    assert body["db"]["foreign_key_violations"] == 0
+    assert body["db"]["schema_version"] >= 3
+    assert body["db"]["journal_mode"] == "wal"

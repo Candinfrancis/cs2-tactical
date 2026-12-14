@@ -22,11 +22,18 @@ Branch: `main`
 - **Files changed:** `docs/ARCHITECTURE.md`, `README.md`, `TASKS.md`
 - **Tests executed:** `pytest -v` (backend)
 - **Test results:** `7 passed`
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `2713719`
+- **Push confirmation:** Confirmed (`b2d11a7..2713719 main -> main`)
 
 ### TASK-02: Database integrity, indexes and migrations
-- **Status:** PENDING
+- **Status:** COMPLETED
+- **Description:** Implement versioned SQLite migrations (`schema_migrations`), missing query indexes, and integrity/foreign-key health checks.
+- **Implementation summary:** Added `backend/app/migrations.py` with idempotent versioned migrations (`001_initial_schema`, `002_performance_indexes`, `003_match_metadata_and_jobs_table`), integrated into `init_db()` in `db.py`, exposed DB integrity/schema version in `/api/health`, and added `test_database_migrations_and_integrity` + temp test screenshot cleanup.
+- **Files changed:** `backend/app/migrations.py`, `backend/app/db.py`, `backend/app/main.py`, `backend/tests/test_api.py`, `TASKS.md`
+- **Tests executed:** `python -m app.seed`, `pytest -v`
+- **Test results:** `8 passed in 1.09s`
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 
 ### TASK-03: Structured logging and error handling
 - **Status:** PENDING

@@ -58,8 +58,16 @@ def create_app() -> FastAPI:
     app.include_router(intel.router)
 
     @app.get("/api/health", tags=["System"])
-    def health_check() -> dict[str, str]:
-        return {"status": "ok", "service": "cs2-tactical-copilot"}
+    def health_check() -> dict[str, object]:
+        from app.migrations import check_db_integrity
+
+        with get_db() as conn:
+            db_info = check_db_integrity(conn)
+        return {
+            "status": "ok" if db_info["ok"] else "degraded",
+            "service": "cs2-tactical-copilot",
+            "db": db_info,
+        }
 
     return app
 

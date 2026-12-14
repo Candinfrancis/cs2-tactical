@@ -171,6 +171,9 @@ def get_db(db_path: Path | None = None) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db(db_path: Path | None = None) -> None:
+def init_db(db_path: Path | None = None) -> int:
+    from app.migrations import run_migrations
+
     with get_db(db_path) as conn:
         conn.executescript(SCHEMA_SQL)
+        return run_migrations(conn)
