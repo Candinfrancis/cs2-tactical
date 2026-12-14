@@ -42,11 +42,18 @@ Branch: `main`
 - **Files changed:** `backend/app/logging_config.py`, `backend/app/main.py`, `backend/tests/test_api.py`, `.gitignore`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `9 passed in 1.24s`
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `c7dd914`
+- **Push confirmation:** Confirmed (`c54d794..c7dd914 main -> main`)
 
 ### TASK-04: Background job processing
-- **Status:** PENDING
+- **Status:** COMPLETED
+- **Description:** Implement SQLite-backed async background job runner for expensive operations (demo parsing, syncs) with status tracking and WebSocket notifications.
+- **Implementation summary:** Added `backend/app/services/jobs.py` (SQLite `background_jobs` lifecycle `PENDING -> RUNNING -> COMPLETED/FAILED`, off-thread execution via `asyncio.to_thread`, `JOB_UPDATED` WebSocket broadcast), exposed `POST /api/intel/demos/parse-async`, `GET /api/intel/jobs`, and `GET /api/intel/jobs/{job_id}` in `intel.py`, and added `test_background_job_processing`.
+- **Files changed:** `backend/app/services/jobs.py`, `backend/app/models.py`, `backend/app/routers/intel.py`, `backend/tests/test_api.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `10 passed in 1.44s`
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 
 ### TASK-05: WebSocket reliability and reconnection
 - **Status:** PENDING

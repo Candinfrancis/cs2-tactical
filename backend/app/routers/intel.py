@@ -1,13 +1,14 @@
 import json
 from typing import Any
 
-from fastapi import APIRouter, File, Form, Query, UploadFile
+from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 
 from app.db import get_db
 from app.models import SideType
 from app.services.ai_provider import ai_status, catalog_screenshot_with_vision
 from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
 from app.services.faceit_client import sync_faceit_top_performers
+from app.services.jobs import enqueue_background_job, get_job, list_jobs
 from app.services.post_match import build_coaching_report, sync_player_faceit_matches
 
 
@@ -95,6 +96,42 @@ def parse_local_demo(
 ) -> dict[str, Any]:
     with get_db() as conn:
         return parse_demo_file(conn, filename=filename, target_player_name=player_name, mode=mode)
+
+
+@router.post("/demos/parse-async", status_code=202)
+async def parse_local_demo_async(
+    filename: str = Query(..., description="Filename inside data/demos/"),
+    player_name: str | None = Query(default=None),
+    mode: str = Query(default="player_profile"),
+) -> dict[str, Any]:
+    """Queues demo parsing in a background worker thread and returns a tracked job record."""
+    def _runner() -> dict[str, Any]:
+        with get_db() as conn:
+            return parse_demo_file(
+                conn,
+                filename=filename,
+                target_player_name=player_name,
+                mode=mode,
+            )
+
+    return enqueue_background_job(
+        job_type="demo_parse",
+        payload={"filename": filename, "player_name": player_name, "mode": mode},
+        fn=_runner,
+    )
+
+
+@router.get("/jobs")
+def get_background_jobs(limit: int = Query(default=20, ge=1, le=100)) -> list[dict[str, Any]]:
+    return list_jobs(limit=limit)
+
+
+@router.get("/jobs/{job_id}")
+def get_background_job(job_id: str) -> dict[str, Any]:
+    job = get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail=f"Job '{job_id}' not found")
+    return job
 
 
 @router.post("/demos/upload")

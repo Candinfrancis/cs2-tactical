@@ -249,5 +249,6 @@ class WsEvent(BaseModel):
         "GSI_UPDATE",
         "ECONOMY_UPDATED",
         "COMMAND_RESULT",
+        "JOB_UPDATED",
     ]
     payload: dict[str, Any] = Field(default_factory=dict)

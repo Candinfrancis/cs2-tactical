@@ -268,3 +268,24 @@ def test_structured_error_handling_and_request_id(client: TestClient) -> None:
     invalid = client.post("/api/economy/recommend", json={"money": -500})
     assert invalid.status_code == 422
     assert invalid.json()["error"]["code"] == 422
+
+
+def test_background_job_processing(client: TestClient) -> None:
+    res = client.post("/api/intel/demos/parse-async", params={"filename": "missing_test.dem"})
+    assert res.status_code == 202
+    job = res.json()
+    job_id = job["id"]
+    assert job["job_type"] == "demo_parse"
+
+    # Fetch job by ID & verify listing
+    detail = client.get(f"/api/intel/jobs/{job_id}")
+    assert detail.status_code == 200
+    assert detail.json()["id"] == job_id
+    assert detail.json()["status"] in ("PENDING", "RUNNING", "COMPLETED")
+
+    jobs_list = client.get("/api/intel/jobs")
+    assert jobs_list.status_code == 200
+    assert any(j["id"] == job_id for j in jobs_list.json())
+
+    missing_job = client.get("/api/intel/jobs/does_not_exist")
+    assert missing_job.status_code == 404
