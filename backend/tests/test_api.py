@@ -253,3 +253,18 @@ def test_database_migrations_and_integrity(client: TestClient) -> None:
     assert body["db"]["foreign_key_violations"] == 0
     assert body["db"]["schema_version"] >= 3
     assert body["db"]["journal_mode"] == "wal"
+
+
+def test_structured_error_handling_and_request_id(client: TestClient) -> None:
+    ok_res = client.get("/api/health")
+    assert "x-request-id" in ok_res.headers
+
+    not_found = client.get("/api/maps/nonexistent_map")
+    assert not_found.status_code == 404
+    nf_body = not_found.json()
+    assert nf_body["error"]["code"] == 404
+    assert nf_body["error"]["request_id"] == not_found.headers["x-request-id"]
+
+    invalid = client.post("/api/economy/recommend", json={"money": -500})
+    assert invalid.status_code == 422
+    assert invalid.json()["error"]["code"] == 422

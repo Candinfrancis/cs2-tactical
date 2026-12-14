@@ -32,11 +32,18 @@ Branch: `main`
 - **Files changed:** `backend/app/migrations.py`, `backend/app/db.py`, `backend/app/main.py`, `backend/tests/test_api.py`, `TASKS.md`
 - **Tests executed:** `python -m app.seed`, `pytest -v`
 - **Test results:** `8 passed in 1.09s`
-- **Git commit hash:** *(recorded on next task update / commit output)*
-- **Push confirmation:** Pending push to `origin/main`
+- **Git commit hash:** `c54d794`
+- **Push confirmation:** Confirmed (`2713719..c54d794 main -> main`)
 
 ### TASK-03: Structured logging and error handling
-- **Status:** PENDING
+- **Status:** COMPLETED
+- **Description:** Add structured JSON logging with rotating local log file, X-Request-ID request tracing middleware, and centralized error handlers.
+- **Implementation summary:** Added `backend/app/logging_config.py` (`JsonLogFormatter` + rotating file log in `data/logs/backend.log`), added HTTP request-ID + latency logging middleware and centralized `HTTPException`, `RequestValidationError`, and unhandled exception JSON handlers in `main.py`, ignored `data/logs/` in `.gitignore`, and added `test_structured_error_handling_and_request_id`.
+- **Files changed:** `backend/app/logging_config.py`, `backend/app/main.py`, `backend/tests/test_api.py`, `.gitignore`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `9 passed in 1.24s`
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
 
 ### TASK-04: Background job processing
 - **Status:** PENDING
