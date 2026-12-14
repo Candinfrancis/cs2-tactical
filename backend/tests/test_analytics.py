@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 import pytest
 
 from app.analytics.normalizer import normalize_raw_events, normalize_side
+from app.analytics.openings import analyze_openings_from_demo
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
 from app.analytics.round_analysis import analyze_rounds_from_demo
 from app.analytics.weapon_stats import classify_weapon, upsert_demo_weapon_stats
@@ -331,3 +332,43 @@ def test_round_by_round_analysis(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
         assert body["max_ct_streak"] == 1
         assert body["pistol_rounds"] == [{"round_num": 1, "winner_side": "TR"}]
         assert body["half_summary"]["first_half"] == {"ct": 1, "tr": 2}
+
+
+def test_opening_kills_and_deaths_analysis(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "openings_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="openings_m1",
+        map_slug="de_mirage",
+        raw_kills=[
+            {"tick": 100, "round_num": 1, "attacker_name": "XGundiX", "attacker_team": "TR", "victim_name": "CT1", "victim_team": "CT", "weapon": "ak47", "headshot": True},
+            {"tick": 250, "round_num": 1, "attacker_name": "CT2", "attacker_team": "CT", "victim_name": "XGundiX", "victim_team": "TR", "weapon": "m4a1_silencer"},
+            {"tick": 400, "round_num": 2, "attacker_name": "CT1", "attacker_team": "CT", "victim_name": "XGundiX", "victim_team": "TR", "weapon": "awp"},
+        ],
+        raw_rounds=[
+            {"round_num": 1, "winner": "TR"},
+            {"round_num": 2, "winner": "CT"},
+        ],
+    )
+    res = analyze_openings_from_demo(demo)
+    assert res["total_opening_duels"] == 2
+    assert res["overall_conversion_pct"] == 100.0
+    xg = next(p for p in res["players"] if p["player_name"] == "XGundiX")
+    assert xg["opening_kills"] == 1
+    assert xg["opening_deaths"] == 1
+    assert xg["opening_success_pct"] == 50.0
+    assert xg["conversion_pct"] == 100.0
+
+    with get_db(db_path) as conn:
+        persist_normalized_demo(conn, demo)
+
+    app = create_app()
+    with TestClient(app) as client:
+        api_res = client.get("/api/analytics/openings", params={"map_slug": "mirage"})
+        assert api_res.status_code == 200
+        assert any(p["player_name"] == "XGundiX" and p["opening_kills"] == 1 for p in api_res.json()["players"])

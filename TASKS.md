@@ -134,9 +134,18 @@ Branch: `main`
 - **Files changed:** `backend/app/analytics/round_analysis.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
 - **Tests executed:** `pytest -v`
 - **Test results:** `18 passed in 1.64s`
+- **Git commit hash:** `524687d`
+- **Push confirmation:** Confirmed (`2357f21..524687d main -> main`)
+
+### TASK-13: Opening kills and deaths analysis
+- **Status:** COMPLETED
+- **Description:** Analyze first-blood opening duels per round, player opening success rates, and opening-kill round conversion rates.
+- **Implementation summary:** Created `backend/app/analytics/openings.py` (`analyze_openings_from_demo`, `get_opening_duels_summary` with success % and round conversion %), exposed `GET /api/analytics/openings`, and added `test_opening_kills_and_deaths_analysis`.
+- **Files changed:** `backend/app/analytics/openings.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`, `TASKS.md`
+- **Tests executed:** `pytest -v`
+- **Test results:** `19 passed in 1.75s`
 - **Git commit hash:** *(recorded on next task update / commit output)*
 - **Push confirmation:** Pending push to `origin/main`
-- **TASK-13:** Opening kills and deaths analysis — `PENDING`
 - **TASK-14:** Trade kill analysis — `PENDING`
 - **TASK-15:** Clutch analysis — `PENDING`
 - **TASK-16:** Utility analysis — `PENDING`
