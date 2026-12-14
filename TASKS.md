@@ -1,0 +1,82 @@
+# CS2 Tactical Copilot — Autonomous Development Tasks
+
+Repository: `C:\pessoal\cs2-tactical`
+Branch: `main`
+
+## Phase 0 — Foundation
+
+### TASK-00: Complete project audit
+- **Status:** COMPLETED
+- **Description:** Full audit of repository structure, backend/frontend health, SQLite schema, security/anti-cheat isolation, and technical debt baseline.
+- **Implementation summary:** Audited backend (`FastAPI`, 5 routers, 7 services, `demoparser2 0.42.2`), frontend (`React + TS + Vite + Tailwind`), SQLite WAL database (8 tables, 5 indexes), anti-cheat/external isolation, and documented technical gaps in `docs/AUDIT.md`.
+- **Files changed:** `docs/AUDIT.md`, `TASKS.md`
+- **Tests executed:** `pytest -v` (backend), `tsc -b && vite build` (frontend)
+- **Test results:** Backend `7 passed in 0.97s`; Frontend `0 TS errors`, Vite production build succeeded (`5.07s`).
+- **Git commit hash:** *(recorded on next task update / commit output)*
+- **Push confirmation:** Pending push to `origin/main`
+
+### TASK-01: Architecture documentation
+- **Status:** PENDING
+
+### TASK-02: Database integrity, indexes and migrations
+- **Status:** PENDING
+
+### TASK-03: Structured logging and error handling
+- **Status:** PENDING
+
+### TASK-04: Background job processing
+- **Status:** PENDING
+
+### TASK-05: WebSocket reliability and reconnection
+- **Status:** PENDING
+
+## Phase 1 — Analytics Engine
+- **TASK-06:** Review demoparser2 capabilities — `PENDING`
+- **TASK-07:** Normalize demo events — `PENDING`
+- **TASK-08:** Persist match history — `PENDING`
+- **TASK-09:** Individual player statistics — `PENDING`
+- **TASK-10:** Weapon statistics — `PENDING`
+- **TASK-11:** Map and side statistics — `PENDING`
+- **TASK-12:** Round-by-round analysis — `PENDING`
+- **TASK-13:** Opening kills and deaths analysis — `PENDING`
+- **TASK-14:** Trade kill analysis — `PENDING`
+- **TASK-15:** Clutch analysis — `PENDING`
+- **TASK-16:** Utility analysis — `PENDING`
+- **TASK-17:** Historical performance — `PENDING`
+- **TASK-18:** Performance dashboard — `PENDING`
+
+## Phase 2 — Tactical Engine
+- **TASK-19:** Tactical radar improvements — `PENDING`
+- **TASK-20:** Kill and death heatmaps — `PENDING`
+- **TASK-21:** Tactical Setup Builder — `PENDING`
+- **TASK-22:** Combined grenade lineups — `PENDING`
+- **TASK-23:** Routes and map control — `PENDING`
+- **TASK-24:** Team Economy Simulator — `PENDING`
+- **TASK-25:** Future economy simulation — `PENDING`
+- **TASK-26:** Individual buy recommendations — `PENDING`
+- **TASK-27:** GSI Match Center — `PENDING`
+
+## Phase 3 — FACEIT Intelligence
+- **TASK-28:** FACEIT API integration — `PENDING`
+- **TASK-29:** FACEIT Progress Tracker — `PENDING`
+- **TASK-30:** Opponent Analyzer — `PENDING`
+- **TASK-31:** Map Veto Assistant — `PENDING`
+- **TASK-32:** Competitive benchmarks — `PENDING`
+
+## Phase 4 — AI Coaching
+- **TASK-33:** Prepare structured AI context — `PENDING`
+- **TASK-34:** Tactical Coach — `PENDING`
+- **TASK-35:** Aim Coach — `PENDING`
+- **TASK-36:** Economy Coach — `PENDING`
+- **TASK-37:** Team Coach — `PENDING`
+- **TASK-38:** Demo comparison — `PENDING`
+- **TASK-39:** Personalized training plans — `PENDING`
+- **TASK-40:** Historical demo chat — `PENDING`
+
+## Phase 5 — Quality and Release
+- **TASK-41:** Performance optimization — `PENDING`
+- **TASK-42:** Integration tests — `PENDING`
+- **TASK-43:** Regression tests — `PENDING`
+- **TASK-44:** Security and isolation review — `PENDING`
+- **TASK-45:** Final documentation — `PENDING`
+- **TASK-46:** Release preparation — `PENDING`
