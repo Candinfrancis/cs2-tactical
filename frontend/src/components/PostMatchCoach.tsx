@@ -1,13 +1,16 @@
-import { useEffect, useState } from 'react';
+import { DragEvent, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Bot,
   CheckCircle2,
   Download,
+  ExternalLink,
   FileArchive,
   RefreshCw,
   Target,
   TrendingUp,
+  Trophy,
+  Upload,
 } from 'lucide-react';
 import { api } from '../api';
 import type { CoachingReport, LocalDemoFile } from '../types';
@@ -19,10 +22,13 @@ interface PostMatchCoachProps {
 export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
   const [nickname, setNickname] = useState('');
   const [useAi, setUseAi] = useState(false);
+  const [demoMode, setDemoMode] = useState<'pro_benchmark' | 'player_profile'>('pro_benchmark');
+  const [dragOver, setDragOver] = useState(false);
   const [report, setReport] = useState<CoachingReport | null>(null);
   const [demos, setDemos] = useState<LocalDemoFile[]>([]);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const demoInputRef = useRef<HTMLInputElement | null>(null);
 
   const loadData = async (aiFlag = useAi) => {
     try {
@@ -55,11 +61,14 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
     }
   };
 
-  const handleParseDemo = async (filename: string) => {
+  const handleParseDemo = async (
+    filename: string,
+    mode: 'player_profile' | 'pro_benchmark' = demoMode
+  ) => {
     setBusy(true);
     setFeedback(null);
     try {
-      const res = await api.parseLocalDemo(filename, nickname);
+      const res = await api.parseLocalDemo(filename, nickname, mode);
       setFeedback(res.message_pt);
       await loadData(useAi);
     } catch (err) {
@@ -67,6 +76,27 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleUploadDemoFile = async (file: File) => {
+    setBusy(true);
+    setFeedback(`A enviar e analisar ${file.name} com demoparser2...`);
+    try {
+      const res = await api.uploadDemo(file, demoMode, nickname);
+      setFeedback(res.message_pt);
+      await loadData(useAi);
+    } catch (err) {
+      setFeedback(err instanceof Error ? err.message : 'Erro ao enviar demo');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleDropDemo = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    setDragOver(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) void handleUploadDemoFile(file);
   };
 
   return (
@@ -170,25 +200,93 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
         </div>
       )}
 
-      {/* Bottom Grid: Local .dem Files + Recent Matches + Weapon Stats */}
+      {/* Bottom Grid: Drag & Drop Pro/Personal .dem Analyzer + Recent Matches */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-        {/* Local .dem Files */}
+        {/* Local .dem Files + Drag & Drop Upload */}
         <div className="bg-hud-panel border border-hud-border rounded-xl p-4 space-y-3">
-          <div className="flex items-center justify-between">
+          <input
+            ref={demoInputRef}
+            type="file"
+            accept=".dem,.gz"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              if (f) void handleUploadDemoFile(f);
+              e.target.value = '';
+            }}
+          />
+
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-200 flex items-center gap-2">
               <FileArchive className="w-4 h-4 text-sky-400" />
-              Demos Locais (.dem em data/demos/)
+              Analisador de Demos (.dem / .dem.gz)
             </h3>
-            <span className="text-[11px] font-mono text-slate-400">{demos.length} ficheiro(s)</span>
+
+            <a
+              href="https://www.hltv.org/results"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[11px] font-semibold text-orange-300 hover:underline inline-flex items-center gap-1"
+            >
+              <Trophy className="w-3.5 h-3.5" />
+              <span>Descarregar Demos Pro (HLTV)</span>
+              <ExternalLink className="w-3 h-3" />
+            </a>
           </div>
 
-          {demos.length === 0 ? (
-            <p className="text-xs text-slate-400 bg-hud-bg/70 border border-hud-border rounded-lg p-3">
-              Nenhum ficheiro <code className="text-slate-200">.dem</code> encontrado em{' '}
-              <code className="text-slate-200">c:\pessoal\cs2-tactical\data\demos\</code>. Descarrega uma demo da FACEIT para essa pasta e clica em Analisar.
+          {/* Mode Toggle: Pro Demo vs Personal Demo */}
+          <div className="flex items-center gap-1 bg-hud-bg p-1 rounded-lg border border-hud-border text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setDemoMode('pro_benchmark')}
+              className={`flex-1 py-1.5 rounded-md transition ${
+                demoMode === 'pro_benchmark'
+                  ? 'bg-orange-400 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Demo Pro / Top Performer
+            </button>
+            <button
+              type="button"
+              onClick={() => setDemoMode('player_profile')}
+              className={`flex-1 py-1.5 rounded-md transition ${
+                demoMode === 'player_profile'
+                  ? 'bg-sky-400 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              Minha Demo (Perfil Pessoal)
+            </button>
+          </div>
+
+          {/* Drag & Drop Upload Box */}
+          <div
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(true);
+            }}
+            onDragLeave={() => setDragOver(false)}
+            onDrop={handleDropDemo}
+            onClick={() => demoInputRef.current?.click()}
+            className={`cursor-pointer rounded-xl border-2 border-dashed p-4 text-center transition ${
+              dragOver
+                ? 'border-amber-400 bg-amber-500/10'
+                : 'border-hud-border hover:border-slate-500 bg-hud-bg/60'
+            }`}
+          >
+            <Upload className="w-5 h-5 mx-auto text-amber-400 mb-1.5" />
+            <p className="text-xs font-bold text-slate-100">
+              Arrasta uma demo <code className="text-amber-300">.dem</code> ou{' '}
+              <code className="text-amber-300">.dem.gz</code> para aqui (ou clica)
             </p>
-          ) : (
-            <div className="space-y-2">
+            <p className="text-[11px] text-slate-400 mt-0.5">
+              Sem API key nem verificação FACEIT · Motor nativo <code className="text-slate-200">demoparser2</code> (Rust)
+            </p>
+          </div>
+
+          {demos.length > 0 && (
+            <div className="space-y-2 pt-1">
               {demos.map((d) => (
                 <div
                   key={d.filename}
@@ -200,14 +298,24 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
                     </p>
                     <p className="text-[10px] font-mono text-slate-400">{d.size_mb} MB</p>
                   </div>
-                  <button
-                    type="button"
-                    disabled={busy}
-                    onClick={() => handleParseDemo(d.filename)}
-                    className="shrink-0 px-2.5 py-1 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition"
-                  >
-                    Analisar Demo
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleParseDemo(d.filename, 'pro_benchmark')}
+                      className="px-2 py-1 rounded bg-orange-500 hover:bg-orange-400 text-slate-950 font-bold text-[11px] transition"
+                    >
+                      Analisar Pro
+                    </button>
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => handleParseDemo(d.filename, 'player_profile')}
+                      className="px-2 py-1 rounded bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px] transition"
+                    >
+                      Minha Demo
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

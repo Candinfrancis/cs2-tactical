@@ -11,6 +11,7 @@ from app.seed import seed_database
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> TestClient:
     test_db = tmp_path / "test_copilot.db"
     monkeypatch.setattr(settings, "database_path", str(test_db))
+    monkeypatch.setattr(settings, "app_env", "test")
     seed_database(test_db)
     app = create_app()
     with TestClient(app) as tc:

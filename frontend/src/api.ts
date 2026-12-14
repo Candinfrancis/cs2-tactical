@@ -87,13 +87,32 @@ export const api = {
 
   listLocalDemos: () => request<LocalDemoFile[]>('/api/intel/demos'),
 
-  parseLocalDemo: (filename: string, playerName?: string) => {
-    const params = new URLSearchParams({ filename });
+  parseLocalDemo: (filename: string, playerName?: string, mode: 'player_profile' | 'pro_benchmark' = 'player_profile') => {
+    const params = new URLSearchParams({ filename, mode });
     if (playerName?.trim()) params.set('player_name', playerName.trim());
     return request<{ status: string; message_pt: string }>(
       `/api/intel/demos/parse?${params.toString()}`,
       { method: 'POST' }
     );
+  },
+
+  uploadDemo: async (
+    file: File,
+    mode: 'player_profile' | 'pro_benchmark',
+    playerName?: string
+  ): Promise<{ status: string; message_pt: string }> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('mode', mode);
+    if (playerName?.trim()) formData.append('player_name', playerName.trim());
+    const res = await fetch('/api/intel/demos/upload', {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      throw new Error(`Upload ${res.status}: ${await res.text()}`);
+    }
+    return res.json();
   },
 
   sendCommand: (text: string, currentMapSlug?: string, currentSide?: SideType) =>

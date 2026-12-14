@@ -6,7 +6,7 @@ from fastapi import APIRouter, File, Form, Query, UploadFile
 from app.db import get_db
 from app.models import SideType
 from app.services.ai_provider import ai_status, catalog_screenshot_with_vision
-from app.services.demo_parser import list_local_demos, parse_demo_file
+from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
 from app.services.faceit_client import sync_faceit_top_performers
 from app.services.post_match import build_coaching_report, sync_player_faceit_matches
 
@@ -95,6 +95,23 @@ def parse_local_demo(
 ) -> dict[str, Any]:
     with get_db() as conn:
         return parse_demo_file(conn, filename=filename, target_player_name=player_name, mode=mode)
+
+
+@router.post("/demos/upload")
+async def upload_and_parse_demo(
+    file: UploadFile = File(...),
+    mode: str = Form(default="pro_benchmark"),
+    player_name: str | None = Form(default=None),
+) -> dict[str, Any]:
+    """Saves an uploaded `.dem` or `.dem.gz` file to data/demos/ and parses it immediately."""
+    DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    safe_name = (file.filename or "match.dem").replace("\\", "/").split("/")[-1]
+    dest = DEMOS_DIR / safe_name
+    content = await file.read()
+    dest.write_bytes(content)
+
+    with get_db() as conn:
+        return parse_demo_file(conn, filename=safe_name, target_player_name=player_name, mode=mode)
 
 
 @router.post("/ai/catalog-screenshot")

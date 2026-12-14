@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from typing import AsyncIterator
 
@@ -9,6 +10,7 @@ from app.config import BASE_DIR, settings
 from app.db import get_db, init_db
 from app.routers import intel, lineups, live, maps, stats
 from app.seed import seed_database
+from app.services.demo_watcher import demo_watcher_loop
 
 
 @asynccontextmanager
@@ -18,7 +20,15 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         count = conn.execute("SELECT COUNT(*) FROM maps").fetchone()[0]
     if count == 0:
         seed_database()
-    yield
+
+    watcher_task = None
+    if settings.demos_auto_watch_enabled and settings.app_env != "test":
+        watcher_task = asyncio.create_task(demo_watcher_loop(interval_seconds=15))
+    try:
+        yield
+    finally:
+        if watcher_task:
+            watcher_task.cancel()
 
 
 def create_app() -> FastAPI:
