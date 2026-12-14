@@ -119,6 +119,26 @@ CREATE TABLE IF NOT EXISTS matches (
     score_them INTEGER NOT NULL DEFAULT 0,
     parsed_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+
+CREATE TABLE IF NOT EXISTS pro_meta_benchmarks (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    map_slug TEXT NOT NULL,
+    side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+    buy_tier TEXT NOT NULL CHECK (buy_tier IN ('ECO', 'FORCE_BUY', 'HALF_BUY', 'FULL_BUY')),
+    top_weapons TEXT NOT NULL DEFAULT '[]',
+    priority_smokes TEXT NOT NULL DEFAULT '[]',
+    key_positions TEXT NOT NULL DEFAULT '[]',
+    avg_utility_dmg REAL NOT NULL DEFAULT 0.0,
+    avg_flash_assists REAL NOT NULL DEFAULT 0.0,
+    win_rate_pct REAL NOT NULL DEFAULT 50.0,
+    sample_matches INTEGER NOT NULL DEFAULT 0,
+    source TEXT NOT NULL DEFAULT 'faceit_challenger_seed',
+    notes_pt TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(map_slug, side, buy_tier)
+);
+
+CREATE INDEX IF NOT EXISTS idx_pro_meta_map_side ON pro_meta_benchmarks(map_slug, side);
 """
 
 

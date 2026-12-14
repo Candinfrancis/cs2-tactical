@@ -39,10 +39,10 @@ pip install -r requirements.txt
 python -m app.seed
 
 # Run FastAPI server
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
+.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 18420
 ```
 
-Interactive API docs: `http://127.0.0.1:8000/docs`.
+Interactive API docs: `http://127.0.0.1:18420/docs`.
 
 ### 2. Frontend (2nd Monitor UI — React + Tailwind via Yarn)
 
@@ -52,4 +52,4 @@ yarn install --cache-folder .\.yarn-cache
 yarn dev
 ```
 
-Open `http://127.0.0.1:5173` on your 2nd monitor (Vite proxies `/api`, `/ws`, and `/media` to `127.0.0.1:8000`).
+Open `http://127.0.0.1:15173` on your 2nd monitor (Vite proxies `/api`, `/ws`, and `/media` to `127.0.0.1:18420`).

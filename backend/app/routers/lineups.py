@@ -1,7 +1,10 @@
 import json
+from pathlib import Path
 import sqlite3
-from fastapi import APIRouter, HTTPException, Query, status
+from typing import Literal
+from fastapi import APIRouter, File, HTTPException, Query, UploadFile, status
 
+from app.config import BASE_DIR
 from app.db import get_db
 from app.models import LineupCreate, LineupOut, LineupUpdate, SideType, UtilityType, WsEvent
 from app.ws import ws_manager
@@ -69,7 +72,13 @@ def list_lineups(
         sql += " AND (l.title LIKE ? OR l.from_callout LIKE ? OR l.to_callout LIKE ? OR l.instructions_pt LIKE ? OR l.tags LIKE ?)"
         params.extend([like, like, like, like, like])
 
-    sql += " ORDER BY m.slug ASC, l.utility_type ASC, l.title ASC"
+    sql += """
+        ORDER BY
+            CASE WHEN l.position_image_url != '' THEN 0 ELSE 1 END ASC,
+            m.slug ASC,
+            l.utility_type ASC,
+            l.title ASC
+    """
 
     with get_db() as conn:
         rows = conn.execute(sql, params).fetchall()
@@ -187,3 +196,54 @@ async def focus_lineup(lineup_id: int) -> dict[str, object]:
         WsEvent(type="LINEUP_FOCUSED", payload=lineup.model_dump())
     )
     return {"focused_lineup_id": lineup.id, "clients_notified": sent}
+
+
+ALLOWED_IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+SLOT_TO_COLUMN = {
+    "position": "position_image_url",
+    "aim": "aim_image_url",
+    "result": "result_image_url",
+}
+
+
+@router.post("/{lineup_id}/images/{slot}", response_model=LineupOut)
+async def upload_lineup_image(
+    lineup_id: int,
+    slot: Literal["position", "aim", "result"],
+    file: UploadFile = File(...),
+) -> LineupOut:
+    """Saves a reference screenshot (position, aim, or result) locally in data/lineups/."""
+    lineup = get_lineup(lineup_id)
+
+    orig_name = file.filename or "screenshot.png"
+    ext = Path(orig_name).suffix.lower()
+    if ext not in ALLOWED_IMAGE_EXTS:
+        if file.content_type == "image/jpeg":
+            ext = ".jpg"
+        elif file.content_type == "image/webp":
+            ext = ".webp"
+        else:
+            ext = ".png"
+
+    content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Empty file")
+    if len(content) > 15 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Image exceeds 15MB limit")
+
+    dest_dir = BASE_DIR / "data" / "lineups" / lineup.map_slug
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    filename = f"lineup_{lineup.id}_{slot}{ext}"
+    dest_path = dest_dir / filename
+    dest_path.write_bytes(content)
+
+    # Cache-busting query param handled on frontend or via versioned URL
+    public_url = f"/media/lineups/{lineup.map_slug}/{filename}"
+    column = SLOT_TO_COLUMN[slot]
+
+    with get_db() as conn:
+        conn.execute(f"UPDATE lineups SET {column} = ? WHERE id = ?", (public_url, lineup.id))
+
+    updated = get_lineup(lineup.id)
+    await ws_manager.broadcast(WsEvent(type="LINEUP_FOCUSED", payload=updated.model_dump()))
+    return updated

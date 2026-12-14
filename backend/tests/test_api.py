@@ -89,6 +89,15 @@ def test_lineups_crud_and_filters(client: TestClient) -> None:
     assert patched.status_code == 200
     assert patched.json()["difficulty"] == "MEDIUM"
 
+    # Test screenshot upload for 'aim' slot
+    fake_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+    upload_res = client.post(
+        f"/api/lineups/{lineup_id}/images/aim",
+        files={"file": ("aim_test.png", fake_png, "image/png")},
+    )
+    assert upload_res.status_code == 200
+    assert upload_res.json()["aim_image_url"].endswith(f"lineup_{lineup_id}_aim.png")
+
     deleted = client.delete(f"/api/lineups/{lineup_id}")
     assert deleted.status_code == 204
 
@@ -194,3 +203,39 @@ def test_gsi_webhook_and_websocket_broadcast(client: TestClient) -> None:
         ws_event = ws.receive_json()
         assert ws_event["type"] == "GSI_UPDATE"
         assert ws_event["payload"]["map_slug"] == "inferno"
+
+
+def test_faceit_pro_meta_and_intel_endpoints(client: TestClient) -> None:
+    meta_res = client.get("/api/intel/pro-meta/mirage", params={"side": "TR"})
+    assert meta_res.status_code == 200
+    items = meta_res.json()
+    assert len(items) >= 1
+    assert "Window" in items[0]["priority_smokes"]
+
+    status_res = client.get("/api/intel/ai/status")
+    assert status_res.status_code == 200
+    assert "ai_provider" in status_res.json()
+
+    # Round 12 last-round of half with $2200 should force buy (never eco)
+    r12 = client.post(
+        "/api/economy/recommend",
+        params={"use_ai": "true"},
+        json={
+            "map_slug": "mirage",
+            "side": "TR",
+            "money": 2200,
+            "round_number": 12,
+            "score_us": 6,
+            "score_them": 5,
+            "loss_bonus_level": 0,
+        },
+    )
+    assert r12.status_code == 200
+    assert r12.json()["buy_tier"] == "FORCE_BUY"
+
+    coach_res = client.get("/api/intel/coaching/report", params={"map_slug": "mirage"})
+    assert coach_res.status_code == 200
+    coach = coach_res.json()
+    assert len(coach["strengths_pt"]) >= 1
+    assert len(coach["weaknesses_pt"]) >= 1
+    assert len(coach["action_plan_pt"]) >= 1

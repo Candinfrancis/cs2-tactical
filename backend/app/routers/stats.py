@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+import json
+from fastapi import APIRouter, Query
 
 from app.db import get_db
 from app.models import (
@@ -11,6 +12,7 @@ from app.models import (
     ZoneStatsIn,
     ZoneStatsOut,
 )
+from app.services.ai_provider import enrich_economy_with_ai
 from app.services.economy import build_economy_recommendation
 from app.ws import ws_manager
 
@@ -197,8 +199,49 @@ def list_utility_efficiency() -> list[UtilityEfficiencyOut]:
 
 
 @router.post("/economy/recommend", response_model=EconomyRecommendationOut)
-async def recommend_economy(payload: EconomyRequest) -> EconomyRecommendationOut:
+async def recommend_economy(
+    payload: EconomyRequest,
+    use_ai: bool = Query(default=False, description="Use configured LLM + FACEIT Top Meta for evaluation"),
+) -> EconomyRecommendationOut:
     with get_db() as conn:
         rec = build_economy_recommendation(conn, payload)
+        pro_row = conn.execute(
+            """
+            SELECT * FROM pro_meta_benchmarks
+            WHERE map_slug = ? AND side = ? AND buy_tier = ?
+            """,
+            (payload.map_slug.lower(), payload.side, rec.buy_tier),
+        ).fetchone()
+        if not pro_row:
+            pro_row = conn.execute(
+                """
+                SELECT * FROM pro_meta_benchmarks
+                WHERE map_slug = ? AND side = ?
+                ORDER BY sample_matches DESC LIMIT 1
+                """,
+                (payload.map_slug.lower(), payload.side),
+            ).fetchone()
+
+        pro_meta = None
+        if pro_row:
+            pro_meta = {
+                "top_weapons": json.loads(pro_row["top_weapons"]),
+                "priority_smokes": json.loads(pro_row["priority_smokes"]),
+                "key_positions": json.loads(pro_row["key_positions"]),
+                "avg_utility_dmg": pro_row["avg_utility_dmg"],
+                "win_rate_pct": pro_row["win_rate_pct"],
+                "notes_pt": pro_row["notes_pt"],
+            }
+            if pro_meta["priority_smokes"] and rec.buy_tier in ("HALF_BUY", "FULL_BUY"):
+                smokes_str = ", ".join(pro_meta["priority_smokes"][:3])
+                rec.priority_utility = f"FACEIT Top Smokes: {smokes_str}"
+
+        if use_ai:
+            weapon_rows = conn.execute(
+                "SELECT weapon_name, kills, deaths, adr, hs_pct FROM player_weapon_stats ORDER BY buys_count DESC LIMIT 5"
+            ).fetchall()
+            player_weapons = [dict(w) for w in weapon_rows]
+            rec = await enrich_economy_with_ai(payload, rec, pro_meta, player_weapons)
+
     await ws_manager.broadcast(WsEvent(type="ECONOMY_UPDATED", payload=rec.model_dump()))
     return rec

@@ -1,5 +1,5 @@
 import { FormEvent, useState } from 'react';
-import { Crosshair, Radio, Search, Send, Wifi, WifiOff } from 'lucide-react';
+import { Crosshair, Radio, Search, Send, TrendingUp, Wifi, WifiOff } from 'lucide-react';
 import type { GsiState, MapSummary, SideType } from '../types';
 import type { WsStatus } from '../hooks/useCopilotSocket';
 
@@ -7,6 +7,8 @@ interface TopBarProps {
   maps: MapSummary[];
   selectedMap: string;
   onSelectMap: (slug: string) => void;
+  activeView: 'hud' | 'coach';
+  onChangeView: (view: 'hud' | 'coach') => void;
   activeSide: SideType;
   onToggleSide: (side: SideType) => void;
   wsStatus: WsStatus;
@@ -19,6 +21,8 @@ export function TopBar({
   maps,
   selectedMap,
   onSelectMap,
+  activeView,
+  onChangeView,
   activeSide,
   onToggleSide,
   wsStatus,
@@ -127,30 +131,58 @@ export function TopBar({
           )}
         </form>
 
-        {/* Active Side Toggle */}
-        <div className="flex items-center gap-1 bg-hud-bg p-1 rounded-lg border border-hud-border">
-          <button
-            type="button"
-            onClick={() => onToggleSide('CT')}
-            className={`px-3 py-1 rounded-md text-xs font-bold tracking-wider transition ${
-              activeSide === 'CT'
-                ? 'bg-sky-500 text-slate-950 shadow'
-                : 'text-slate-400 hover:text-sky-300'
-            }`}
-          >
-            CT
-          </button>
-          <button
-            type="button"
-            onClick={() => onToggleSide('TR')}
-            className={`px-3 py-1 rounded-md text-xs font-bold tracking-wider transition ${
-              activeSide === 'TR'
-                ? 'bg-amber-500 text-slate-950 shadow'
-                : 'text-slate-400 hover:text-amber-300'
-            }`}
-          >
-            TR
-          </button>
+        {/* View Switcher (HUD em Jogo vs Análise Pós-Jogo) + Active Side Toggle */}
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 bg-hud-bg p-1 rounded-lg border border-hud-border">
+            <button
+              type="button"
+              onClick={() => onChangeView('hud')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold transition ${
+                activeView === 'hud'
+                  ? 'bg-slate-100 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              HUD Jogo
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeView('coach')}
+              className={`px-2.5 py-1 rounded-md text-xs font-bold flex items-center gap-1 transition ${
+                activeView === 'coach'
+                  ? 'bg-orange-400 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-orange-300'
+              }`}
+            >
+              <TrendingUp className="w-3.5 h-3.5" />
+              <span>Pós-Jogo</span>
+            </button>
+          </div>
+
+          <div className="flex items-center gap-1 bg-hud-bg p-1 rounded-lg border border-hud-border">
+            <button
+              type="button"
+              onClick={() => onToggleSide('CT')}
+              className={`px-3 py-1 rounded-md text-xs font-bold tracking-wider transition ${
+                activeSide === 'CT'
+                  ? 'bg-sky-500 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-sky-300'
+              }`}
+            >
+              CT
+            </button>
+            <button
+              type="button"
+              onClick={() => onToggleSide('TR')}
+              className={`px-3 py-1 rounded-md text-xs font-bold tracking-wider transition ${
+                activeSide === 'TR'
+                  ? 'bg-amber-500 text-slate-950 shadow'
+                  : 'text-slate-400 hover:text-amber-300'
+              }`}
+            >
+              TR
+            </button>
+          </div>
         </div>
       </div>
 

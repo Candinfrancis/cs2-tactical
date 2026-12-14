@@ -55,20 +55,45 @@ DEFAULT_POSITIONS: dict[str, dict[SideType, dict[BuyTierType, tuple[str, str]]]]
 }
 
 
-def _determine_buy_tier(money: int, side: SideType, override: BuyTierType | None) -> BuyTierType:
+def _determine_buy_tier(
+    money: int,
+    side: SideType,
+    override: BuyTierType | None,
+    round_number: int,
+    score_them: int,
+    loss_bonus_level: int,
+) -> tuple[BuyTierType, str | None]:
     if override is not None:
-        return override
+        return override, None
+
+    # Pistol rounds (MR12: Round 1 and Round 13)
+    if round_number in (1, 13):
+        return "FORCE_BUY", "Ronda Pistol (gasta os $800 iniciais em colete ou kit/utilitário)"
+
+    # Last round of half (Round 12 / 24) or Enemy Match Point (12+) -> NEVER save!
+    if round_number in (12, 24) or score_them >= 12:
+        full_threshold = 4300 if side == "CT" else 3900
+        if money >= full_threshold:
+            return "FULL_BUY", "Última ronda da parte / Match Point — gasta tudo!"
+        return "FORCE_BUY", "Última ronda da parte / Match Point — não poupes, gasta tudo!"
+
     full_threshold = 4300 if side == "CT" else 3900
     half_threshold = 2800 if side == "CT" else 2500
     force_threshold = 1900
 
     if money >= full_threshold:
-        return "FULL_BUY"
+        return "FULL_BUY", None
     if money >= half_threshold:
-        return "HALF_BUY"
+        # With high loss bonus (level >= 2 -> $2400+), half-buy still guarantees next-round full buy
+        if loss_bonus_level >= 2:
+            return "HALF_BUY", f"Loss Bonus alto (${1400 + loss_bonus_level * 500}) permite Half Buy sem comprometer a próxima ronda"
+        return "HALF_BUY", None
     if money >= force_threshold:
-        return "FORCE_BUY"
-    return "ECO"
+        # If loss bonus is low and money is tight, recommend Eco to guarantee Full Buy next round
+        if loss_bonus_level <= 1 and money < 2400:
+            return "ECO", "Loss Bonus baixo — poupar agora garante Full Buy na próxima ronda"
+        return "FORCE_BUY", None
+    return "ECO", None
 
 
 def _pick_best_weapon_from_stats(
@@ -121,9 +146,17 @@ def _pick_best_zone_from_stats(
 def build_economy_recommendation(
     conn: sqlite3.Connection, req: EconomyRequest
 ) -> EconomyRecommendationOut:
-    buy_tier = _determine_buy_tier(req.money, req.side, req.buy_tier_override)
+    buy_tier, context_note = _determine_buy_tier(
+        req.money,
+        req.side,
+        req.buy_tier_override,
+        req.round_number,
+        req.score_them,
+        req.loss_bonus_level,
+    )
     side = req.side
     map_slug = req.map_slug.lower()
+    loss_bonus_amount = 1400 + (req.loss_bonus_level * 500)
 
     cost = 0
     armor = "Sem Colete"
@@ -132,7 +165,16 @@ def build_economy_recommendation(
     primary = "Nenhuma (Pistola)"
     stats_notes: list[str] = []
 
-    if buy_tier == "ECO":
+    is_pistol = req.round_number in (1, 13) and req.buy_tier_override is None
+
+    if is_pistol:
+        if req.money >= 650:
+            armor = "Kevlar"
+            cost += 650
+        elif req.money >= 500:
+            utility = ["Smoke", "Flashbang"]
+            cost += 500
+    elif buy_tier == "ECO":
         # Keep >= 2000 for next round when possible
         if req.money >= 2300:
             secondary = "P250"
@@ -250,6 +292,8 @@ def build_economy_recommendation(
         stats_notes.append(zone_note)
 
     remaining_money = max(req.money - cost, 0)
+    next_loss_level = min(req.loss_bonus_level + 1, 4)
+    next_round_min_money = remaining_money + (1400 + next_loss_level * 500)
     tier_label = {
         "ECO": "Eco (poupar para próximo Full Buy)",
         "FORCE_BUY": "Force Buy (ângulos curtos e trades)",
@@ -257,16 +301,27 @@ def build_economy_recommendation(
         "FULL_BUY": "Full Buy (equipamento completo + utilitário)",
     }[buy_tier]
 
-    reasoning_parts = [f"Plano {tier_label} com ${req.money} de {side}."]
+    reasoning_parts = [
+        f"Ronda {req.round_number} ({req.score_us}-{req.score_them}) · Plano {tier_label} com ${req.money} de {side}."
+    ]
+    if context_note:
+        reasoning_parts.append(context_note + ".")
     if stats_notes:
         reasoning_parts.append("Personalizado: " + "; ".join(stats_notes) + ".")
     else:
-        reasoning_parts.append("Baseado no meta competitivo FACEIT (importa demos .dem na Fase 3 para personalizar com as tuas stats).")
+        reasoning_parts.append(
+            f"Se perderes esta ronda, começas a próxima com pelo menos ${next_round_min_money} (Loss Bonus ${1400 + next_loss_level * 500})."
+        )
 
     return EconomyRecommendationOut(
         map_slug=map_slug,
         side=side,
         money=req.money,
+        round_number=req.round_number,
+        score_us=req.score_us,
+        score_them=req.score_them,
+        loss_bonus_amount=loss_bonus_amount,
+        next_round_min_money=next_round_min_money,
         buy_tier=buy_tier,
         primary_weapon=primary,
         secondary_weapon=secondary,

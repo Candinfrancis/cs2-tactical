@@ -14,9 +14,9 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     backend_host: str = "127.0.0.1"
-    backend_port: int = 8000
+    backend_port: int = 18420
     database_path: str = str(BASE_DIR / "data" / "copilot.db")
-    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+    cors_origins: str = "http://localhost:15173,http://127.0.0.1:15173"
 
     # Valve CS2 Game State Integration (GSI)
     cs2_gsi_auth_token: str = "cs2_copilot_local_secret"

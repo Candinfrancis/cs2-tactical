@@ -71,6 +71,17 @@ async def receive_gsi_webhook(payload: GsiPayload) -> GsiStateOut:
     helmet = bool(player_state.get("helmet", False))
     defusekit = bool(player_state.get("defusekit", False))
 
+    team_ct = map_info.get("team_ct") or {}
+    team_t = map_info.get("team_t") or {}
+    score_ct = int(team_ct.get("score", 0))
+    score_t = int(team_t.get("score", 0))
+    round_number = int(map_info.get("round", score_ct + score_t)) + 1
+
+    score_us = score_ct if side == "CT" else score_t
+    score_them = score_t if side == "CT" else score_ct
+    my_team_obj = team_ct if side == "CT" else team_t
+    loss_bonus_level = min(max(int(my_team_obj.get("consecutive_round_losses", 0)), 0), 4)
+
     recommendation = None
     if map_slug and side and isinstance(money, int) and round_phase == "freezetime":
         with get_db() as conn:
@@ -80,6 +91,10 @@ async def receive_gsi_webhook(payload: GsiPayload) -> GsiStateOut:
                     map_slug=map_slug,
                     side=side,
                     money=money,
+                    round_number=round_number,
+                    score_us=score_us,
+                    score_them=score_them,
+                    loss_bonus_level=loss_bonus_level,
                     has_armor=bool(armor and armor > 0),
                     has_helmet=helmet,
                     has_defuse_kit=defusekit,
@@ -97,8 +112,8 @@ async def receive_gsi_webhook(payload: GsiPayload) -> GsiStateOut:
         armor=armor if isinstance(armor, int) else None,
         helmet=helmet,
         defusekit=defusekit,
-        score_ct=int((map_info.get("team_ct") or {}).get("score", 0)),
-        score_t=int((map_info.get("team_t") or {}).get("score", 0)),
+        score_ct=score_ct,
+        score_t=score_t,
         recommendation=recommendation,
     )
 

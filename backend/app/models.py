@@ -159,6 +159,9 @@ class EconomyRequest(BaseModel):
     side: SideType = "CT"
     money: int = Field(..., ge=0, le=16000)
     buy_tier_override: BuyTierType | None = None
+    round_number: int = Field(default=4, ge=1, le=60)
+    score_us: int = Field(default=0, ge=0, le=40)
+    score_them: int = Field(default=0, ge=0, le=40)
     loss_bonus_level: int = Field(default=0, ge=0, le=4)
     has_armor: bool = False
     has_helmet: bool = False
@@ -170,6 +173,11 @@ class EconomyRecommendationOut(BaseModel):
     map_slug: str
     side: SideType
     money: int
+    round_number: int
+    score_us: int
+    score_them: int
+    loss_bonus_amount: int
+    next_round_min_money: int
     buy_tier: BuyTierType
     primary_weapon: str
     secondary_weapon: str

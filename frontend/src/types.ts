@@ -61,6 +61,9 @@ export interface EconomyRequest {
   side: SideType;
   money: number;
   buy_tier_override?: BuyTierType | null;
+  round_number?: number;
+  score_us?: number;
+  score_them?: number;
   loss_bonus_level?: number;
   has_armor?: boolean;
   has_helmet?: boolean;
@@ -71,6 +74,11 @@ export interface EconomyRecommendation {
   map_slug: string;
   side: SideType;
   money: number;
+  round_number: number;
+  score_us: number;
+  score_them: number;
+  loss_bonus_amount: number;
+  next_round_min_money: number;
   buy_tier: BuyTierType;
   primary_weapon: string;
   secondary_weapon: string;
@@ -120,4 +128,70 @@ export interface WsEvent {
     | 'COMMAND_RESULT'
     | 'PONG';
   payload?: Record<string, unknown>;
+}
+
+export interface ProMetaBenchmark {
+  id: number;
+  map_slug: string;
+  side: SideType;
+  buy_tier: BuyTierType;
+  top_weapons: string[];
+  priority_smokes: string[];
+  key_positions: string[];
+  avg_utility_dmg: number;
+  avg_flash_assists: number;
+  win_rate_pct: number;
+  sample_matches: number;
+  source: string;
+  notes_pt: string;
+  updated_at: string;
+}
+
+export interface AiStatus {
+  ai_provider: string;
+  ai_model: string;
+  ai_vision_model: string;
+  ai_configured: boolean;
+  faceit_api_configured: boolean;
+}
+
+export interface FaceitSyncResponse {
+  status: string;
+  message_pt: string;
+  players_analyzed: number;
+  matches_analyzed: number;
+  maps_updated: string[];
+}
+
+export interface LocalDemoFile {
+  filename: string;
+  size_mb: number;
+  path: string;
+}
+
+export interface CoachingReport {
+  map_focus: string;
+  source: string;
+  recent_matches: Array<{
+    id: number;
+    match_id_external: string;
+    map_slug: string;
+    demo_path: string;
+    result: string;
+    score_us: number;
+    score_them: number;
+    parsed_at: string;
+  }>;
+  top_weapons: Array<{
+    weapon_name: string;
+    buys_count: number;
+    kills: number;
+    deaths: number;
+    kd: number;
+    adr: number;
+    hs_pct: number;
+  }>;
+  strengths_pt: string[];
+  weaknesses_pt: string[];
+  action_plan_pt: string[];
 }

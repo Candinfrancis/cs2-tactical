@@ -1,0 +1,127 @@
+import json
+from typing import Any
+
+from fastapi import APIRouter, File, Form, Query, UploadFile
+
+from app.db import get_db
+from app.models import SideType
+from app.services.ai_provider import ai_status, catalog_screenshot_with_vision
+from app.services.demo_parser import list_local_demos, parse_demo_file
+from app.services.faceit_client import sync_faceit_top_performers
+from app.services.post_match import build_coaching_report, sync_player_faceit_matches
+
+
+router = APIRouter(prefix="/api/intel", tags=["FACEIT Pro Intel, AI & Demos"])
+
+
+@router.get("/ai/status")
+def get_ai_and_faceit_status() -> dict[str, Any]:
+    return ai_status()
+
+
+@router.get("/pro-meta/{map_slug}")
+def get_pro_meta_for_map(
+    map_slug: str,
+    side: SideType | None = Query(default=None),
+) -> list[dict[str, Any]]:
+    slug = map_slug.lower()
+    with get_db() as conn:
+        if side:
+            rows = conn.execute(
+                """
+                SELECT * FROM pro_meta_benchmarks
+                WHERE map_slug = ? AND side = ?
+                ORDER BY buy_tier DESC
+                """,
+                (slug, side),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT * FROM pro_meta_benchmarks
+                WHERE map_slug = ?
+                ORDER BY side ASC, buy_tier DESC
+                """,
+                (slug,),
+            ).fetchall()
+
+    return [
+        {
+            "id": r["id"],
+            "map_slug": r["map_slug"],
+            "side": r["side"],
+            "buy_tier": r["buy_tier"],
+            "top_weapons": json.loads(r["top_weapons"]),
+            "priority_smokes": json.loads(r["priority_smokes"]),
+            "key_positions": json.loads(r["key_positions"]),
+            "avg_utility_dmg": r["avg_utility_dmg"],
+            "avg_flash_assists": r["avg_flash_assists"],
+            "win_rate_pct": r["win_rate_pct"],
+            "sample_matches": r["sample_matches"],
+            "source": r["source"],
+            "notes_pt": r["notes_pt"],
+            "updated_at": r["updated_at"],
+        }
+        for r in rows
+    ]
+
+
+@router.post("/faceit/sync")
+async def trigger_faceit_top_sync(
+    region: str = Query(default="EU"),
+    top_players: int = Query(default=8, ge=1, le=20),
+    matches_per_player: int = Query(default=5, ge=1, le=10),
+) -> dict[str, Any]:
+    """Queries official FACEIT Data API v4 for top EU Challengers and updates pro_meta_benchmarks."""
+    with get_db() as conn:
+        return await sync_faceit_top_performers(
+            conn,
+            region=region,
+            top_players=top_players,
+            matches_per_player=matches_per_player,
+        )
+
+
+@router.get("/demos")
+def get_available_demos() -> list[dict[str, Any]]:
+    return list_local_demos()
+
+
+@router.post("/demos/parse")
+def parse_local_demo(
+    filename: str = Query(..., description="Filename inside data/demos/"),
+    player_name: str | None = Query(default=None),
+    mode: str = Query(default="player_profile"),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        return parse_demo_file(conn, filename=filename, target_player_name=player_name, mode=mode)
+
+
+@router.post("/ai/catalog-screenshot")
+async def catalog_screenshot(
+    file: UploadFile = File(...),
+    map_hint: str | None = Form(default=None),
+) -> dict[str, Any]:
+    content = await file.read()
+    mime = file.content_type or "image/png"
+    return await catalog_screenshot_with_vision(content, mime_type=mime, map_hint=map_hint)
+
+
+@router.post("/faceit/sync-my-matches")
+async def sync_my_faceit_matches(
+    nickname: str | None = Query(default=None),
+    limit: int = Query(default=5, ge=1, le=20),
+) -> dict[str, Any]:
+    """Fetches the user's latest FACEIT matches + demo URLs and updates local stats."""
+    with get_db() as conn:
+        return await sync_player_faceit_matches(conn, nickname=nickname, limit=limit)
+
+
+@router.get("/coaching/report")
+async def get_coaching_report(
+    map_slug: str | None = Query(default=None),
+    use_ai: bool = Query(default=False),
+) -> dict[str, Any]:
+    """Generates a post-match coaching report (what went well, what went wrong, where to improve)."""
+    with get_db() as conn:
+        return await build_coaching_report(conn, map_slug=map_slug, use_ai=use_ai)

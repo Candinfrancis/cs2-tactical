@@ -1,11 +1,16 @@
 import type {
+  AiStatus,
   Callout,
+  CoachingReport,
   CommandResponse,
   EconomyRecommendation,
   EconomyRequest,
+  FaceitSyncResponse,
   GsiState,
   Lineup,
+  LocalDemoFile,
   MapSummary,
+  ProMetaBenchmark,
   SideType,
   UtilityType,
 } from './types';
@@ -49,11 +54,47 @@ export const api = {
     return request<Lineup[]>(`/api/lineups${qs ? `?${qs}` : ''}`);
   },
 
-  recommendEconomy: (payload: EconomyRequest) =>
-    request<EconomyRecommendation>('/api/economy/recommend', {
+  recommendEconomy: (payload: EconomyRequest, useAi = false) =>
+    request<EconomyRecommendation>(`/api/economy/recommend?use_ai=${useAi ? 'true' : 'false'}`, {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
+
+  getProMeta: (mapSlug: string, side?: SideType) => {
+    const qs = side ? `?side=${side}` : '';
+    return request<ProMetaBenchmark[]>(`/api/intel/pro-meta/${encodeURIComponent(mapSlug)}${qs}`);
+  },
+
+  syncFaceitTop: () =>
+    request<FaceitSyncResponse>('/api/intel/faceit/sync', { method: 'POST' }),
+
+  getAiStatus: () => request<AiStatus>('/api/intel/ai/status'),
+
+  syncMyFaceitMatches: (nickname: string) => {
+    const qs = nickname.trim() ? `?nickname=${encodeURIComponent(nickname.trim())}` : '';
+    return request<{ status: string; message_pt: string; matches_synced: number }>(
+      `/api/intel/faceit/sync-my-matches${qs}`,
+      { method: 'POST' }
+    );
+  },
+
+  getCoachingReport: (mapSlug?: string, useAi = false) => {
+    const params = new URLSearchParams();
+    if (mapSlug) params.set('map_slug', mapSlug);
+    params.set('use_ai', useAi ? 'true' : 'false');
+    return request<CoachingReport>(`/api/intel/coaching/report?${params.toString()}`);
+  },
+
+  listLocalDemos: () => request<LocalDemoFile[]>('/api/intel/demos'),
+
+  parseLocalDemo: (filename: string, playerName?: string) => {
+    const params = new URLSearchParams({ filename });
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    return request<{ status: string; message_pt: string }>(
+      `/api/intel/demos/parse?${params.toString()}`,
+      { method: 'POST' }
+    );
+  },
 
   sendCommand: (text: string, currentMapSlug?: string, currentSide?: SideType) =>
     request<CommandResponse>('/api/command', {
@@ -67,4 +108,22 @@ export const api = {
     }),
 
   getGsiState: () => request<GsiState>('/api/gsi/state'),
+
+  uploadLineupImage: async (
+    lineupId: number,
+    slot: 'position' | 'aim' | 'result',
+    file: File
+  ): Promise<Lineup> => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const res = await fetch(`/api/lineups/${lineupId}/images/${slot}`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!res.ok) {
+      const text = await res.text();
+      throw new Error(`Upload ${res.status}: ${text}`);
+    }
+    return res.json() as Promise<Lineup>;
+  },
 };

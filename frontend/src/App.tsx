@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
 import { EconomyPanel } from './components/EconomyPanel';
 import { LineupViewer } from './components/LineupViewer';
+import { PostMatchCoach } from './components/PostMatchCoach';
 import { TacticalRadar } from './components/TacticalRadar';
 import { TopBar } from './components/TopBar';
 import { useCopilotSocket } from './hooks/useCopilotSocket';
@@ -20,6 +21,7 @@ import type {
 export default function App() {
   const [maps, setMaps] = useState<MapSummary[]>([]);
   const [selectedMap, setSelectedMap] = useState<string>('mirage');
+  const [activeView, setActiveView] = useState<'hud' | 'coach'>('hud');
   const [activeSide, setActiveSide] = useState<SideType>('TR');
 
   const [callouts, setCallouts] = useState<Callout[]>([]);
@@ -29,6 +31,8 @@ export default function App() {
   const [selectedLineup, setSelectedLineup] = useState<Lineup | null>(null);
   const [lineupSideFilter, setLineupSideFilter] = useState<SideType | 'ALL'>('ALL');
   const [lineupUtilityFilter, setLineupUtilityFilter] = useState<UtilityType | 'ALL'>('ALL');
+  const [lineupOrigin, setLineupOrigin] = useState<string>('ALL');
+  const [lineupDestination, setLineupDestination] = useState<string>('ALL');
   const [lineupSearch, setLineupSearch] = useState('');
 
   const [gsiState, setGsiState] = useState<GsiState | null>(null);
@@ -46,7 +50,7 @@ export default function App() {
       })
       .catch(() => {
         setApiError(
-          'Não foi possível ligar ao backend FastAPI em http://127.0.0.1:8000. Confirma que o servidor uvicorn está a correr.'
+          'Não foi possível ligar ao backend FastAPI em http://127.0.0.1:18420. Confirma que o servidor uvicorn está a correr.'
         );
       });
 
@@ -107,6 +111,8 @@ export default function App() {
       setSelectedLineup(cmd.lineups[0]);
       setLineupSideFilter('ALL');
       setLineupUtilityFilter('ALL');
+      setLineupOrigin('ALL');
+      setLineupDestination('ALL');
       setLineupSearch('');
     }
   }, []);
@@ -133,6 +139,9 @@ export default function App() {
           const lineup = payload as unknown as Lineup;
           if (lineup.map_slug) setSelectedMap(lineup.map_slug);
           setSelectedLineup(lineup);
+          setLineups((prev) =>
+            prev.map((item) => (item.id === lineup.id ? lineup : item))
+          );
           break;
         }
         case 'ECONOMY_UPDATED': {
@@ -168,11 +177,45 @@ export default function App() {
     }
   };
 
+  const allDestinations = useMemo(() => {
+    const set = new Set<string>();
+    for (const lu of lineups) {
+      if (lu.to_callout) set.add(lu.to_callout);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [lineups]);
+
+  const allOrigins = useMemo(() => {
+    const set = new Set<string>();
+    for (const lu of lineups) {
+      if (
+        lineupDestination !== 'ALL' &&
+        lu.to_callout.toLowerCase() !== lineupDestination.toLowerCase()
+      ) {
+        continue;
+      }
+      if (lu.from_callout) set.add(lu.from_callout);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [lineups, lineupDestination]);
+
   const filteredLineups = useMemo(() => {
     const q = lineupSearch.trim().toLowerCase();
     return lineups.filter((lu) => {
       if (lineupSideFilter !== 'ALL' && lu.side !== lineupSideFilter) return false;
       if (lineupUtilityFilter !== 'ALL' && lu.utility_type !== lineupUtilityFilter) return false;
+      if (
+        lineupOrigin !== 'ALL' &&
+        lu.from_callout.toLowerCase() !== lineupOrigin.toLowerCase()
+      ) {
+        return false;
+      }
+      if (
+        lineupDestination !== 'ALL' &&
+        lu.to_callout.toLowerCase() !== lineupDestination.toLowerCase()
+      ) {
+        return false;
+      }
       if (
         q &&
         !lu.title.toLowerCase().includes(q) &&
@@ -184,7 +227,7 @@ export default function App() {
       }
       return true;
     });
-  }, [lineups, lineupSideFilter, lineupUtilityFilter, lineupSearch]);
+  }, [lineups, lineupSideFilter, lineupUtilityFilter, lineupOrigin, lineupDestination, lineupSearch]);
 
   const currentMapName =
     maps.find((m) => m.slug === selectedMap)?.name ?? selectedMap.toUpperCase();
@@ -197,7 +240,11 @@ export default function App() {
         onSelectMap={(slug) => {
           setSelectedMap(slug);
           setLineupSearch('');
+          setLineupOrigin('ALL');
+          setLineupDestination('ALL');
         }}
+        activeView={activeView}
+        onChangeView={setActiveView}
         activeSide={activeSide}
         onToggleSide={setActiveSide}
         wsStatus={wsStatus}
@@ -214,20 +261,42 @@ export default function App() {
         </div>
       )}
 
-      {/* Main 2nd-Monitor 2-Column Tactical Grid */}
-      <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      {activeView === 'coach' ? (
+        <main className="flex-1">
+          <PostMatchCoach selectedMap={selectedMap} />
+        </main>
+      ) : (
+        /* Main 2nd-Monitor 2-Column Tactical Grid */
+        <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Left: Interactive Tactical Radar + Callout EN/PT Inspector */}
         <div className="lg:col-span-6 xl:col-span-6">
           <TacticalRadar
             mapSlug={selectedMap}
             mapName={currentMapName}
             callouts={callouts}
+            lineups={lineups}
             selectedCallout={selectedCallout}
+            selectedLineup={selectedLineup}
             onSelectCallout={setSelectedCallout}
             onFilterLineupsByCallout={(calloutName) => {
+              setLineupOrigin('ALL');
+              setLineupDestination('ALL');
               setLineupSearch(calloutName);
               setLineupSideFilter('ALL');
               setLineupUtilityFilter('ALL');
+            }}
+            onSelectDestination={(toCallout, firstLineup) => {
+              setLineupOrigin('ALL');
+              setLineupDestination(toCallout);
+              setLineupSearch('');
+              setLineupSideFilter('ALL');
+              setLineupUtilityFilter('ALL');
+              setSelectedLineup(firstLineup);
+            }}
+            onSelectOriginLineup={(lu) => {
+              setLineupOrigin(lu.from_callout);
+              setLineupDestination(lu.to_callout);
+              setSelectedLineup(lu);
             }}
           />
         </div>
@@ -236,8 +305,40 @@ export default function App() {
         <div className="lg:col-span-6 xl:col-span-6 space-y-4">
           <LineupViewer
             lineups={filteredLineups}
+            allOrigins={allOrigins}
+            selectedOrigin={lineupOrigin}
+            onSelectOrigin={(orig) => {
+              setLineupOrigin(orig);
+              if (orig !== 'ALL') {
+                const match = lineups.find(
+                  (lu) =>
+                    lu.from_callout.toLowerCase() === orig.toLowerCase() &&
+                    (lineupDestination === 'ALL' ||
+                      lu.to_callout.toLowerCase() === lineupDestination.toLowerCase())
+                );
+                if (match) setSelectedLineup(match);
+              }
+            }}
+            allDestinations={allDestinations}
+            selectedDestination={lineupDestination}
+            onSelectDestination={(dest) => {
+              setLineupDestination(dest);
+              setLineupOrigin('ALL');
+              if (dest !== 'ALL') {
+                const match = lineups.find(
+                  (lu) => lu.to_callout.toLowerCase() === dest.toLowerCase()
+                );
+                if (match) setSelectedLineup(match);
+              }
+            }}
             selectedLineup={selectedLineup}
             onSelectLineup={setSelectedLineup}
+            onLineupUpdated={(updated) => {
+              setSelectedLineup(updated);
+              setLineups((prev) =>
+                prev.map((item) => (item.id === updated.id ? updated : item))
+              );
+            }}
             sideFilter={lineupSideFilter}
             onSideFilterChange={setLineupSideFilter}
             utilityFilter={lineupUtilityFilter}
@@ -251,9 +352,19 @@ export default function App() {
             side={activeSide}
             externalRecommendation={externalEconomyRec}
             gsiMoney={gsiState?.money ?? null}
+            onJumpToSmokeDestination={(dest) => {
+              setLineupDestination(dest);
+              setLineupOrigin('ALL');
+              setLineupSearch('');
+              const match = lineups.find(
+                (lu) => lu.to_callout.toLowerCase() === dest.toLowerCase()
+              );
+              if (match) setSelectedLineup(match);
+            }}
           />
         </div>
       </main>
+      )}
     </div>
   );
 }

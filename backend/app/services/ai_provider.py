@@ -1,0 +1,181 @@
+import base64
+import json
+from typing import Any
+
+import httpx
+
+from app.config import settings
+from app.models import EconomyRecommendationOut, EconomyRequest
+
+
+def ai_status() -> dict[str, Any]:
+    provider = settings.ai_provider.lower().strip()
+    configured = False
+    if provider == "openai":
+        configured = bool(settings.openai_api_key)
+    elif provider == "openrouter":
+        configured = bool(settings.openrouter_api_key)
+    elif provider == "anthropic":
+        configured = bool(settings.anthropic_api_key)
+    elif provider == "ollama":
+        configured = True
+
+    return {
+        "ai_provider": provider,
+        "ai_model": settings.ai_model,
+        "ai_vision_model": settings.ai_vision_model,
+        "ai_configured": configured,
+        "faceit_api_configured": bool(settings.faceit_api_key),
+    }
+
+
+def _resolve_openai_compat() -> tuple[str, str, str]:
+    provider = settings.ai_provider.lower().strip()
+    if provider == "openrouter":
+        return settings.openrouter_base_url.rstrip("/"), settings.openrouter_api_key, settings.ai_model
+    if provider == "ollama":
+        return settings.ollama_base_url.rstrip("/"), "ollama", settings.ai_model
+    return "https://api.openai.com/v1", settings.openai_api_key, settings.ai_model
+
+
+async def _call_llm_json(system_prompt: str, user_content: Any, model_override: str | None = None) -> dict[str, Any] | None:
+    """Provider-agnostic structured JSON LLM call (OpenAI, OpenRouter, Ollama, Anthropic)."""
+    status = ai_status()
+    if not status["ai_configured"]:
+        return None
+
+    provider = status["ai_provider"]
+
+    if provider == "anthropic":
+        model = model_override or settings.ai_model
+        headers = {
+            "x-api-key": settings.anthropic_api_key,
+            "anthropic-version": "2023-06-01",
+            "content-type": "application/json",
+        }
+        payload = {
+            "model": model,
+            "max_tokens": 600,
+            "system": system_prompt + "\nRespond ONLY with valid JSON, no markdown fences.",
+            "messages": [{"role": "user", "content": user_content if isinstance(user_content, str) else json.dumps(user_content)}],
+        }
+        async with httpx.AsyncClient(timeout=25.0) as client:
+            res = await client.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload)
+            res.raise_for_status()
+            text = res.json()["content"][0]["text"]
+            return json.loads(text)
+
+    # OpenAI / OpenRouter / Ollama compatible endpoint
+    base_url, api_key, default_model = _resolve_openai_compat()
+    model = model_override or default_model
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+    payload = {
+        "model": model,
+        "response_format": {"type": "json_object"},
+        "temperature": 0.2,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_content},
+        ],
+    }
+    async with httpx.AsyncClient(timeout=25.0) as client:
+        res = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
+        res.raise_for_status()
+        content = res.json()["choices"][0]["message"]["content"]
+        return json.loads(content)
+
+
+async def enrich_economy_with_ai(
+    req: EconomyRequest,
+    baseline: EconomyRecommendationOut,
+    pro_meta: dict[str, Any] | None,
+    player_weapons: list[dict[str, Any]],
+) -> EconomyRecommendationOut:
+    """
+    Uses the configured LLM to refine the Freeze Time economy & tactical decision
+    combining round/score/loss-bonus, FACEIT Top Performer meta, and player stats.
+    Falls back gracefully to `baseline` if AI is not configured or errors out.
+    """
+    system_prompt = (
+        "És um treinador tático de Counter-Strike 2 (nível FACEIT Challenger / Pro). "
+        "Recebes o estado da ronda (mapa, lado, dinheiro, ronda, score, loss bonus), "
+        "o meta dos melhores performers da FACEIT e as estatísticas reais do jogador. "
+        "Devolve APENAS um objeto JSON válido com as chaves: "
+        "primary_weapon (string), secondary_weapon (string), armor (string), "
+        "utility_loadout (array of strings), recommended_position (string), "
+        "priority_utility (string), reasoning_pt (string curta e direta em português de Portugal)."
+    )
+    user_payload = json.dumps(
+        {
+            "round_context": req.model_dump(),
+            "baseline_plan": baseline.model_dump(),
+            "faceit_top_meta": pro_meta,
+            "player_top_weapons": player_weapons[:5],
+        },
+        ensure_ascii=False,
+    )
+
+    try:
+        data = await _call_llm_json(system_prompt, user_payload)
+        if not data:
+            return baseline
+        return baseline.model_copy(
+            update={
+                "primary_weapon": str(data.get("primary_weapon") or baseline.primary_weapon),
+                "secondary_weapon": str(data.get("secondary_weapon") or baseline.secondary_weapon),
+                "armor": str(data.get("armor") or baseline.armor),
+                "utility_loadout": list(data.get("utility_loadout") or baseline.utility_loadout),
+                "recommended_position": str(data.get("recommended_position") or baseline.recommended_position),
+                "priority_utility": str(data.get("priority_utility") or baseline.priority_utility),
+                "reasoning_pt": str(data.get("reasoning_pt") or baseline.reasoning_pt),
+                "source": "llm",
+            }
+        )
+    except Exception:
+        return baseline
+
+
+async def catalog_screenshot_with_vision(
+    image_bytes: bytes, mime_type: str = "image/png", map_hint: str | None = None
+) -> dict[str, Any]:
+    """
+    Uses a multimodal Vision LLM to identify map, side, utility type, origin/destination callouts,
+    throw type, and PT instructions from a CS2 practice screenshot.
+    """
+    status = ai_status()
+    if not status["ai_configured"]:
+        return {
+            "status": "not_configured",
+            "message_pt": (
+                f"Provider IA '{status['ai_provider']}' sem API key no .env. "
+                "Configura OPENAI_API_KEY, OPENROUTER_API_KEY ou AI_PROVIDER=ollama no .env."
+            ),
+        }
+
+    b64 = base64.b64encode(image_bytes).decode("ascii")
+    data_url = f"data:{mime_type};base64,{b64}"
+
+    system_prompt = (
+        "És um analista de Counter-Strike 2. Analisa o screenshot de treino de utilitários e "
+        "devolve APENAS JSON válido com as chaves: "
+        "map_slug (mirage|inferno|dust2|ancient|anubis|nuke|train), "
+        "side (CT|TR), utility_type (SMOKE|MOLOTOV|FLASH|HE), "
+        "from_callout (EN FACEIT name), to_callout (EN FACEIT name), "
+        "throw_type (JUMPTHROW|W_JUMPTHROW|LEFT_CLICK|RIGHT_CLICK|LEFT_RIGHT_CLICK|RUNNING|WALK_JUMPTHROW), "
+        "title (string em PT), instructions_pt (string curta e prática em PT)."
+    )
+    user_content = [
+        {
+            "type": "text",
+            "text": f"Identifica esta lineup de CS2.{f' Dica de mapa: {map_hint}.' if map_hint else ''}",
+        },
+        {"type": "image_url", "image_url": {"url": data_url}},
+    ]
+
+    result = await _call_llm_json(
+        system_prompt, user_content, model_override=settings.ai_vision_model
+    )
+    return {"status": "ok", "suggestion": result}

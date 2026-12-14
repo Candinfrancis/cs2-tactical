@@ -6,6 +6,7 @@ from app.db import get_db, init_db
 
 
 MAPS_DATA_DIR = BASE_DIR / "data" / "maps"
+PRO_META_FILE = BASE_DIR / "data" / "pro_meta.json"
 
 
 def seed_database(db_path: Path | None = None) -> dict[str, int]:
@@ -97,6 +98,9 @@ def seed_database(db_path: Path | None = None) -> dict[str, int]:
                         throw_type = excluded.throw_type,
                         difficulty = excluded.difficulty,
                         instructions_pt = excluded.instructions_pt,
+                        position_image_url = CASE WHEN excluded.position_image_url != '' THEN excluded.position_image_url ELSE lineups.position_image_url END,
+                        aim_image_url = CASE WHEN excluded.aim_image_url != '' THEN excluded.aim_image_url ELSE lineups.aim_image_url END,
+                        result_image_url = CASE WHEN excluded.result_image_url != '' THEN excluded.result_image_url ELSE lineups.result_image_url END,
                         tags = excluded.tags
                     """,
                     (
@@ -118,10 +122,52 @@ def seed_database(db_path: Path | None = None) -> dict[str, int]:
                 )
                 lineups_seeded += 1
 
+        # Seed FACEIT Challenger / Pro Meta benchmarks
+        pro_meta_seeded = 0
+        if PRO_META_FILE.exists():
+            pro_items = json.loads(PRO_META_FILE.read_text(encoding="utf-8"))
+            for pm in pro_items:
+                conn.execute(
+                    """
+                    INSERT INTO pro_meta_benchmarks (
+                        map_slug, side, buy_tier, top_weapons, priority_smokes,
+                        key_positions, avg_utility_dmg, avg_flash_assists,
+                        win_rate_pct, sample_matches, source, notes_pt
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(map_slug, side, buy_tier) DO UPDATE SET
+                        top_weapons = excluded.top_weapons,
+                        priority_smokes = excluded.priority_smokes,
+                        key_positions = excluded.key_positions,
+                        avg_utility_dmg = excluded.avg_utility_dmg,
+                        avg_flash_assists = excluded.avg_flash_assists,
+                        win_rate_pct = excluded.win_rate_pct,
+                        sample_matches = excluded.sample_matches,
+                        notes_pt = excluded.notes_pt
+                    WHERE pro_meta_benchmarks.source = 'faceit_challenger_meta'
+                    """,
+                    (
+                        pm["map_slug"],
+                        pm["side"],
+                        pm["buy_tier"],
+                        json.dumps(pm.get("top_weapons", []), ensure_ascii=False),
+                        json.dumps(pm.get("priority_smokes", []), ensure_ascii=False),
+                        json.dumps(pm.get("key_positions", []), ensure_ascii=False),
+                        float(pm.get("avg_utility_dmg", 0.0)),
+                        float(pm.get("avg_flash_assists", 0.0)),
+                        float(pm.get("win_rate_pct", 50.0)),
+                        int(pm.get("sample_matches", 0)),
+                        pm.get("source", "faceit_challenger_meta"),
+                        pm.get("notes_pt", ""),
+                    ),
+                )
+                pro_meta_seeded += 1
+
     return {
         "maps": maps_seeded,
         "callouts": callouts_seeded,
         "lineups": lineups_seeded,
+        "pro_meta": pro_meta_seeded,
     }
 
 

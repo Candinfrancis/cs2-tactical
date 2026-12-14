@@ -7,7 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import BASE_DIR, settings
 from app.db import get_db, init_db
-from app.routers import lineups, live, maps, stats
+from app.routers import intel, lineups, live, maps, stats
 from app.seed import seed_database
 
 
@@ -45,6 +45,7 @@ def create_app() -> FastAPI:
     app.include_router(lineups.router)
     app.include_router(stats.router)
     app.include_router(live.router)
+    app.include_router(intel.router)
 
     @app.get("/api/health", tags=["System"])
     def health_check() -> dict[str, str]:
