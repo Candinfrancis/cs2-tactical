@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { DemoLibraryManager } from './components/DemoLibraryManager';
 import { MatchDetailCoach } from './components/MatchDetailCoach';
 import { PersonalDashboard } from './components/PersonalDashboard';
-import { PostMatchCoach } from './components/PostMatchCoach';
 import { TacticalRadar } from './components/TacticalRadar';
 import { type ActiveView, TopBar } from './components/TopBar';
 import { useCopilotSocket } from './hooks/useCopilotSocket';
@@ -143,9 +143,33 @@ export default function App() {
         </main>
       )}
 
-      {(activeView === 'my-demos' || activeView === 'pro-library') && (
+      {activeView === 'my-demos' && (
         <main className="flex-1">
-          <PostMatchCoach selectedMap={selectedMap} />
+          <DemoLibraryManager
+            mode="mine"
+            playerName={playerName}
+            selectedMap={selectedMap}
+            lastJobNotice={lastJobNotice}
+            onOpenMatch={(matchId) => {
+              setSelectedMatchId(matchId);
+              setActiveView('coach');
+            }}
+          />
+        </main>
+      )}
+
+      {activeView === 'pro-library' && (
+        <main className="flex-1">
+          <DemoLibraryManager
+            mode="pro"
+            playerName={playerName}
+            selectedMap={selectedMap}
+            lastJobNotice={lastJobNotice}
+            onOpenMatch={(matchId) => {
+              setSelectedMatchId(matchId);
+              setActiveView('coach');
+            }}
+          />
         </main>
       )}
     </div>
