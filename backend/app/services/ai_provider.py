@@ -1,5 +1,6 @@
 import base64
 import json
+import logging
 from typing import Any
 
 import httpx
@@ -7,12 +8,16 @@ import httpx
 from app.config import settings
 from app.models import EconomyRecommendationOut, EconomyRequest
 
+logger = logging.getLogger("cs2_copilot")
+
 
 def ai_status() -> dict[str, Any]:
     provider = settings.ai_provider.lower().strip()
     configured = False
     if provider == "openai":
         configured = bool(settings.openai_api_key)
+    elif provider == "gemini":
+        configured = bool(settings.gemini_api_key)
     elif provider == "openrouter":
         configured = bool(settings.openrouter_api_key)
     elif provider == "anthropic":
@@ -25,7 +30,7 @@ def ai_status() -> dict[str, Any]:
         "ai_model": settings.ai_model,
         "ai_vision_model": settings.ai_vision_model,
         "ai_configured": configured,
-        "offline_mode": True,
+        "offline_mode": not configured,
     }
 
 
@@ -39,53 +44,82 @@ def _resolve_openai_compat() -> tuple[str, str, str]:
 
 
 async def _call_llm_json(system_prompt: str, user_content: Any, model_override: str | None = None) -> dict[str, Any] | None:
-    """Provider-agnostic structured JSON LLM call (OpenAI, OpenRouter, Ollama, Anthropic)."""
+    """Provider-agnostic structured JSON LLM call (Gemini, OpenAI, OpenRouter, Ollama, Anthropic)."""
     status = ai_status()
     if not status["ai_configured"]:
         return None
 
     provider = status["ai_provider"]
+    user_text = user_content if isinstance(user_content, str) else json.dumps(user_content, ensure_ascii=False)
 
-    if provider == "anthropic":
-        model = model_override or settings.ai_model
+    try:
+        if provider == "gemini":
+            model = model_override or settings.ai_model or "gemini-flash-lite-latest"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+            headers = {
+                "x-goog-api-key": settings.gemini_api_key,
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+                "generationConfig": {
+                    "responseMimeType": "application/json",
+                    "temperature": 0.2,
+                    "maxOutputTokens": 700,
+                },
+            }
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                res = await client.post(url, headers=headers, json=payload)
+                res.raise_for_status()
+                data = res.json()
+                text = data["candidates"][0]["content"]["parts"][0]["text"]
+                return json.loads(text)
+
+        if provider == "anthropic":
+            model = model_override or settings.ai_model
+            headers = {
+                "x-api-key": settings.anthropic_api_key,
+                "anthropic-version": "2023-06-01",
+                "content-type": "application/json",
+            }
+            payload = {
+                "model": model,
+                "max_tokens": 650,
+                "system": system_prompt + "\nRespond ONLY with valid JSON, no markdown fences.",
+                "messages": [{"role": "user", "content": user_text}],
+            }
+            async with httpx.AsyncClient(timeout=25.0) as client:
+                res = await client.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload)
+                res.raise_for_status()
+                text = res.json()["content"][0]["text"]
+                return json.loads(text)
+
+        # OpenAI / OpenRouter / Ollama compatible endpoint
+        base_url, api_key, default_model = _resolve_openai_compat()
+        model = model_override or default_model
         headers = {
-            "x-api-key": settings.anthropic_api_key,
-            "anthropic-version": "2023-06-01",
-            "content-type": "application/json",
+            "Authorization": f"Bearer {api_key}",
+            "Content-Type": "application/json",
         }
         payload = {
             "model": model,
-            "max_tokens": 600,
-            "system": system_prompt + "\nRespond ONLY with valid JSON, no markdown fences.",
-            "messages": [{"role": "user", "content": user_content if isinstance(user_content, str) else json.dumps(user_content)}],
+            "response_format": {"type": "json_object"},
+            "temperature": 0.2,
+            "max_tokens": 700,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_text},
+            ],
         }
         async with httpx.AsyncClient(timeout=25.0) as client:
-            res = await client.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload)
+            res = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
             res.raise_for_status()
-            text = res.json()["content"][0]["text"]
-            return json.loads(text)
-
-    # OpenAI / OpenRouter / Ollama compatible endpoint
-    base_url, api_key, default_model = _resolve_openai_compat()
-    model = model_override or default_model
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json",
-    }
-    payload = {
-        "model": model,
-        "response_format": {"type": "json_object"},
-        "temperature": 0.2,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_content},
-        ],
-    }
-    async with httpx.AsyncClient(timeout=25.0) as client:
-        res = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
-        res.raise_for_status()
-        content = res.json()["choices"][0]["message"]["content"]
-        return json.loads(content)
+            content = res.json()["choices"][0]["message"]["content"]
+            return json.loads(content)
+    except Exception as exc:
+        logger.warning("llm_call_failed provider=%s error=%s", provider, exc)
+        return None
 
 
 async def enrich_economy_with_ai(

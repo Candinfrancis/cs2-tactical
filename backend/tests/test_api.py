@@ -440,3 +440,16 @@ def test_match_pro_comparison_endpoint(client: TestClient) -> None:
     assert chat["match_id"] == match_id
     assert "answer_pt" in chat
     assert isinstance(chat["suggested_followups"], list)
+
+
+def test_gemini_ai_provider_status_detection(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.config import settings
+    from app.services.ai_provider import ai_status
+
+    monkeypatch.setattr(settings, "ai_provider", "gemini")
+    monkeypatch.setattr(settings, "ai_model", "gemini-flash-lite-latest")
+    monkeypatch.setattr(settings, "gemini_api_key", "test-key")
+    st = ai_status()
+    assert st["ai_provider"] == "gemini"
+    assert st["ai_configured"] is True
+    assert st["offline_mode"] is False
