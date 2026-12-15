@@ -270,17 +270,17 @@ export function PersonalDashboard({
       {/* Recent Matches List */}
       <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-white">Partidas Analisadas</h2>
-          <span className="text-xs text-slate-400">{matches.length} registadas</span>
+          <h2 className="text-sm font-bold text-white">As Minhas Partidas Analisadas</h2>
+          <span className="text-xs text-slate-400">{myMatches.length} registadas</span>
         </div>
 
-        {matches.length === 0 ? (
+        {myMatches.length === 0 ? (
           <p className="text-xs text-slate-500 py-4 text-center">
-            Nenhuma partida na base de dados. Vai a &quot;Minhas Demos&quot; para analisar um ficheiro .dem.
+            Nenhuma partida pessoal na base de dados. Vai a &quot;Minhas Demos&quot; para analisar um ficheiro .dem.
           </p>
         ) : (
           <div className="divide-y divide-slate-800/80">
-            {matches.map((m) => (
+            {myMatches.map((m) => (
               <div
                 key={m.id}
                 className="py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs"

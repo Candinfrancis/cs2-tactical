@@ -34,6 +34,7 @@ export function MatchDetailCoach({
   onSelectMatch,
 }: MatchDetailCoachProps) {
   const [matches, setMatches] = useState<MatchOption[]>([]);
+  const [demoFilter, setDemoFilter] = useState<'mine' | 'pro'>('mine');
   const [compare, setCompare] = useState<MatchCompareResponse | null>(null);
   const [mistakes, setMistakes] = useState<DemoMistake[]>([]);
   const [heatmapPoints, setHeatmapPoints] = useState<DemoEventXY[]>([]);
@@ -52,11 +53,17 @@ export function MatchDetailCoach({
 
   useEffect(() => {
     api
-      .getAnalyticsMatches(undefined, 30)
+      .getAnalyticsMatches(undefined, 50)
       .then((rows) => {
         setMatches(rows);
-        if (matchId === null && rows.length > 0) {
+        if (matchId !== null) {
+          const found = rows.find((r) => r.id === matchId);
+          if (found) {
+            setDemoFilter((found.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
+          }
+        } else if (rows.length > 0) {
           const preferred = rows.find((r) => (r.demo_type ?? 'mine') === 'mine') ?? rows[0];
+          setDemoFilter((preferred.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
           onSelectMatch(preferred.id);
         }
       })
@@ -159,22 +166,60 @@ export function MatchDetailCoach({
     );
   }
 
+  const visibleMatches = matches.filter((m) => (m.demo_type ?? 'mine') === demoFilter);
+
+  const handleSwitchDemoFilter = (nextFilter: 'mine' | 'pro') => {
+    setDemoFilter(nextFilter);
+    const list = matches.filter((m) => (m.demo_type ?? 'mine') === nextFilter);
+    if (list.length > 0) {
+      onSelectMatch(list[0].id);
+    }
+  };
+
   return (
     <div className="max-w-[1920px] mx-auto p-4 space-y-4">
       {/* Match Selector & Header */}
       <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="inline-flex rounded-lg bg-[#090d16] border border-slate-700 p-0.5 text-[11px]">
+            <button
+              type="button"
+              onClick={() => handleSwitchDemoFilter('mine')}
+              className={`px-2.5 py-1 rounded-md font-bold transition ${
+                demoFilter === 'mine'
+                  ? 'bg-sky-600 text-white'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Minhas
+            </button>
+            <button
+              type="button"
+              onClick={() => handleSwitchDemoFilter('pro')}
+              className={`px-2.5 py-1 rounded-md font-bold transition ${
+                demoFilter === 'pro'
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              Pros
+            </button>
+          </div>
           <label className="text-xs font-semibold text-slate-400">Partida:</label>
           <select
-            value={matchId ?? ''}
+            value={visibleMatches.some((m) => m.id === matchId) ? (matchId ?? '') : ''}
             onChange={(e) => onSelectMatch(Number(e.target.value))}
             className="bg-[#090d16] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-semibold"
           >
-            {matches.map((m) => (
-              <option key={m.id} value={m.id}>
-                #{m.id} — {m.map_slug.toUpperCase()} ({m.score_us}-{m.score_them} {m.result})
-              </option>
-            ))}
+            {visibleMatches.length === 0 ? (
+              <option value="">Sem demos nesta categoria</option>
+            ) : (
+              visibleMatches.map((m) => (
+                <option key={m.id} value={m.id}>
+                  #{m.id} — {m.map_slug.toUpperCase()} ({m.score_us}-{m.score_them} {m.result})
+                </option>
+              ))
+            )}
           </select>
           {compare && (
             <span className="text-xs text-slate-400">
