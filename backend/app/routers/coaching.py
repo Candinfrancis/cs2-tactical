@@ -13,6 +13,8 @@ from app.coaching.engine import (
     team_coach_advice,
 )
 from app.coaching.match_coach import analyze_match_with_ai, answer_match_chat_question
+from app.coaching.simulation_schema import SimulateMatchRequest
+from app.coaching.simulator import generate_match_simulation
 from app.db import get_db
 
 
@@ -130,3 +132,15 @@ async def coaching_match_chat(
     if not reply:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return reply
+
+
+@router.post("/matches/{match_id}/simulate")
+async def coaching_match_simulate(
+    match_id: int,
+    payload: SimulateMatchRequest,
+) -> dict[str, Any]:
+    with get_db() as conn:
+        scenario = await generate_match_simulation(conn, match_id, payload)
+    if not scenario:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return scenario

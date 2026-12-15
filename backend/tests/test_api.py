@@ -663,3 +663,35 @@ def test_tactics_library_anchors_for_active_duty() -> None:
     anchor = find_best_tactic_anchor("mirage", callout="Window", hint_text="Mid")
     assert anchor is not None
     assert anchor["id"] == "mirage_mid_control"
+
+
+def test_simulate_match_endpoint_and_cache(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="sim-endpoint-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/sim_test.dem",
+        rounds=[NormalizedRound(round_num=1, winner_side="TR", ct_score=0, t_score=1)],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, target_player_name="XGundiX", demo_type="mine")
+
+    payload = {
+        "round_num": 1,
+        "callout": "A Ramp",
+        "improvement_text": "Lançar smoke CT e flash antes de entrar na Ramp.",
+        "player_name": "XGundiX",
+    }
+    r1 = client.post(f"/api/coaching/matches/{match_id}/simulate", json=payload)
+    assert r1.status_code == 200
+    d1 = r1.json()
+    assert d1["cached"] is False
+    assert len(d1["players"]) >= 1
+    assert len(d1["utilities"]) >= 1
+
+    r2 = client.post(f"/api/coaching/matches/{match_id}/simulate", json=payload)
+    assert r2.status_code == 200
+    assert r2.json()["cached"] is True
