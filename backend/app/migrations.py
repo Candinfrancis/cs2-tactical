@@ -286,6 +286,32 @@ def _m010_round_frames_and_simulations(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m011_pro_real_utilities(conn: sqlite3.Connection) -> None:
+    """Stores real utility lineups (from_xy -> to_xy) extracted from Pro demos."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS pro_real_utilities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            map_slug TEXT NOT NULL,
+            side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+            utility_type TEXT NOT NULL CHECK (utility_type IN ('SMOKE', 'FLASH', 'MOLOTOV')),
+            from_x REAL NOT NULL,
+            from_y REAL NOT NULL,
+            to_x REAL NOT NULL,
+            to_y REAL NOT NULL,
+            callout_from TEXT NOT NULL DEFAULT '',
+            callout_to TEXT NOT NULL DEFAULT '',
+            throw_type TEXT NOT NULL DEFAULT 'Pro Demo',
+            usage_count INTEGER NOT NULL DEFAULT 1,
+            source_demo TEXT NOT NULL DEFAULT '',
+            updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_pro_real_utilities_map_side
+            ON pro_real_utilities(map_slug, side, utility_type);
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -297,6 +323,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (8, "008_aim_spray_stats", _m008_aim_spray_stats),
     (9, "009_match_ai_cache", _m009_match_ai_cache),
     (10, "010_round_frames_and_simulations", _m010_round_frames_and_simulations),
+    (11, "011_pro_real_utilities", _m011_pro_real_utilities),
 ]
 
 

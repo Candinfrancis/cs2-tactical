@@ -224,6 +224,12 @@ def parse_demo_file(
         )
         persist_demo_mistakes_and_xy(conn, pro_match_id, norm_demo, target_player_name=None)
         aggregate_pro_demo_to_benchmarks(conn, norm_demo)
+        try:
+            from app.analytics.pro_utilities import extract_pro_utilities_from_demo
+
+            extract_pro_utilities_from_demo(conn, demo_path)
+        except Exception:
+            pass
 
         top_w = [w for w, _ in sorted(weapon_kills.items(), key=lambda x: x[1], reverse=True)[:4]]
         top_names = ", ".join(f"{name} ({k}K)" for name, k in top_performers[:3])

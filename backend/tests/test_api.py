@@ -715,3 +715,40 @@ def test_cs2_real_utility_radii_scale() -> None:
     assert dust2_r["smoke_radius_pct"] > mirage_r["smoke_radius_pct"] > nuke_r["smoke_radius_pct"]
     assert 2.0 <= nuke_r["smoke_radius_pct"] <= 3.0
     assert 3.0 <= dust2_r["smoke_radius_pct"] <= 4.2
+
+
+def test_pro_real_utilities_clustering_and_listing() -> None:
+    from app.analytics.pro_utilities import list_pro_real_utilities, upsert_pro_real_utility
+    from app.db import get_db, init_db
+
+    init_db()
+    with get_db() as conn:
+        upsert_pro_real_utility(
+            conn,
+            map_slug="mirage",
+            side="TR",
+            utility_type="SMOKE",
+            from_x=88.0,
+            from_y=36.0,
+            to_x=40.0,
+            to_y=46.0,
+            callout_from="T Spawn",
+            callout_to="Window",
+            source_demo="pro_1.dem",
+        )
+        upsert_pro_real_utility(
+            conn,
+            map_slug="mirage",
+            side="TR",
+            utility_type="SMOKE",
+            from_x=87.5,
+            from_y=36.5,
+            to_x=40.5,
+            to_y=46.2,
+            callout_from="T Spawn",
+            callout_to="Window",
+            source_demo="pro_2.dem",
+        )
+        rows = list_pro_real_utilities(conn, "mirage", side="TR", utility_type="SMOKE")
+        assert len(rows) >= 1
+        assert rows[0]["usage_count"] >= 2
