@@ -294,6 +294,12 @@ def _parse_decompressed_demo(
             extract_pro_utilities_from_demo(conn, demo_path)
         except Exception:
             pass
+        try:
+            from app.analytics.pro_positions import aggregate_pro_positions_from_demo
+
+            aggregate_pro_positions_from_demo(conn, demo_path, map_slug)
+        except Exception:
+            pass
 
         top_w = [w for w, _ in sorted(weapon_kills.items(), key=lambda x: x[1], reverse=True)[:4]]
         top_names = ", ".join(f"{name} ({k}K)" for name, k in top_performers[:3])

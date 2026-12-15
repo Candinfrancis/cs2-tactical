@@ -408,6 +408,29 @@ def _m014_ai_coaching_feedback(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m015_pro_position_anchors(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS pro_position_anchors (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            map_slug TEXT NOT NULL,
+            side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+            time_bucket INTEGER NOT NULL,
+            callout TEXT NOT NULL DEFAULT 'Mapa',
+            radar_x REAL NOT NULL,
+            radar_y REAL NOT NULL,
+            yaw REAL NOT NULL DEFAULT 0.0,
+            survival_rate_pct REAL NOT NULL DEFAULT 50.0,
+            sample_count INTEGER NOT NULL DEFAULT 1,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(map_slug, side, time_bucket, callout)
+        );
+        CREATE INDEX IF NOT EXISTS idx_pro_pos_map_side_time
+            ON pro_position_anchors(map_slug, side, time_bucket);
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -423,6 +446,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (12, "012_round_economy_and_pro_patterns", _m012_round_economy_and_pro_patterns),
     (13, "013_player_aim_mechanics", _m013_player_aim_mechanics),
     (14, "014_ai_coaching_feedback", _m014_ai_coaching_feedback),
+    (15, "015_pro_position_anchors", _m015_pro_position_anchors),
 ]
 
 

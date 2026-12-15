@@ -2,6 +2,7 @@ import sqlite3
 from typing import Any
 
 from app.analytics.comparison import compare_match_to_pro
+from app.analytics.pro_positions import get_pro_positions_summary
 from app.analytics.round_economy import get_round_economy_context
 
 
@@ -137,4 +138,5 @@ def build_match_ai_dossier(
         "rounds": round_summary,
         "round_economy": economy_ctx.get("rounds", [])[:24],
         "pro_economy_patterns": economy_ctx.get("pro_patterns", [])[:8],
+        "pro_positions_summary": get_pro_positions_summary(conn, comp["map_slug"]),
     }

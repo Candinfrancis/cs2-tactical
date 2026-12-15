@@ -3,6 +3,7 @@ import json
 import sqlite3
 from typing import Any
 
+from app.analytics.pro_positions import find_best_pro_position
 from app.analytics.round_economy import get_round_economy_context
 from app.coaching.duel_predictor import (
     compute_win_prediction,
@@ -152,28 +153,54 @@ def _build_round_grounded_scenario(
         )
         idx += 1
 
-    # 100% Wall-Safe local correction ONLY for YOU (teammates stay untouched in their real positions!):
+    # 100% Wall-Safe local correction ONLY for YOU:
+    # Compare with Pro positions for this EXACT map_slug + side (CT/TR) + round timing if available!
     you_kfs = players[0]["keyframes"]
+    pro_anchor_note = ""
     if you_kfs:
         last_you = you_kfs[-1]
         hold_t = round(float(last_you["t"]) + 0.7, 2)
         you_kfs.append({**last_you, "t": hold_t})
         correction_mode = "reposition"
 
-        # Walk back smoothly 3-4 exact recorded frames of YOU to safe cover/off-angle
-        back_frames = list(reversed(you_kfs[:-2]))[:4]
-        t_cursor = hold_t
-        for bf in back_frames:
-            t_cursor = round(t_cursor + 0.55, 2)
+        pro_pos = find_best_pro_position(
+            conn,
+            map_slug=map_slug,
+            side=you_side,
+            t_sec=event_t,
+            near_xy=(float(last_you["x"]), float(last_you["y"])),
+            callout=callout,
+        )
+        if pro_pos:
+            correction_mode = "pro_reposition"
+            pro_anchor_note = (
+                f"Posição Pro ({map_slug.upper()} {you_side}): {pro_pos['callout']} "
+                f"({pro_pos['survival_rate_pct']}% sobrevivência em {pro_pos['sample_count']} amostras)"
+            )
             you_kfs.append(
                 {
-                    "t": t_cursor,
-                    "x": bf["x"],
-                    "y": bf["y"],
-                    "yaw": bf["yaw"],
+                    "t": round(hold_t + 1.4, 2),
+                    "x": _clamp_xy(float(pro_pos["radar_x"])),
+                    "y": _clamp_xy(float(pro_pos["radar_y"])),
+                    "yaw": round(float(pro_pos["yaw"]), 1),
                     "alive": True,
                 }
             )
+        else:
+            # Walk back smoothly 3-4 exact recorded frames of YOU to safe cover/off-angle
+            back_frames = list(reversed(you_kfs[:-2]))[:4]
+            t_cursor = hold_t
+            for bf in back_frames:
+                t_cursor = round(t_cursor + 0.55, 2)
+                you_kfs.append(
+                    {
+                        "t": t_cursor,
+                        "x": bf["x"],
+                        "y": bf["y"],
+                        "yaw": bf["yaw"],
+                        "alive": True,
+                    }
+                )
         duration_sec = round(min(12.0, max(4.5, float(you_kfs[-1]["t"]))), 1)
     else:
         hold_t = 1.5
@@ -203,6 +230,7 @@ def _build_round_grounded_scenario(
         "zone": callout or "Mapa",
         "hold_t": hold_t,
         "correction_mode": correction_mode,
+        "pro_anchor_note": pro_anchor_note,
         "title_pt": f"Ronda {round_num} ({you_side}) — Correção em {callout or map_slug.title()}",
         "summary_pt": improvement_text,
         "duration_sec": duration_sec,
@@ -395,10 +423,15 @@ async def generate_match_simulation(
             "text_pt": f"Erro evitado ({hold_t:.1f}s): travámos o peek seco antes da morte real para esperar suporte.",
         }
     )
+    pro_note = str(base_sim.get("pro_anchor_note") or "")
     move_label = (
-        "Melhoria executada: avanço coordenado em distância de trade com o colega."
-        if corr_mode == "trade"
-        else "Melhoria executada: recuo para cover/off-angle seguro em vez de forçar duelo isolado."
+        f"Melhoria vs Pros: {pro_note}."
+        if corr_mode == "pro_reposition" and pro_note
+        else (
+            "Melhoria executada: avanço coordenado em distância de trade com o colega."
+            if corr_mode == "trade"
+            else "Melhoria executada: recuo para cover/off-angle seguro em vez de forçar duelo isolado."
+        )
     )
     moment_captions.append(
         {

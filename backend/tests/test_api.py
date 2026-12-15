@@ -1249,3 +1249,30 @@ def test_radar_collision_blocks_flash_through_solids() -> None:
     assert is_line_clear_of_solids("mirage", 50.0, 50.0, 44.0, 42.0) is True
     # Across solid buildings/walls from A Main to B Apps -> blocked
     assert is_line_clear_of_solids("mirage", 60.0, 75.0, 30.0, 20.0) is False
+
+
+def test_pro_position_anchors_strict_map_and_side(client: TestClient) -> None:
+    from app.analytics.pro_positions import find_best_pro_position
+    from app.db import get_db
+
+    with get_db() as conn:
+        conn.execute(
+            """
+            INSERT INTO pro_position_anchors (map_slug, side, time_bucket, callout, radar_x, radar_y, yaw, survival_rate_pct, sample_count)
+            VALUES
+              ('mirage', 'TR', 12, 'Mid Boxes', 48.0, 46.0, 120.0, 82.0, 15),
+              ('mirage', 'CT', 12, 'Window', 40.0, 44.0, 0.0, 78.0, 12),
+              ('inferno', 'TR', 12, 'Banana', 49.0, 47.0, 90.0, 80.0, 20)
+            """
+        )
+        # Must match mirage + TR only (not inferno, not CT)
+        hit = find_best_pro_position(conn, "mirage", "TR", 13.0, (51.0, 50.0), callout="Mid")
+        assert hit is not None
+        assert hit["callout"] == "Mid Boxes"
+
+        miss_wrong_side = find_best_pro_position(conn, "mirage", "CT", 13.0, (51.0, 50.0), callout="Mid")
+        # Window (40,44) vs (51,50) is ~12.5% dist; verify it does NOT return Mid Boxes (TR)
+        assert miss_wrong_side is None or miss_wrong_side["callout"] != "Mid Boxes"
+
+        miss_wrong_map = find_best_pro_position(conn, "dust2", "TR", 13.0, (51.0, 50.0))
+        assert miss_wrong_map is None

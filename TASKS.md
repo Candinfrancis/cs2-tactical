@@ -119,3 +119,6 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **FB-TASK-04:** Injeção dinâmica no `match_coach.py` e `simulator.py` — `COMPLETED` (`backend/app/coaching/match_coach.py`, `backend/app/coaching/simulator.py`)
 - **FB-TASK-05:** UI de avaliação (`👍`/`👎`) & regras aprendidas em `MatchDetailCoach.tsx` e `TacticalSimulatorModal.tsx` — `COMPLETED`
 - **FB-TASK-06..07:** Testes unitários, Build completo & Reinício — `COMPLETED`
+
+## Phase N — Comparação de Posições Pro por Mapa, Lado & Momento
+- **PROPOS-01..03:** Migração v15 (`pro_position_anchors`), agregador em `pro_positions.py` (estrito por `map_slug`, `side` CT/TR e `time_bucket`), integração no `demo_parser.py`, `dossier.py` e `simulator.py` + testes (`52 passed`) — `COMPLETED`
