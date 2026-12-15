@@ -4,6 +4,11 @@ import sqlite3
 from typing import Any
 
 from app.analytics.pro_utilities import list_pro_real_utilities
+from app.coaching.duel_predictor import (
+    compute_win_prediction,
+    generate_shot_exchanges,
+    load_player_aim_profile,
+)
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
 from app.services.ai_provider import _call_llm_json
@@ -345,6 +350,20 @@ async def generate_match_simulation(
         + "posicionamento seguro garantido sem over-peek."
     )
 
+    aim_profile = load_player_aim_profile(conn, match_id, resolved_player)
+    has_teammate = any(p.get("role") == "TEAMMATE" for p in players_list)
+    win_pred = compute_win_prediction(
+        aim_profile=aim_profile,
+        utilities=utilities_list,
+        has_teammate_support=has_teammate,
+    )
+    shot_exchanges = generate_shot_exchanges(
+        players=players_list,
+        utilities=utilities_list,
+        aim_profile=aim_profile,
+        duration_sec=final_duration,
+    )
+
     scenario = SimulationScenario.model_validate(
         {
             "match_id": match_id,
@@ -364,6 +383,8 @@ async def generate_match_simulation(
             "routes": base_sim.get("routes", []),
             "utilities": utilities_list,
             "captions": captions,
+            "shot_exchanges": shot_exchanges,
+            "win_prediction": win_pred,
         }
     )
 
