@@ -16,10 +16,74 @@ Responde EXCLUSIVAMENTE em JSON válido em Português de Portugal (PT-PT) com as
     {"round": 1, "callout": "Mid", "issue_pt": "O que correu mal", "fix_pt": "Como corrigir"}
   ],
   "pro_comparison_insights": ["Diferença concreta vs Pros 1", "Diferença concreta vs Pros 2"],
+  "categories": [
+    {"name": "Mira & Spray", "status": "BOM|MELHORAR|CRÍTICO", "summary_pt": "Resumo com números reais", "tip_pt": "Conselho prático"},
+    {"name": "Economia & Compras", "status": "BOM|MELHORAR|CRÍTICO", "summary_pt": "Resumo de compras vs Pro", "tip_pt": "Conselho prático"},
+    {"name": "Posicionamento & Openings", "status": "BOM|MELHORAR|CRÍTICO", "summary_pt": "Resumo de duelos iniciais", "tip_pt": "Conselho prático"},
+    {"name": "Utilitários", "status": "BOM|MELHORAR|CRÍTICO", "summary_pt": "Resumo de smokes/flashes", "tip_pt": "Conselho prático"},
+    {"name": "Trades & Clutches", "status": "BOM|MELHORAR|CRÍTICO", "summary_pt": "Resumo de jogo em equipa", "tip_pt": "Conselho prático"}
+  ],
   "training_plan": [
     {"focus": "Área", "drill": "Exercício prático no CS2/Refrag", "duration_min": 15}
   ]
 }"""
+
+
+def _build_categories(dossier: dict[str, Any]) -> list[dict[str, str]]:
+    deltas = dossier["vs_pro_deltas"]
+    aim = dossier.get("aim_and_spray", {})
+    econ_rounds = dossier.get("round_economy", [])
+
+    hs_delta = float(deltas["hs_pct"]["delta"])
+    acc = float(aim.get("accuracy_pct", 0.0))
+    spray = float(aim.get("spray_accuracy_pct", 0.0))
+    mira_status = "BOM" if (hs_delta >= -3.0 and acc >= 18.0) else ("MELHORAR" if hs_delta >= -12.0 else "CRÍTICO")
+
+    eco_rounds = [r for r in econ_rounds if r.get("budget_tier") == "ECO"]
+    force_rounds = [r for r in econ_rounds if r.get("budget_tier") == "FORCE_BUY"]
+    econ_status = "BOM" if len(force_rounds) <= 5 else ("MELHORAR" if len(force_rounds) <= 8 else "CRÍTICO")
+
+    open_delta = float(deltas["opening_success_pct"]["delta"])
+    pos_status = "BOM" if open_delta >= -2.0 else ("MELHORAR" if open_delta >= -12.0 else "CRÍTICO")
+
+    util_delta = float(deltas["util_per_round"]["delta"])
+    util_status = "BOM" if util_delta >= -0.2 else ("MELHORAR" if util_delta >= -0.8 else "CRÍTICO")
+
+    trade_delta = float(deltas["trade_pct"]["delta"])
+    team_status = "BOM" if trade_delta >= -2.0 else ("MELHORAR" if trade_delta >= -8.0 else "CRÍTICO")
+
+    return [
+        {
+            "name": "Mira & Spray",
+            "status": mira_status,
+            "summary_pt": f"HS {deltas['hs_pct']['you']}% (Pro {deltas['hs_pct']['pro']}%), Precisão {acc}% e Spray {spray}%.",
+            "tip_pt": "Treina counter-strafe e controlo dos primeiros 8 tiros de AK/M4 em DM.",
+        },
+        {
+            "name": "Economia & Compras",
+            "status": econ_status,
+            "summary_pt": f"{len(econ_rounds)} rondas analisadas ({len(force_rounds)} Force Buys, {len(eco_rounds)} Ecos).",
+            "tip_pt": "Alinha os force buys com o loss bonus da equipa para garantir Full Buy com utilitário.",
+        },
+        {
+            "name": "Posicionamento & Openings",
+            "status": pos_status,
+            "summary_pt": f"Sucesso em Openings: {deltas['opening_success_pct']['you']}% vs {deltas['opening_success_pct']['pro']}% Pro.",
+            "tip_pt": "Evita dry-peeks no início da ronda; pede flash ou joga em off-angle.",
+        },
+        {
+            "name": "Utilitários",
+            "status": util_status,
+            "summary_pt": f"Média de {deltas['util_per_round']['you']} utilitários/ronda (Pro: {deltas['util_per_round']['pro']}).",
+            "tip_pt": "Gasta smokes e molotovs cedo para negar espaço em vez de morrer com granadas.",
+        },
+        {
+            "name": "Trades & Clutches",
+            "status": team_status,
+            "summary_pt": f"Taxa de trades/impacto {deltas['trade_pct']['you']}% vs {deltas['trade_pct']['pro']}% Pro.",
+            "tip_pt": "Mantém distância de refrag (~1-2s) do entry fragger para garantir trocas.",
+        },
+    ]
 
 
 def _deterministic_match_analysis(dossier: dict[str, Any]) -> dict[str, Any]:
@@ -130,6 +194,7 @@ def _deterministic_match_analysis(dossier: dict[str, Any]) -> dict[str, Any]:
         "what_you_did_well": strengths,
         "top_critical_mistakes": top_mistakes,
         "pro_comparison_insights": pro_insights,
+        "categories": _build_categories(dossier),
         "training_plan": training_plan,
     }
 
@@ -175,6 +240,7 @@ async def analyze_match_with_ai(
             "what_you_did_well": list(llm_result.get("what_you_did_well", [])),
             "top_critical_mistakes": list(llm_result.get("top_critical_mistakes", []))[:5],
             "pro_comparison_insights": list(llm_result.get("pro_comparison_insights", [])),
+            "categories": list(llm_result.get("categories") or _build_categories(dossier)),
             "training_plan": list(llm_result.get("training_plan", [])),
         }
     else:

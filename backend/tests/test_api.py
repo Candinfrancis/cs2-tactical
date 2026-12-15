@@ -978,3 +978,29 @@ def test_simulation_weapon_and_budget_override(client: TestClient) -> None:
     assert full_data["win_prediction"]["budget_tier"] == "FULL_BUY"
     assert full_data["win_prediction"]["weapon_used"] == "AWP"
     assert full_data["win_prediction"]["simulated_win_pct"] > eco_data["win_prediction"]["simulated_win_pct"]
+
+
+def test_auto_coach_categories_in_match_analysis(client: TestClient) -> None:
+    import asyncio
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.coaching.match_coach import analyze_match_with_ai
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="auto-coach-cat-test",
+        map_slug="mirage",
+        demo_path="auto_coach.dem",
+        players=[NormalizedPlayer(steamid="76561198000000021", name="XGundiX", team="TR")],
+        rounds=[NormalizedRound(round_num=1, winner_side="TR")],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
+        report = asyncio.run(analyze_match_with_ai(conn, match_id, player_name="XGundiX"))
+
+    assert report is not None
+    cats = report.get("categories", [])
+    assert len(cats) == 5
+    names = {c["name"] for c in cats}
+    assert "Mira & Spray" in names
+    assert "Economia & Compras" in names

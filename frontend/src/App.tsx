@@ -6,7 +6,16 @@ import { PersonalDashboard } from './components/PersonalDashboard';
 import { TacticalRadar } from './components/TacticalRadar';
 import { type ActiveView, TopBar } from './components/TopBar';
 import { useCopilotSocket } from './hooks/useCopilotSocket';
-import type { Callout, MapSummary, WsEvent } from './types';
+import type { Callout, MapSummary, MatchCategoryFeedback, WsEvent } from './types';
+
+interface AutoCoachNotice {
+  match_id: number;
+  map_slug: string;
+  player_name: string;
+  overall_gap_score: number;
+  summary_pt: string;
+  categories: MatchCategoryFeedback[];
+}
 
 export default function App() {
   const [maps, setMaps] = useState<MapSummary[]>([]);
@@ -23,6 +32,7 @@ export default function App() {
   const [callouts, setCallouts] = useState<Callout[]>([]);
   const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [lastJobNotice, setLastJobNotice] = useState<string | null>(null);
+  const [autoCoachNotice, setAutoCoachNotice] = useState<AutoCoachNotice | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
   const handlePlayerNameChange = (name: string) => {
@@ -59,6 +69,10 @@ export default function App() {
     if (event.type === 'JOB_UPDATED' && event.payload) {
       const status = String(event.payload.status ?? '');
       setLastJobNotice(`Background Job ${event.payload.id}: ${status}`);
+      const res = event.payload.result as Record<string, unknown> | undefined;
+      if (status === 'COMPLETED' && res?.auto_coach) {
+        setAutoCoachNotice(res.auto_coach as AutoCoachNotice);
+      }
     }
   }, []);
 
@@ -88,6 +102,63 @@ export default function App() {
         <div className="max-w-[1920px] w-full mx-auto px-4 pt-2">
           <div className="p-2 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-mono">
             {lastJobNotice}
+          </div>
+        </div>
+      )}
+
+      {autoCoachNotice && (
+        <div className="max-w-[1920px] w-full mx-auto px-4 pt-2">
+          <div className="p-3.5 rounded-xl bg-emerald-950/30 border border-emerald-500/40 space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold uppercase">
+                  Auto-Coach Pós-Upload
+                </span>
+                <span className="text-xs font-bold text-white">
+                  {autoCoachNotice.map_slug.toUpperCase()} • {autoCoachNotice.player_name} • Gap Score{' '}
+                  {autoCoachNotice.overall_gap_score}/100
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedMatchId(autoCoachNotice.match_id);
+                    setActiveView('coach');
+                    setAutoCoachNotice(null);
+                  }}
+                  className="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold transition"
+                >
+                  Ver Análise Completa no Coach IA →
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAutoCoachNotice(null)}
+                  className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px]"
+                >
+                  Fechar
+                </button>
+              </div>
+            </div>
+            <p className="text-xs text-slate-200">{autoCoachNotice.summary_pt}</p>
+            {autoCoachNotice.categories?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5">
+                {autoCoachNotice.categories.map((cat) => (
+                  <span
+                    key={cat.name}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                      cat.status === 'BOM'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : cat.status === 'MELHORAR'
+                          ? 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+                          : 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                    }`}
+                  >
+                    {cat.name}: {cat.status} — {cat.tip_pt}
+                  </span>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       )}

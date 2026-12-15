@@ -197,6 +197,7 @@ def _parse_decompressed_demo(
     flashes_count = len(flashes_df) if flashes_df is not None else 0
     molos_count = len(inferno_df) if inferno_df is not None else 0
     top_performers = sorted(player_kills.items(), key=lambda x: x[1], reverse=True)[:5]
+    persisted_match_id: int | None = None
 
     if mode == "player_profile":
         from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
@@ -213,6 +214,7 @@ def _parse_decompressed_demo(
             demo_type="mine",
             analyzed_player=target_player_name,
         )
+        persisted_match_id = match_id
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
         persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=None)
         try:
@@ -266,6 +268,7 @@ def _parse_decompressed_demo(
             demo_type="pro",
             analyzed_player=target_player_name,
         )
+        persisted_match_id = pro_match_id
         persist_demo_mistakes_and_xy(conn, pro_match_id, norm_demo, target_player_name=None)
         aggregate_pro_demo_to_benchmarks(conn, norm_demo)
         try:
@@ -317,6 +320,7 @@ def _parse_decompressed_demo(
 
     return {
         "status": "parsed",
+        "match_id": persisted_match_id,
         "map_slug": map_slug,
         "mode": mode,
         "weapons_extracted": len(weapon_kills),

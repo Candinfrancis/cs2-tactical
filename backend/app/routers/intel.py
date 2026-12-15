@@ -167,12 +167,36 @@ async def upload_and_parse_demo(
 
     def _runner() -> dict[str, Any]:
         with get_db() as conn:
-            return parse_demo_file(
+            res = parse_demo_file(
                 conn,
                 filename=safe_name,
                 target_player_name=player_name,
                 mode=mode,
             )
+            if mode == "player_profile" and res.get("match_id"):
+                try:
+                    import asyncio
+                    from app.coaching.match_coach import analyze_match_with_ai
+
+                    coach_report = asyncio.run(
+                        analyze_match_with_ai(
+                            conn,
+                            int(res["match_id"]),
+                            player_name=player_name or settings.player_nickname,
+                        )
+                    )
+                    if coach_report:
+                        res["auto_coach"] = {
+                            "match_id": coach_report["match_id"],
+                            "map_slug": coach_report["map_slug"],
+                            "player_name": coach_report["player_name"],
+                            "overall_gap_score": coach_report["overall_gap_score"],
+                            "summary_pt": coach_report["summary_pt"],
+                            "categories": coach_report.get("categories", []),
+                        }
+                except Exception:
+                    pass
+            return res
 
     job = enqueue_background_job(
         job_type="demo_upload_parse",

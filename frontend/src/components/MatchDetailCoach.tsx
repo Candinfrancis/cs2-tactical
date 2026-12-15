@@ -558,6 +558,34 @@ export function MatchDetailCoach({
                 </div>
                 <p className="text-xs text-slate-200 leading-relaxed">{analysis.summary_pt}</p>
 
+                {analysis.categories && analysis.categories.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-[11px]">
+                    {analysis.categories.map((cat) => {
+                      const badgeCls =
+                        cat.status === 'BOM'
+                          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                          : cat.status === 'MELHORAR'
+                            ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+                            : 'bg-rose-500/20 text-rose-300 border-rose-500/30';
+                      return (
+                        <div
+                          key={cat.name}
+                          className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5 space-y-1"
+                        >
+                          <div className="flex items-center justify-between gap-1">
+                            <span className="font-bold text-slate-100 truncate">{cat.name}</span>
+                            <span className={`px-1.5 py-0.5 rounded border text-[9px] font-bold ${badgeCls}`}>
+                              {cat.status}
+                            </span>
+                          </div>
+                          <p className="text-slate-300 leading-snug">{cat.summary_pt}</p>
+                          <p className="text-sky-300/90 leading-snug">→ {cat.tip_pt}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                   <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 space-y-1.5">
                     <p className="font-bold text-emerald-300">O que fizeste bem</p>

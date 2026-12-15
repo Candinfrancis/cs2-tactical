@@ -309,6 +309,13 @@ export interface DemoEventXY {
   is_headshot: number;
 }
 
+export interface MatchCategoryFeedback {
+  name: string;
+  status: 'BOM' | 'MELHORAR' | 'CRÍTICO';
+  summary_pt: string;
+  tip_pt: string;
+}
+
 export interface MatchAnalysisResponse {
   match_id: number;
   player_name: string;
@@ -324,6 +331,7 @@ export interface MatchAnalysisResponse {
     fix_pt: string;
   }>;
   pro_comparison_insights: string[];
+  categories?: MatchCategoryFeedback[];
   training_plan: Array<{
     focus: string;
     drill: string;
