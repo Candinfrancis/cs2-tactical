@@ -56,6 +56,7 @@ class SimulationScenario(BaseModel):
     side: Literal["CT", "TR"] = "TR"
     title_pt: str
     summary_pt: str
+    outcome_pt: str = ""
     target_zone: str
     duration_sec: float = Field(default=16.0, ge=4.0, le=45.0)
     smoke_radius_pct: float = Field(default=3.22, ge=1.0, le=8.0)

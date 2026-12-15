@@ -306,6 +306,27 @@ async def generate_match_simulation(
             captions = llm_raw["captions"]
 
     radii = get_utility_radii_pct(map_slug)
+    players_list = list(base_sim.get("players", []))
+    utilities_list = list(base_sim.get("utilities", []))
+
+    max_det = max((float(u.get("detonate_sec", 0.0)) for u in utilities_list), default=4.0)
+    max_kf = max(
+        (float(k.get("t", 0.0)) for p in players_list for k in p.get("keyframes", [])),
+        default=8.0,
+    )
+    final_duration = round(min(45.0, max(float(base_sim.get("duration_sec", 12.0)), max_kf, max_det + 4.0, 10.0)), 1)
+
+    for p in players_list:
+        kfs = p.get("keyframes", [])
+        if kfs and float(kfs[-1].get("t", 0.0)) < final_duration:
+            kfs.append({**kfs[-1], "t": final_duration})
+
+    outcome_pt = (
+        f"Desfecho ({base_sim.get('side', 'CT')}): "
+        + (f"{len(utilities_list)} utilitário(s) coordenados + " if utilities_list else "")
+        + "posicionamento seguro garantido sem over-peek."
+    )
+
     scenario = SimulationScenario.model_validate(
         {
             "match_id": match_id,
@@ -314,15 +335,16 @@ async def generate_match_simulation(
             "side": base_sim.get("side", "CT"),
             "title_pt": title_pt,
             "summary_pt": summary_pt,
+            "outcome_pt": outcome_pt,
             "target_zone": req.callout or base_sim.get("zone", "Mapa"),
-            "duration_sec": float(base_sim.get("duration_sec", 14.0)),
+            "duration_sec": final_duration,
             "smoke_radius_pct": radii["smoke_radius_pct"],
             "molotov_radius_pct": radii["molotov_radius_pct"],
             "source": source,
             "cached": False,
-            "players": base_sim.get("players", []),
+            "players": players_list,
             "routes": base_sim.get("routes", []),
-            "utilities": base_sim.get("utilities", []),
+            "utilities": utilities_list,
             "captions": captions,
         }
     )
