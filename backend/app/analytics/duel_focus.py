@@ -208,10 +208,10 @@ def get_duel_focus(
         was_traded=was_traded,
     )
 
-    # Compute exact t_sec for each window event relative to t_event (64 tick)
+    # Compute exact t_sec for each window event (KILL, DEATH, SMOKE, FLASH, MOLOTOV, HE)
     enriched_events: list[dict[str, Any]] = []
     for e in window_events:
-        if e["event_type"] in ("KILL", "DEATH"):
+        if e["event_type"] in ("KILL", "DEATH", "SMOKE", "FLASH", "MOLOTOV", "HE"):
             ev_t = round(max(t_start, min(t_end, t_event + (int(e["tick"]) - ev_tick) / 64.0)), 2)
             enriched_events.append({**e, "t_sec": ev_t})
 

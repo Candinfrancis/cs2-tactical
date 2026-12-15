@@ -560,7 +560,35 @@ export function MatchDetailCoach({
                     {duelFocus.window_events.map((ev) => {
                       const evT = ev.t_sec ?? duelFocus.t_event;
                       if (duelTime < evT) return null;
-                      const isRecent = duelTime <= evT + 0.9;
+                      const isRecent = duelTime <= evT + 1.0;
+                      if (ev.event_type === 'SMOKE') {
+                        if (duelTime > evT + 14.0) return null;
+                        return (
+                          <g key={`wev-${ev.id}`}>
+                            <circle cx={ev.radar_x} cy={ev.radar_y} r="3.2" fill="#94a3b8" fillOpacity="0.55" stroke="#f8fafc" strokeWidth="0.35" strokeDasharray="0.8 0.5" />
+                            <text x={ev.radar_x} y={ev.radar_y + 0.5} textAnchor="middle" fontSize="1.5" fill="#fff" fontWeight="bold">SMOKE</text>
+                          </g>
+                        );
+                      }
+                      if (ev.event_type === 'MOLOTOV') {
+                        if (duelTime > evT + 7.0) return null;
+                        return (
+                          <g key={`wev-${ev.id}`}>
+                            <circle cx={ev.radar_x} cy={ev.radar_y} r="2.6" fill="#f97316" fillOpacity="0.5" stroke="#fb923c" strokeWidth="0.35" />
+                            <text x={ev.radar_x} y={ev.radar_y + 0.5} textAnchor="middle" fontSize="1.4" fill="#ffedd5" fontWeight="bold">MOLO</text>
+                          </g>
+                        );
+                      }
+                      if (ev.event_type === 'FLASH' || ev.event_type === 'HE') {
+                        if (duelTime > evT + 1.8) return null;
+                        const col = ev.event_type === 'FLASH' ? '#fde047' : '#c084fc';
+                        return (
+                          <g key={`wev-${ev.id}`}>
+                            <circle cx={ev.radar_x} cy={ev.radar_y} r={isRecent ? '3.0' : '1.8'} fill={col} fillOpacity="0.35" stroke={col} strokeWidth="0.45" />
+                            <text x={ev.radar_x} y={ev.radar_y + 0.45} textAnchor="middle" fontSize="1.4" fill="#fff" fontWeight="bold">{ev.event_type}</text>
+                          </g>
+                        );
+                      }
                       return (
                         <g key={`wev-${ev.id}`}>
                           {isRecent && (
@@ -587,6 +615,17 @@ export function MatchDetailCoach({
                     })}
                   </svg>
                 )}
+              </div>
+
+              {/* Radar Legend */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400 pt-0.5">
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> {duelFocus ? 'Tu / Kill' : 'Kill'}</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> {duelFocus ? 'Inimigo / Morte (✕)' : 'Morte'}</span>
+                {duelFocus && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-sky-400 inline-block" /> Colega</span>}
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-200 inline-block" /> Smoke</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-400 inline-block" /> Molotov</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-300 inline-block" /> Flash</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block" /> HE</span>
               </div>
 
               {duelFocus ? (
