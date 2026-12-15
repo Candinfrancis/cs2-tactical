@@ -59,4 +59,4 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **REAL-TASK-03:** Enriquecimento dos Lineups Reais com Tipo de Lançamento & Choke Points — `COMPLETED` (`data/tactics/tactics_library.json`)
 - **REAL-TASK-04:** Seleção Inteligente de Smokes Reais no Simulador (`simulator.py`) — `COMPLETED` (`backend/app/coaching/simulator.py`)
 - **REAL-TASK-05:** Renderização Realista & Tooltip de Treino no Simulador 2D — `COMPLETED` (`frontend/src/types.ts`, `frontend/src/components/TacticalSimulatorModal.tsx`)
-- **REAL-TASK-06:** Backfill das Demos Pro, Testes & Verificação Final — `PENDING`
+- **REAL-TASK-06:** Backfill das Demos Pro, Testes & Verificação Final — `COMPLETED` (`backend/app/analytics/pro_utilities.py`, `TASKS.md`)
