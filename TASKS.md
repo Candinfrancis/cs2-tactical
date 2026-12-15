@@ -44,7 +44,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIM-TASK-02:** Extrator de Frames X/Y por Tick (`demoparser2`) — `COMPLETED` (`backend/app/analytics/round_replay.py`, `backend/app/services/demo_parser.py`, `backend/tests/test_api.py`)
 - **SIM-TASK-03:** Endpoint de Replay Real da Ronda — `COMPLETED` (`backend/app/routers/analytics.py`, `backend/tests/test_api.py`)
 - **SIM-TASK-04:** Schema Estrito `SimulationScenario` — `COMPLETED` (`backend/app/coaching/simulation_schema.py`, `backend/tests/test_api.py`)
-- **SIM-TASK-05:** Base Tática por Mapa (`data/tactics/{map}.json`) — `PENDING`
+- **SIM-TASK-05:** Base Tática por Mapa (`data/tactics/{map}.json`) — `COMPLETED` (`data/tactics/tactics_library.json`, `backend/app/coaching/tactics_library.py`, `backend/tests/test_api.py`)
 - **SIM-TASK-06:** Gerador de Simulação IA (`POST /api/coaching/matches/{match_id}/simulate`) — `PENDING`
 - **SIM-TASK-07:** Componente `TacticalSimulatorCanvas.tsx` (Players em Movimento) — `PENDING`
 - **SIM-TASK-08:** Riscos & Efeitos Animados de Utilitários — `PENDING`

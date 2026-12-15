@@ -1,0 +1,220 @@
+{
+  "mirage": [
+    {
+      "id": "mirage_a_exec",
+      "zone": "A Site",
+      "side": "TR",
+      "title_pt": "Execução A Padrão (CT + Jungle + Stairs + Flash Ramp)",
+      "summary_pt": "Smokar CT, Jungle e Stairs antes de lançar pop-flash por cima de Ramp para entrada dupla em Tetris/Sandwich.",
+      "duration_sec": 14.0,
+      "players": [
+        {"id": "you", "label": "Tu (Entry)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 76.0, "y": 58.0, "yaw": 180}, {"t": 4.0, "x": 70.0, "y": 64.0, "yaw": 180}, {"t": 7.0, "x": 60.0, "y": 63.0, "yaw": 195}, {"t": 11.0, "x": 57.0, "y": 74.0, "yaw": 210}]},
+        {"id": "sup", "label": "Suporte (Flash)", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 80.0, "y": 56.0, "yaw": 180}, {"t": 5.5, "x": 71.0, "y": 62.0, "yaw": 185}, {"t": 9.5, "x": 62.0, "y": 65.0, "yaw": 200}]},
+        {"id": "pal", "label": "Lurk Palace", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 82.0, "y": 74.0, "yaw": 180}, {"t": 6.0, "x": 74.0, "y": 76.0, "yaw": 180}, {"t": 10.5, "x": 66.0, "y": 76.0, "yaw": 180}]},
+        {"id": "ct1", "label": "CT Stairs/Jungle", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 50.0, "y": 63.0, "yaw": 0}, {"t": 6.0, "x": 45.0, "y": 62.0, "yaw": 0}]},
+        {"id": "ct2", "label": "CT Firebox/Ticket", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 57.0, "y": 79.0, "yaw": 45}, {"t": 8.0, "x": 48.0, "y": 80.0, "yaw": 20}]}
+      ],
+      "routes": [
+        {"label_pt": "Entrada Ramp → Tetris → Default", "role": "ENTRY", "points": [{"x": 76.0, "y": 58.0}, {"x": 70.0, "y": 64.0}, {"x": 60.0, "y": 63.0}, {"x": 57.0, "y": 74.0}]},
+        {"label_pt": "Saída Palace (timing pós-flash)", "role": "SUPPORT", "points": [{"x": 76.0, "y": 76.0}, {"x": 66.0, "y": 76.0}, {"x": 58.0, "y": 74.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 82.0, "from_y": 55.0, "to_x": 45.0, "to_y": 81.0, "throw_sec": 1.0, "detonate_sec": 3.0, "duration_sec": 14.0, "note_pt": "Smoke Ticket / CT"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 82.0, "from_y": 55.0, "to_x": 53.0, "to_y": 64.0, "throw_sec": 1.5, "detonate_sec": 3.5, "duration_sec": 14.0, "note_pt": "Smoke Stairs"},
+        {"type": "SMOKE", "thrower_label": "Lurk", "from_x": 82.0, "from_y": 58.0, "to_x": 43.0, "to_y": 61.0, "throw_sec": 2.0, "detonate_sec": 4.0, "duration_sec": 14.0, "note_pt": "Smoke Jungle"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 73.0, "from_y": 62.0, "to_x": 62.0, "to_y": 66.0, "throw_sec": 4.8, "detonate_sec": 6.0, "duration_sec": 2.0, "note_pt": "Pop-flash entrada A"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 64.0, "from_y": 63.0, "to_x": 57.0, "to_y": 66.0, "throw_sec": 6.5, "detonate_sec": 7.8, "duration_sec": 7.0, "note_pt": "Molotov Sandwich"}
+      ],
+      "captions": [
+        {"t": 0.0, "text_pt": "Prepara as smokes de CT, Stairs e Jungle antes de mostrar presença na Ramp."},
+        {"t": 4.8, "text_pt": "Suporte lança pop-flash por cima de Ramp; entra apenas quando a flash rebentar."},
+        {"t": 7.0, "text_pt": "Limpa Sandwich com molotov e avança para plantar Default."}
+      ]
+    },
+    {
+      "id": "mirage_mid_control",
+      "zone": "Mid",
+      "side": "TR",
+      "title_pt": "Controlo de Meio (Smoke Window + Flash Top Mid)",
+      "summary_pt": "Smokar Window cedo da base TR e usar flash de suporte para disputar Short/Connector sem morrer seco.",
+      "duration_sec": 13.0,
+      "players": [
+        {"id": "you", "label": "Tu (Mid)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 85.0, "y": 38.0, "yaw": 180}, {"t": 4.5, "x": 68.0, "y": 45.0, "yaw": 180}, {"t": 8.5, "x": 53.0, "y": 45.0, "yaw": 165}, {"t": 11.5, "x": 49.0, "y": 53.0, "yaw": 110}]},
+        {"id": "sup", "label": "Suporte Top Mid", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 84.0, "y": 41.0, "yaw": 180}, {"t": 5.0, "x": 69.0, "y": 47.0, "yaw": 180}, {"t": 9.5, "x": 56.0, "y": 46.0, "yaw": 180}]},
+        {"id": "ct1", "label": "AWP Window", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 40.0, "y": 46.0, "yaw": 0}, {"t": 5.0, "x": 40.0, "y": 46.0, "yaw": 0}, {"t": 9.0, "x": 45.0, "y": 38.0, "yaw": 20}]}
+      ],
+      "routes": [
+        {"label_pt": "Top Mid → Boxes → Connector", "role": "ENTRY", "points": [{"x": 85.0, "y": 38.0}, {"x": 68.0, "y": 45.0}, {"x": 53.0, "y": 45.0}, {"x": 49.0, "y": 53.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Tu", "from_x": 88.0, "from_y": 36.0, "to_x": 40.0, "to_y": 46.0, "throw_sec": 0.8, "detonate_sec": 3.2, "duration_sec": 13.0, "note_pt": "Smoke Window da Base TR"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 70.0, "from_y": 46.0, "to_x": 55.0, "to_y": 45.0, "throw_sec": 5.2, "detonate_sec": 6.4, "duration_sec": 2.0, "note_pt": "Flash sobre caixas Mid"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 58.0, "from_y": 45.0, "to_x": 50.0, "to_y": 54.0, "throw_sec": 7.5, "detonate_sec": 8.8, "duration_sec": 7.0, "note_pt": "Molotov Connector"}
+      ],
+      "captions": [
+        {"t": 0.8, "text_pt": "Lança a smoke de Window logo no spawn para cortar o AWP."},
+        {"t": 5.2, "text_pt": "Espera pela flash do colega antes de abrir para as caixas do Meio."},
+        {"t": 8.0, "text_pt": "Queima Connector com molotov para abrir split A ou B."}
+      ]
+    }
+  ],
+  "cache": [
+    {
+      "id": "cache_a_exec",
+      "zone": "A Site",
+      "side": "TR",
+      "title_pt": "Execução A Cache (Forklift Molotov + Flash Main + Highway)",
+      "summary_pt": "Queimar Forklift/NBK, lançar flash alta de A Main e entrar sincronizado com quem sobe Highway.",
+      "duration_sec": 14.0,
+      "players": [
+        {"id": "you", "label": "Tu (Entry A)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 62.0, "y": 32.0, "yaw": 180}, {"t": 4.5, "x": 48.0, "y": 34.0, "yaw": 160}, {"t": 8.0, "x": 38.0, "y": 29.0, "yaw": 150}, {"t": 11.5, "x": 31.0, "y": 26.0, "yaw": 180}]},
+        {"id": "sup", "label": "Suporte A Main", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 64.0, "y": 34.0, "yaw": 180}, {"t": 5.5, "x": 50.0, "y": 34.0, "yaw": 165}, {"t": 9.5, "x": 42.0, "y": 31.0, "yaw": 165}]},
+        {"id": "ct1", "label": "CT Forklift", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 40.0, "y": 32.0, "yaw": 0}, {"t": 6.0, "x": 34.0, "y": 28.0, "yaw": 0}]}
+      ],
+      "routes": [
+        {"label_pt": "A Main → Forklift → A Site", "role": "ENTRY", "points": [{"x": 62.0, "y": 32.0}, {"x": 48.0, "y": 34.0}, {"x": 38.0, "y": 29.0}, {"x": 31.0, "y": 26.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 55.0, "from_y": 34.0, "to_x": 29.0, "to_y": 44.0, "throw_sec": 1.2, "detonate_sec": 3.0, "duration_sec": 13.0, "note_pt": "Smoke Highway / Cross"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 52.0, "from_y": 34.0, "to_x": 40.0, "to_y": 32.0, "throw_sec": 2.5, "detonate_sec": 4.0, "duration_sec": 7.0, "note_pt": "Molotov Forklift"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 52.0, "from_y": 33.0, "to_x": 42.0, "to_y": 27.0, "throw_sec": 4.8, "detonate_sec": 6.0, "duration_sec": 2.0, "note_pt": "Flash alta A Main"}
+      ],
+      "captions": [
+        {"t": 1.2, "text_pt": "Smoka Highway para cortar rotações do Meio."},
+        {"t": 2.5, "text_pt": "Molotov em Forklift obriga o CT a mexer-se antes do contacto."},
+        {"t": 5.0, "text_pt": "Entra após a flash alta e garante o trade com o teu colega."}
+      ]
+    }
+  ],
+  "dust2": [
+    {
+      "id": "dust2_a_long",
+      "zone": "A Long",
+      "side": "TR",
+      "title_pt": "Controlo Long A + Smoke Cross",
+      "summary_pt": "Flash de suporte por cima de Long Doors para ganhar o canto de Long e smokar Cross antes de subir para o A.",
+      "duration_sec": 13.0,
+      "players": [
+        {"id": "you", "label": "Tu (Entry Long)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 66.0, "y": 66.0, "yaw": -60}, {"t": 4.0, "x": 76.0, "y": 54.0, "yaw": -45}, {"t": 7.5, "x": 87.0, "y": 36.0, "yaw": -90}, {"t": 11.0, "x": 80.0, "y": 17.0, "yaw": -135}]},
+        {"id": "sup", "label": "Suporte Long Doors", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 64.0, "y": 68.0, "yaw": -60}, {"t": 5.0, "x": 72.0, "y": 58.0, "yaw": -50}]},
+        {"id": "ct1", "label": "CT Corner / Car", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 86.0, "y": 38.0, "yaw": 120}, {"t": 6.0, "x": 83.0, "y": 22.0, "yaw": 90}]}
+      ],
+      "routes": [
+        {"label_pt": "Long Doors → Corner → A Site", "role": "ENTRY", "points": [{"x": 66.0, "y": 66.0}, {"x": 76.0, "y": 54.0}, {"x": 87.0, "y": 36.0}, {"x": 80.0, "y": 17.0}]}
+      ],
+      "utilities": [
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 70.0, "from_y": 60.0, "to_x": 82.0, "to_y": 46.0, "throw_sec": 2.2, "detonate_sec": 3.4, "duration_sec": 2.0, "note_pt": "Flash saída Long Doors"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 84.0, "from_y": 42.0, "to_x": 67.0, "to_y": 24.0, "throw_sec": 5.5, "detonate_sec": 7.3, "duration_sec": 13.0, "note_pt": "Smoke Cross CT"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 86.0, "from_y": 34.0, "to_x": 87.0, "to_y": 25.0, "throw_sec": 6.5, "detonate_sec": 7.8, "duration_sec": 7.0, "note_pt": "Molotov Car A"}
+      ],
+      "captions": [
+        {"t": 2.2, "text_pt": "Pede flash por cima de Long Doors antes de abrir para o canto."},
+        {"t": 5.5, "text_pt": "Smoka Cross para bloquear o AWP do CT Spawn e queima Car com molotov."}
+      ]
+    }
+  ],
+  "inferno": [
+    {
+      "id": "inferno_b_exec",
+      "zone": "Banana",
+      "side": "TR",
+      "title_pt": "Execução B Banana (CT + Coffins + Molotov Newbox)",
+      "summary_pt": "Ganhar Banana com molotov Car, smokar CT e Coffins e entrar no B com flash alta.",
+      "duration_sec": 14.0,
+      "players": [
+        {"id": "you", "label": "Tu (Entry B)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 45.0, "y": 50.0, "yaw": -90}, {"t": 4.5, "x": 49.0, "y": 36.0, "yaw": -90}, {"t": 8.0, "x": 47.0, "y": 25.0, "yaw": -80}, {"t": 11.5, "x": 44.0, "y": 21.0, "yaw": -45}]},
+        {"id": "sup", "label": "Suporte Banana", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 44.0, "y": 52.0, "yaw": -90}, {"t": 5.5, "x": 48.0, "y": 39.0, "yaw": -90}]},
+        {"id": "ct1", "label": "CT Newbox", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 43.0, "y": 26.0, "yaw": 90}, {"t": 7.0, "x": 43.0, "y": 16.0, "yaw": 90}]}
+      ],
+      "routes": [
+        {"label_pt": "Banana → Car → B Site", "role": "ENTRY", "points": [{"x": 45.0, "y": 50.0}, {"x": 49.0, "y": 36.0}, {"x": 47.0, "y": 25.0}, {"x": 44.0, "y": 21.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 48.0, "from_y": 39.0, "to_x": 64.0, "to_y": 21.0, "throw_sec": 1.5, "detonate_sec": 3.5, "duration_sec": 14.0, "note_pt": "Smoke CT B"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 48.0, "from_y": 39.0, "to_x": 57.0, "to_y": 14.0, "throw_sec": 2.2, "detonate_sec": 4.2, "duration_sec": 14.0, "note_pt": "Smoke Coffins"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 49.0, "from_y": 35.0, "to_x": 43.0, "to_y": 26.0, "throw_sec": 3.8, "detonate_sec": 5.2, "duration_sec": 7.0, "note_pt": "Molotov Newbox"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 48.0, "from_y": 37.0, "to_x": 47.0, "to_y": 25.0, "throw_sec": 5.2, "detonate_sec": 6.4, "duration_sec": 2.0, "note_pt": "Flash entrada B"}
+      ],
+      "captions": [
+        {"t": 1.5, "text_pt": "Smoka CT e Coffins antes de abrir para o bombsite B."},
+        {"t": 3.8, "text_pt": "Molotov em Newbox força o anchor a sair da cobertura."}
+      ]
+    }
+  ],
+  "anubis": [
+    {
+      "id": "anubis_a_exec",
+      "zone": "A Site",
+      "side": "TR",
+      "title_pt": "Execução A Anubis (Heaven + Camera + Flash Main)",
+      "summary_pt": "Smokar Heaven e Camera de A Main e entrar após flash alta para garantir o plant seguro.",
+      "duration_sec": 13.0,
+      "players": [
+        {"id": "you", "label": "Tu (Entry A)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 79.0, "y": 54.0, "yaw": -90}, {"t": 4.5, "x": 77.0, "y": 39.0, "yaw": -90}, {"t": 8.5, "x": 75.0, "y": 26.0, "yaw": -135}]},
+        {"id": "sup", "label": "Suporte Main", "role": "TEAMMATE", "keyframes": [{"t": 0.0, "x": 80.0, "y": 57.0, "yaw": -90}, {"t": 5.5, "x": 78.0, "y": 46.0, "yaw": -90}]},
+        {"id": "ct1", "label": "CT Heaven", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 63.0, "y": 26.0, "yaw": 0}]}
+      ],
+      "routes": [
+        {"label_pt": "A Main → A Site", "role": "ENTRY", "points": [{"x": 79.0, "y": 54.0}, {"x": 77.0, "y": 39.0}, {"x": 75.0, "y": 26.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 79.0, "from_y": 56.0, "to_x": 63.0, "to_y": 26.0, "throw_sec": 1.2, "detonate_sec": 3.2, "duration_sec": 13.0, "note_pt": "Smoke Heaven A"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 79.0, "from_y": 56.0, "to_x": 60.0, "to_y": 37.0, "throw_sec": 2.0, "detonate_sec": 4.0, "duration_sec": 13.0, "note_pt": "Smoke Camera"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 79.0, "from_y": 48.0, "to_x": 75.0, "to_y": 32.0, "throw_sec": 4.5, "detonate_sec": 5.8, "duration_sec": 2.0, "note_pt": "Flash alta A"}
+      ],
+      "captions": [
+        {"t": 1.2, "text_pt": "Corta a visão de Heaven e Camera com smokes antes do avanço."}
+      ]
+    }
+  ],
+  "ancient": [
+    {
+      "id": "ancient_mid_b",
+      "zone": "Mid",
+      "side": "TR",
+      "title_pt": "Controlo Mid Ancient (Smoke Red Room + Molotov Cave)",
+      "summary_pt": "Smokar Red Room/House e queimar Cave/Donut para dominar o Meio com segurança.",
+      "duration_sec": 13.0,
+      "players": [
+        {"id": "you", "label": "Tu (Mid)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 49.0, "y": 62.0, "yaw": -90}, {"t": 4.5, "x": 48.0, "y": 48.0, "yaw": -90}, {"t": 8.5, "x": 58.0, "y": 43.0, "yaw": 0}]},
+        {"id": "ct1", "label": "CT Red Room", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 47.0, "y": 27.0, "yaw": 90}]}
+      ],
+      "routes": [
+        {"label_pt": "Elbow → Mid → Cave", "role": "ENTRY", "points": [{"x": 49.0, "y": 62.0}, {"x": 48.0, "y": 48.0}, {"x": 58.0, "y": 43.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Tu", "from_x": 49.0, "from_y": 64.0, "to_x": 47.0, "to_y": 27.0, "throw_sec": 1.0, "detonate_sec": 3.0, "duration_sec": 13.0, "note_pt": "Smoke Red Room"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 48.0, "from_y": 50.0, "to_x": 58.0, "to_y": 41.0, "throw_sec": 4.0, "detonate_sec": 5.3, "duration_sec": 7.0, "note_pt": "Molotov Cave"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 50.0, "from_y": 56.0, "to_x": 48.0, "to_y": 42.0, "throw_sec": 3.2, "detonate_sec": 4.4, "duration_sec": 2.0, "note_pt": "Flash Mid"}
+      ],
+      "captions": [
+        {"t": 1.0, "text_pt": "Smoke Red Room corta o crossfire inicial do Meio."}
+      ]
+    }
+  ],
+  "nuke": [
+    {
+      "id": "nuke_outside",
+      "zone": "Outside",
+      "side": "TR",
+      "title_pt": "Parede de Smokes Outside → Secret",
+      "summary_pt": "Lançar duas smokes em Outside para cruzar até Secret sem exposição de Heaven/Garage.",
+      "duration_sec": 13.0,
+      "players": [
+        {"id": "you", "label": "Tu (Outside)", "role": "YOU", "keyframes": [{"t": 0.0, "x": 36.0, "y": 64.0, "yaw": 0}, {"t": 5.0, "x": 57.0, "y": 71.0, "yaw": 0}, {"t": 9.5, "x": 68.0, "y": 73.0, "yaw": 0}]},
+        {"id": "ct1", "label": "CT Garage", "role": "ENEMY", "keyframes": [{"t": 0.0, "x": 73.0, "y": 68.0, "yaw": 180}]}
+      ],
+      "routes": [
+        {"label_pt": "Outside → Red Box → Secret", "role": "ENTRY", "points": [{"x": 36.0, "y": 64.0}, {"x": 57.0, "y": 71.0}, {"x": 68.0, "y": 73.0}]}
+      ],
+      "utilities": [
+        {"type": "SMOKE", "thrower_label": "Tu", "from_x": 36.0, "from_y": 64.0, "to_x": 56.0, "to_y": 64.0, "throw_sec": 1.0, "detonate_sec": 3.0, "duration_sec": 13.0, "note_pt": "Smoke Outside 1"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 38.0, "from_y": 65.0, "to_x": 63.0, "to_y": 66.0, "throw_sec": 1.6, "detonate_sec": 3.6, "duration_sec": 13.0, "note_pt": "Smoke Outside 2"},
+        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 45.0, "from_y": 66.0, "to_x": 60.0, "to_y": 70.0, "throw_sec": 4.5, "detonate_sec": 5.7, "duration_sec": 2.0, "note_pt": "Flash travessia Secret"}
+      ],
+      "captions": [
+        {"t": 1.0, "text_pt": "Cruza para Secret apenas depois das duas smokes de Outside abrirem."}
+      ]
+    }
+  ]
+}

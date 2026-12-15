@@ -652,3 +652,14 @@ def test_simulation_scenario_schema_validation() -> None:
     )
     assert scenario.map_slug == "mirage"
     assert scenario.utilities[0].type == "SMOKE"
+
+
+def test_tactics_library_anchors_for_active_duty() -> None:
+    from app.coaching.tactics_library import find_best_tactic_anchor, load_map_tactics
+
+    for m in ("mirage", "cache", "dust2", "inferno", "anubis", "ancient", "nuke"):
+        plays = load_map_tactics(m)
+        assert len(plays) >= 1
+    anchor = find_best_tactic_anchor("mirage", callout="Window", hint_text="Mid")
+    assert anchor is not None
+    assert anchor["id"] == "mirage_mid_control"
