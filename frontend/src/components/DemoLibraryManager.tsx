@@ -61,24 +61,47 @@ export function DemoLibraryManager({
     loadData();
   }, [loadData, lastJobNotice]);
 
-  const handleUploadFile = async (file: File) => {
-    const lower = file.name.toLowerCase();
-    if (!lower.endsWith('.dem') && !lower.endsWith('.dem.gz')) {
-      setError('Formato inválido. Seleciona um ficheiro .dem ou .dem.gz.');
+  const handleUploadFiles = async (fileList: FileList | File[]) => {
+    const allFiles = Array.from(fileList);
+    if (allFiles.length === 0) return;
+
+    const validFiles = allFiles.filter((f) => {
+      const lower = f.name.toLowerCase();
+      return lower.endsWith('.dem') || lower.endsWith('.dem.gz');
+    });
+    const skipped = allFiles.length - validFiles.length;
+
+    if (validFiles.length === 0) {
+      setError('Formato inválido. Seleciona um ou mais ficheiros .dem ou .dem.gz.');
       return;
     }
+
     setUploading(true);
     setError(null);
     setStatusMsg(null);
+    const parseMode = mode === 'mine' ? 'player_profile' : 'pro_benchmark';
+    let uploaded = 0;
+    const failed: string[] = [];
+
     try {
-      const parseMode = mode === 'mine' ? 'player_profile' : 'pro_benchmark';
-      const res = await api.uploadDemo(file, parseMode, playerName || undefined);
-      setStatusMsg(
-        res.message_pt || `Upload concluído (${file.name}). Análise em curso em background.`
-      );
+      for (let i = 0; i < validFiles.length; i++) {
+        const file = validFiles[i];
+        setStatusMsg(`A enviar ${i + 1}/${validFiles.length}: ${file.name}...`);
+        try {
+          await api.uploadDemo(file, parseMode, playerName || undefined);
+          uploaded += 1;
+        } catch {
+          failed.push(file.name);
+        }
+      }
+
+      const parts = [`${uploaded}/${validFiles.length} demo(s) enviadas para análise em background.`];
+      if (skipped > 0) parts.push(`${skipped} ficheiro(s) ignorados (formato inválido).`);
+      setStatusMsg(parts.join(' '));
+      if (failed.length > 0) {
+        setError(`Falha ao enviar: ${failed.join(', ')}`);
+      }
       await loadData();
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro no upload da demo');
     } finally {
       setUploading(false);
     }
@@ -115,8 +138,9 @@ export function DemoLibraryManager({
         onDrop={(e) => {
           e.preventDefault();
           setIsDragging(false);
-          const file = e.dataTransfer.files?.[0];
-          if (file) handleUploadFile(file);
+          if (e.dataTransfer.files?.length) {
+            handleUploadFiles(e.dataTransfer.files);
+          }
         }}
         className={`rounded-xl border-2 border-dashed p-6 text-center transition ${
           isDragging
@@ -130,21 +154,23 @@ export function DemoLibraryManager({
             : 'Biblioteca Pro — Demos de Referência (FACEIT Lvl 10 / Pros)'}
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Arrasta um ficheiro <code className="text-sky-300">.dem</code> ou{' '}
-          <code className="text-sky-300">.dem.gz</code> para aqui, ou escolhe manualmente do disco.
+          Arrasta um ou vários ficheiros <code className="text-sky-300">.dem</code> /{' '}
+          <code className="text-sky-300">.dem.gz</code> para aqui, ou seleciona vários de uma vez.
         </p>
 
         <div className="mt-4 flex items-center justify-center gap-3">
           <label className="cursor-pointer px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">
-            {uploading ? 'A enviar...' : 'Selecionar Ficheiro .dem / .dem.gz'}
+            {uploading ? 'A enviar...' : 'Selecionar Ficheiros .dem / .dem.gz (vários)'}
             <input
               type="file"
               accept=".dem,.gz"
+              multiple
               className="hidden"
               disabled={uploading}
               onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleUploadFile(file);
+                if (e.target.files?.length) {
+                  handleUploadFiles(e.target.files);
+                }
                 e.target.value = '';
               }}
             />
