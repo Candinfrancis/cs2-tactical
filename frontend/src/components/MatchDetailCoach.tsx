@@ -252,7 +252,7 @@ export function MatchDetailCoach({
 
               <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-[#07090e] border border-slate-800">
                 <img
-                  src={`/maps/${compare.map_slug}_radar.png`}
+                  src={`/radars/${compare.map_slug}.png`}
                   alt={`Radar ${compare.map_slug}`}
                   className="w-full h-full object-contain opacity-85"
                 />

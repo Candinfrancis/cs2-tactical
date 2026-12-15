@@ -12,6 +12,7 @@ MAP_RADAR_META: dict[str, dict[str, Any]] = {
     "train": {"pos_x": -2308, "pos_y": 2078, "scale": 4.08, "zones": ["A Main", "Ivy", "Popdog", "B Ramp", "Heaven"]},
     "cobblestone": {"pos_x": -3840, "pos_y": 3072, "scale": 6.0, "zones": ["Drop", "B Plat", "Mid", "Long A", "Chicken Coop"]},
     "vertigo": {"pos_x": -3168, "pos_y": 1762, "scale": 4.0, "zones": ["A Ramp", "Mid", "B Stairs", "A Site", "B Site"]},
+    "cache": {"pos_x": -2000, "pos_y": 3250, "scale": 5.5, "zones": ["A Main", "Mid", "Highway", "B Main", "Checkers"]},
 }
 
 

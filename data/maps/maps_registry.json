@@ -50,10 +50,18 @@
   {
     "slug": "overpass",
     "name": "Overpass",
-    "active_duty": true,
+    "active_duty": false,
     "radar_image_url": "/radars/overpass.png",
     "tactical_focus": "Controlo longo de espaço e negação de informação",
-    "meta_note": "Está de volta ao Active Duty e é forte para equipas com utility treinada"
+    "meta_note": "Mapa de reserva com foco em rotações rápidas e controlo de Connector"
+  },
+  {
+    "slug": "cache",
+    "name": "Cache",
+    "active_duty": true,
+    "radar_image_url": "/radars/cache.png",
+    "tactical_focus": "Controlo de Meio e splits rápidos por Highway ou Checkers",
+    "meta_note": "Mapa clássico competitivo incluído na rotação atual"
   },
   {
     "slug": "cobblestone",

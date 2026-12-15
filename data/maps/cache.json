@@ -1,0 +1,115 @@
+{
+  "map_slug": "cache",
+  "callouts": [
+    {
+      "name_en": "T Spawn",
+      "aliases_en": ["T Base"],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas na parte esquerda do mapa.",
+      "radar_x": 14.0,
+      "radar_y": 54.0,
+      "side_relevance": "TR",
+      "tip_pt": "Define rapidamente quem controla Mid Garage e quem pressiona A Main ou B Halls."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": ["CT Base"],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos CTs à direita do mapa, entre A e B.",
+      "radar_x": 86.0,
+      "radar_y": 48.0,
+      "side_relevance": "CT",
+      "tip_pt": "Rota rápida de rotação entre Heaven/B e Truck/A."
+    },
+    {
+      "name_en": "A Main",
+      "aliases_en": ["A Ramp"],
+      "name_pt": "Principal A",
+      "description_pt": "Entrada principal dos TRs para o bombsite A.",
+      "radar_x": 45.0,
+      "radar_y": 25.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Usar molotov cedo na entrada para travar rushes e ganhar tempo de rotação."
+    },
+    {
+      "name_en": "Squeaky",
+      "aliases_en": ["A Door"],
+      "name_pt": "Porta A (Squeaky)",
+      "description_pt": "Porta metálica lateral que dá acesso rápido ao A Site.",
+      "radar_x": 54.0,
+      "radar_y": 14.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Coordenar abertura da porta com flash por cima de A Main."
+    },
+    {
+      "name_en": "Forklift",
+      "aliases_en": ["Fork"],
+      "name_pt": "Empilhador (Forklift)",
+      "description_pt": "Empilhador amarelo à entrada do A Site que dá cobertura contra A Main.",
+      "radar_x": 63.0,
+      "radar_y": 24.0,
+      "side_relevance": "CT",
+      "tip_pt": "Bom ângulo inicial, mas recua para Quad ou Truck após o primeiro contacto."
+    },
+    {
+      "name_en": "Quad",
+      "aliases_en": [],
+      "name_pt": "Quad A",
+      "description_pt": "Conjunto de caixotes no canto superior direito do bombsite A.",
+      "radar_x": 72.0,
+      "radar_y": 13.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Posição clássica de pós-plant e defesa em crossfire com Highway."
+    },
+    {
+      "name_en": "Highway",
+      "aliases_en": ["Catwalk A"],
+      "name_pt": "Highway",
+      "description_pt": "Passadiço que liga Mid/Whitebox ao bombsite A.",
+      "radar_x": 67.0,
+      "radar_y": 35.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlar Highway impede rotações rápidas e divide o bombsite A."
+    },
+    {
+      "name_en": "Mid",
+      "aliases_en": ["Mid Boost", "Whitebox"],
+      "name_pt": "Meio",
+      "description_pt": "Zona central do mapa ligada a Garage, Vent e Highway.",
+      "radar_x": 50.0,
+      "radar_y": 50.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "O controlo do Meio em Cache abre splits tanto para A como para B."
+    },
+    {
+      "name_en": "B Main",
+      "aliases_en": ["B Halls"],
+      "name_pt": "Principal B",
+      "description_pt": "Corredor principal dos TRs para o bombsite B.",
+      "radar_x": 45.0,
+      "radar_y": 78.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Limpar Checkers antes de entrar no B Site."
+    },
+    {
+      "name_en": "Checkers",
+      "aliases_en": ["Vents Room"],
+      "name_pt": "Checkers",
+      "description_pt": "Sala inferior sob o Vent ligada a B Main.",
+      "radar_x": 54.0,
+      "radar_y": 69.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Crucial para splits B via Vent + B Main."
+    },
+    {
+      "name_en": "Heaven",
+      "aliases_en": ["B Heaven"],
+      "name_pt": "Heaven B",
+      "description_pt": "Posição elevada no bombsite B com vista para B Main e Site.",
+      "radar_x": 74.0,
+      "radar_y": 72.0,
+      "side_relevance": "CT",
+      "tip_pt": "Smokar Heaven antes de plantar default no B."
+    }
+  ]
+}

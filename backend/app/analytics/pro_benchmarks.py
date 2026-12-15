@@ -165,6 +165,26 @@ DEFAULT_BENCHMARKS: dict[str, dict[str, dict[str, float]]] = {
             "avg_flash_assists": 3.1,
         },
     },
+    "cache": {
+        "CT": {
+            "avg_adr": 82.0,
+            "avg_kd": 1.11,
+            "avg_hs_pct": 52.5,
+            "avg_opening_success_pct": 53.0,
+            "avg_trade_pct": 28.0,
+            "avg_util_per_round": 2.0,
+            "avg_flash_assists": 3.2,
+        },
+        "TR": {
+            "avg_adr": 81.0,
+            "avg_kd": 1.08,
+            "avg_hs_pct": 53.0,
+            "avg_opening_success_pct": 50.0,
+            "avg_trade_pct": 34.0,
+            "avg_util_per_round": 2.0,
+            "avg_flash_assists": 3.1,
+        },
+    },
 }
 
 
