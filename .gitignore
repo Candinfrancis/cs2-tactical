@@ -31,9 +31,12 @@ yarn-error.log*
 data/*.db
 data/*.db-shm
 data/*.db-wal
-data/demos/*.dem
-data/demos/*.dem.gz
-data/demos/*.zip
+*.dem
+*.dem.gz
+*.dem.zst
+*.zst
+data/demos/**
+!data/demos/.gitkeep
 data/inbox/
 data/tmp/
 data/logs/
