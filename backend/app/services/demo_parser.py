@@ -216,6 +216,12 @@ def _parse_decompressed_demo(
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
         persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=None)
         try:
+            from app.analytics.round_economy import persist_round_economy
+
+            persist_round_economy(conn, match_id, norm_demo)
+        except Exception:
+            pass
+        try:
             from app.analytics.round_replay import extract_round_frames_from_demo, persist_round_frames
 
             frames = extract_round_frames_from_demo(demo_path, norm_demo.map_slug)
@@ -262,6 +268,13 @@ def _parse_decompressed_demo(
         )
         persist_demo_mistakes_and_xy(conn, pro_match_id, norm_demo, target_player_name=None)
         aggregate_pro_demo_to_benchmarks(conn, norm_demo)
+        try:
+            from app.analytics.round_economy import aggregate_pro_economy_patterns, persist_round_economy
+
+            persist_round_economy(conn, pro_match_id, norm_demo)
+            aggregate_pro_economy_patterns(conn, norm_demo)
+        except Exception:
+            pass
         try:
             from app.analytics.pro_utilities import extract_pro_utilities_from_demo
 

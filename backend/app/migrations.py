@@ -312,6 +312,44 @@ def _m011_pro_real_utilities(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m012_round_economy_and_pro_patterns(conn: sqlite3.Connection) -> None:
+    """Adds round_player_economy and pro_economy_patterns for budget-aware coaching and simulation."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS round_player_economy (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            player_name TEXT NOT NULL,
+            side TEXT NOT NULL DEFAULT 'UNKNOWN',
+            primary_weapon TEXT NOT NULL DEFAULT 'Pistol',
+            budget_tier TEXT NOT NULL DEFAULT 'ECO' CHECK (budget_tier IN ('ECO', 'FORCE_BUY', 'HALF_BUY', 'FULL_BUY')),
+            estimated_spend INTEGER NOT NULL DEFAULT 0,
+            utility_bought INTEGER NOT NULL DEFAULT 0,
+            won_round INTEGER NOT NULL DEFAULT 0,
+            UNIQUE(match_id, round_num, player_name),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_round_econ_match_player
+            ON round_player_economy(match_id, player_name);
+
+        CREATE TABLE IF NOT EXISTS pro_economy_patterns (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            map_slug TEXT NOT NULL,
+            side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+            budget_tier TEXT NOT NULL CHECK (budget_tier IN ('ECO', 'FORCE_BUY', 'HALF_BUY', 'FULL_BUY')),
+            top_weapon TEXT NOT NULL DEFAULT 'AK-47',
+            avg_spend REAL NOT NULL DEFAULT 4200.0,
+            avg_utility REAL NOT NULL DEFAULT 2.5,
+            win_rate_pct REAL NOT NULL DEFAULT 50.0,
+            sample_rounds INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(map_slug, side, budget_tier)
+        );
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -324,6 +362,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (9, "009_match_ai_cache", _m009_match_ai_cache),
     (10, "010_round_frames_and_simulations", _m010_round_frames_and_simulations),
     (11, "011_pro_real_utilities", _m011_pro_real_utilities),
+    (12, "012_round_economy_and_pro_patterns", _m012_round_economy_and_pro_patterns),
 ]
 
 
