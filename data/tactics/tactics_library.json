@@ -19,11 +19,11 @@
         {"label_pt": "Saída Palace (timing pós-flash)", "role": "SUPPORT", "points": [{"x": 76.0, "y": 76.0}, {"x": 66.0, "y": 76.0}, {"x": 58.0, "y": 74.0}]}
       ],
       "utilities": [
-        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 82.0, "from_y": 55.0, "to_x": 45.0, "to_y": 81.0, "throw_sec": 1.0, "detonate_sec": 3.0, "duration_sec": 14.0, "note_pt": "Smoke Ticket / CT"},
-        {"type": "SMOKE", "thrower_label": "Suporte", "from_x": 82.0, "from_y": 55.0, "to_x": 53.0, "to_y": 64.0, "throw_sec": 1.5, "detonate_sec": 3.5, "duration_sec": 14.0, "note_pt": "Smoke Stairs"},
-        {"type": "SMOKE", "thrower_label": "Lurk", "from_x": 82.0, "from_y": 58.0, "to_x": 43.0, "to_y": 61.0, "throw_sec": 2.0, "detonate_sec": 4.0, "duration_sec": 14.0, "note_pt": "Smoke Jungle"},
-        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 73.0, "from_y": 62.0, "to_x": 62.0, "to_y": 66.0, "throw_sec": 4.8, "detonate_sec": 6.0, "duration_sec": 2.0, "note_pt": "Pop-flash entrada A"},
-        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 64.0, "from_y": 63.0, "to_x": 57.0, "to_y": 66.0, "throw_sec": 6.5, "detonate_sec": 7.8, "duration_sec": 7.0, "note_pt": "Molotov Sandwich"}
+        {"type": "SMOKE", "thrower_label": "Suporte", "throw_type": "Jumpthrow", "callout_from": "T Roof / A Lobby", "callout_to": "Ticket / CT", "from_x": 82.0, "from_y": 55.0, "to_x": 45.0, "to_y": 81.0, "throw_sec": 1.0, "detonate_sec": 3.0, "duration_sec": 14.0, "note_pt": "Smoke Ticket / CT"},
+        {"type": "SMOKE", "thrower_label": "Suporte", "throw_type": "Left Click", "callout_from": "T Roof / A Lobby", "callout_to": "Stairs", "from_x": 82.0, "from_y": 55.0, "to_x": 53.0, "to_y": 64.0, "throw_sec": 1.5, "detonate_sec": 3.5, "duration_sec": 14.0, "note_pt": "Smoke Stairs"},
+        {"type": "SMOKE", "thrower_label": "Lurk", "throw_type": "Jumpthrow", "callout_from": "T Roof / A Lobby", "callout_to": "Jungle", "from_x": 82.0, "from_y": 58.0, "to_x": 43.0, "to_y": 61.0, "throw_sec": 2.0, "detonate_sec": 4.0, "duration_sec": 14.0, "note_pt": "Smoke Jungle"},
+        {"type": "FLASH", "thrower_label": "Suporte", "throw_type": "Left Click", "callout_from": "A Ramp", "callout_to": "Tetris", "from_x": 73.0, "from_y": 62.0, "to_x": 62.0, "to_y": 66.0, "throw_sec": 4.8, "detonate_sec": 6.0, "duration_sec": 2.0, "note_pt": "Pop-flash entrada A"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "throw_type": "Running Left Click", "callout_from": "Tetris", "callout_to": "Sandwich", "from_x": 64.0, "from_y": 63.0, "to_x": 57.0, "to_y": 66.0, "throw_sec": 6.5, "detonate_sec": 7.8, "duration_sec": 7.0, "note_pt": "Molotov Sandwich"}
       ],
       "captions": [
         {"t": 0.0, "text_pt": "Prepara as smokes de CT, Stairs e Jungle antes de mostrar presença na Ramp."},
@@ -47,9 +47,9 @@
         {"label_pt": "Top Mid → Boxes → Connector", "role": "ENTRY", "points": [{"x": 85.0, "y": 38.0}, {"x": 68.0, "y": 45.0}, {"x": 53.0, "y": 45.0}, {"x": 49.0, "y": 53.0}]}
       ],
       "utilities": [
-        {"type": "SMOKE", "thrower_label": "Tu", "from_x": 88.0, "from_y": 36.0, "to_x": 40.0, "to_y": 46.0, "throw_sec": 0.8, "detonate_sec": 3.2, "duration_sec": 13.0, "note_pt": "Smoke Window da Base TR"},
-        {"type": "FLASH", "thrower_label": "Suporte", "from_x": 70.0, "from_y": 46.0, "to_x": 55.0, "to_y": 45.0, "throw_sec": 5.2, "detonate_sec": 6.4, "duration_sec": 2.0, "note_pt": "Flash sobre caixas Mid"},
-        {"type": "MOLOTOV", "thrower_label": "Tu", "from_x": 58.0, "from_y": 45.0, "to_x": 50.0, "to_y": 54.0, "throw_sec": 7.5, "detonate_sec": 8.8, "duration_sec": 7.0, "note_pt": "Molotov Connector"}
+        {"type": "SMOKE", "thrower_label": "Tu", "throw_type": "D+Jumpthrow", "callout_from": "T Spawn", "callout_to": "Window", "from_x": 88.0, "from_y": 36.0, "to_x": 40.0, "to_y": 46.0, "throw_sec": 0.8, "detonate_sec": 3.2, "duration_sec": 13.0, "note_pt": "Smoke Window da Base TR"},
+        {"type": "FLASH", "thrower_label": "Suporte", "throw_type": "Left Click", "callout_from": "Top Mid", "callout_to": "Mid Boxes", "from_x": 70.0, "from_y": 46.0, "to_x": 55.0, "to_y": 45.0, "throw_sec": 5.2, "detonate_sec": 6.4, "duration_sec": 2.0, "note_pt": "Flash sobre caixas Mid"},
+        {"type": "MOLOTOV", "thrower_label": "Tu", "throw_type": "Running Left Click", "callout_from": "Mid", "callout_to": "Connector", "from_x": 58.0, "from_y": 45.0, "to_x": 50.0, "to_y": 54.0, "throw_sec": 7.5, "detonate_sec": 8.8, "duration_sec": 7.0, "note_pt": "Molotov Connector"}
       ],
       "captions": [
         {"t": 0.8, "text_pt": "Lança a smoke de Window logo no spawn para cortar o AWP."},
