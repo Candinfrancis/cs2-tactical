@@ -7,6 +7,7 @@ class SimKeyframe(BaseModel):
     x: float = Field(..., ge=0.0, le=100.0)
     y: float = Field(..., ge=0.0, le=100.0)
     yaw: float = 0.0
+    z: float | None = None
     alive: bool = True
 
 
@@ -28,8 +29,16 @@ class SimRoute(BaseModel):
     points: list[SimRoutePoint] = Field(..., min_length=2)
 
 
+class SimTrajectoryPoint(BaseModel):
+    t: float = Field(..., ge=0.0, le=1.0)
+    x: float = Field(..., ge=0.0, le=100.0)
+    y: float = Field(..., ge=0.0, le=100.0)
+    z: float | None = None
+
+
 class SimUtilityAction(BaseModel):
     type: Literal["SMOKE", "FLASH", "MOLOTOV", "HE"]
+    utility_id: int | None = None
     thrower_label: str = "Suporte"
     from_x: float = Field(..., ge=0.0, le=100.0)
     from_y: float = Field(..., ge=0.0, le=100.0)
@@ -42,6 +51,7 @@ class SimUtilityAction(BaseModel):
     callout_from: str = ""
     callout_to: str = ""
     note_pt: str = ""
+    trajectory: list[SimTrajectoryPoint] = Field(default_factory=list)
 
 
 class SimCaption(BaseModel):

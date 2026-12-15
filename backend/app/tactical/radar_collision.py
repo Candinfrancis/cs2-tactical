@@ -5,6 +5,8 @@ import zlib
 from pathlib import Path
 from typing import Optional
 
+from app.tactical.radar import MAP_RADAR_META, resolve_radar_layer
+
 RADARS_DIR = Path(__file__).resolve().parents[3] / "frontend" / "public" / "radars"
 
 # Cached per map_slug: (width, height, bytearray of 0=solid/void, 1=open/walkable)
@@ -29,6 +31,9 @@ def _load_radar_mask(map_slug: str) -> Optional[tuple[int, int, bytearray]]:
         return _WALKABLE_CACHE[slug]
 
     png_path = RADARS_DIR / f"{slug}.png"
+    if not png_path.exists() and slug.endswith("_lower"):
+        base_slug = slug[: -len("_lower")]
+        png_path = RADARS_DIR / f"{base_slug}.png"
     if not png_path.exists():
         return None
 
@@ -108,9 +113,22 @@ def is_line_clear_of_solids(
     to_x: float,
     to_y: float,
     max_solid_ratio: float = 0.08,
+    from_z: float | None = None,
+    to_z: float | None = None,
 ) -> bool:
     """Checks if a 2D line (0..100% radar coords) avoids solid walls/void on the radar PNG."""
-    loaded = _load_radar_mask(map_slug)
+    if from_z is not None and to_z is not None:
+        # Cross-level throw (e.g., Nuke Upper <-> Lower via vent/ramp) or large elevation delta
+        lower_cfg = MAP_RADAR_META.get(map_slug.lower().strip(), {}).get("lower_level")
+        if lower_cfg:
+            thresh = float(lower_cfg["z_threshold"])
+            if (from_z < thresh) != (to_z < thresh):
+                return True
+        if abs(float(from_z) - float(to_z)) > 220.0:
+            return True
+
+    layer_slug = resolve_radar_layer(map_slug, from_z)
+    loaded = _load_radar_mask(layer_slug)
     if loaded is None:
         return True
     w, h, mask = loaded

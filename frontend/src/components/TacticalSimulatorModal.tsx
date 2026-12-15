@@ -17,16 +17,17 @@ function interpolateKeyframes(keyframes: SimKeyframe[], t: number): {
   x: number;
   y: number;
   yaw: number;
+  z: number | null;
   alive: boolean;
 } {
-  if (keyframes.length === 0) return { x: 50, y: 50, yaw: 0, alive: true };
+  if (keyframes.length === 0) return { x: 50, y: 50, yaw: 0, z: null, alive: true };
   if (t <= keyframes[0].t) {
     const k = keyframes[0];
-    return { x: k.x, y: k.y, yaw: k.yaw ?? 0, alive: k.alive !== false };
+    return { x: k.x, y: k.y, yaw: k.yaw ?? 0, z: k.z ?? null, alive: k.alive !== false };
   }
   const last = keyframes[keyframes.length - 1];
   if (t >= last.t) {
-    return { x: last.x, y: last.y, yaw: last.yaw ?? 0, alive: last.alive !== false };
+    return { x: last.x, y: last.y, yaw: last.yaw ?? 0, z: last.z ?? null, alive: last.alive !== false };
   }
 
   for (let i = 0; i < keyframes.length - 1; i++) {
@@ -39,11 +40,12 @@ function interpolateKeyframes(keyframes: SimKeyframe[], t: number): {
         x: a.x + (b.x - a.x) * alpha,
         y: a.y + (b.y - a.y) * alpha,
         yaw: a.yaw + (b.yaw - a.yaw) * alpha,
+        z: a.z ?? b.z ?? null,
         alive: a.alive !== false,
       };
     }
   }
-  return { x: last.x, y: last.y, yaw: last.yaw ?? 0, alive: last.alive !== false };
+  return { x: last.x, y: last.y, yaw: last.yaw ?? 0, z: last.z ?? null, alive: last.alive !== false };
 }
 
 export function TacticalSimulatorModal({
@@ -68,6 +70,7 @@ export function TacticalSimulatorModal({
   const [currentTime, setCurrentTime] = useState(0);
   const [simFbNote, setSimFbNote] = useState('');
   const [simFbMsg, setSimFbMsg] = useState<string | null>(null);
+  const [copiedUtilIdx, setCopiedUtilIdx] = useState<number | null>(null);
   const [refreshTick, setRefreshTick] = useState(0);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
@@ -289,11 +292,34 @@ export function TacticalSimulatorModal({
           {/* Left: Interactive 2D Radar Canvas */}
           <div className="lg:col-span-7 space-y-3">
             <div className="relative aspect-square w-full max-w-[560px] mx-auto rounded-xl overflow-hidden bg-[#06080d] border border-slate-800 select-none">
-              <img
-                src={`/radars/${mapSlug}.png`}
-                alt={`Radar ${mapSlug}`}
-                className="absolute inset-0 w-full h-full object-contain opacity-90 pointer-events-none"
-              />
+              {(() => {
+                const youActor = scenario?.players.find((p) => p.role === 'YOU');
+                const youZ = youActor ? interpolateKeyframes(youActor.keyframes, currentTime).z : null;
+                const isLower =
+                  youZ != null &&
+                  ((mapSlug === 'nuke' && youZ < -495) || (mapSlug === 'vertigo' && youZ < 11700));
+                const layerSlug = isLower ? `${mapSlug}_lower` : mapSlug;
+                return (
+                  <>
+                    <img
+                      src={`/radars/${layerSlug}.png`}
+                      alt={`Radar ${mapSlug}`}
+                      onError={(e) => {
+                        const img = e.currentTarget;
+                        if (!img.src.endsWith(`/radars/${mapSlug}.png`)) {
+                          img.src = `/radars/${mapSlug}.png`;
+                        }
+                      }}
+                      className="absolute inset-0 w-full h-full object-contain opacity-90 pointer-events-none"
+                    />
+                    {(mapSlug === 'nuke' || mapSlug === 'vertigo') && youZ != null && (
+                      <span className="absolute top-2 left-2 z-10 px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700 text-[10px] font-bold text-sky-300">
+                        {isLower ? 'Lower' : 'Upper'}
+                      </span>
+                    )}
+                  </>
+                );
+              })()}
 
               {loading && (
                 <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-xs text-sky-300 font-mono">
@@ -378,8 +404,21 @@ export function TacticalSimulatorModal({
                       const flightAlpha = inFlight
                         ? (currentTime - u.throw_sec) / Math.max(0.1, u.detonate_sec - u.throw_sec)
                         : 0;
-                      const projX = u.from_x + (u.to_x - u.from_x) * flightAlpha;
-                      const projY = u.from_y + (u.to_y - u.from_y) * flightAlpha;
+                      const traj = u.trajectory && u.trajectory.length >= 2 ? u.trajectory : null;
+                      let projX = u.from_x + (u.to_x - u.from_x) * flightAlpha;
+                      let projY = u.from_y + (u.to_y - u.from_y) * flightAlpha;
+                      if (traj && inFlight) {
+                        for (let ti = 0; ti < traj.length - 1; ti++) {
+                          const ta = traj[ti];
+                          const tb = traj[ti + 1];
+                          if (flightAlpha >= ta.t && flightAlpha <= tb.t) {
+                            const a = (flightAlpha - ta.t) / Math.max(0.001, tb.t - ta.t);
+                            projX = ta.x + (tb.x - ta.x) * a;
+                            projY = ta.y + (tb.y - ta.y) * a;
+                            break;
+                          }
+                        }
+                      }
 
                       const lineStroke =
                         u.type === 'SMOKE'
@@ -391,15 +430,25 @@ export function TacticalSimulatorModal({
                               : '#f87171';
 
                       const dist = Math.hypot(u.to_x - u.from_x, u.to_y - u.from_y);
-                      const useSkyboxArc = u.type === 'SMOKE' && dist > 16;
+                      const useSkyboxArc = !traj && u.type === 'SMOKE' && dist > 16;
                       const midX = (u.from_x + u.to_x) / 2;
                       const midY = (u.from_y + u.to_y) / 2 - Math.min(10, dist * 0.25);
                       const arcPath = `M ${u.from_x} ${u.from_y} Q ${midX} ${midY} ${u.to_x} ${u.to_y}`;
 
                       return (
                         <g key={idx}>
-                          {/* Preview trajectory line ("risco" — curved arc for skybox smokes over roofs) */}
-                          {useSkyboxArc ? (
+                          {/* Preview trajectory line (real ballistic points when available, else skybox arc / line) */}
+                          {traj ? (
+                            <polyline
+                              points={traj.map((pt) => `${pt.x},${pt.y}`).join(' ')}
+                              fill="none"
+                              stroke={lineStroke}
+                              strokeWidth={inFlight ? '0.65' : '0.38'}
+                              strokeDasharray="1.4 0.8"
+                              strokeOpacity={inFlight ? 0.95 : 0.55}
+                              markerEnd="url(#utilArrow)"
+                            />
+                          ) : useSkyboxArc ? (
                             <path
                               d={arcPath}
                               fill="none"
@@ -852,36 +901,70 @@ export function TacticalSimulatorModal({
                 <p className="font-bold text-amber-300">Utilitários &amp; Timings</p>
                 <div className="space-y-1.5">
                   {scenario.utilities.map((u, i) => (
-                    <button
+                    <div
                       key={i}
-                      type="button"
-                      onClick={() => {
-                        setMode('ai');
-                        setCurrentTime(Math.max(0, u.throw_sec));
-                        setPlaying(true);
-                      }}
-                      className="w-full text-left rounded-lg bg-[#0e131e] hover:bg-slate-800/80 border border-slate-800 p-2 flex items-center justify-between gap-2 transition"
+                      className="rounded-lg bg-[#0e131e] border border-slate-800 p-2 space-y-1.5"
                     >
-                      <div>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <span className="font-bold text-white">{u.type}</span>
-                          {u.throw_type && (
-                            <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-semibold">
-                              {u.throw_type}
-                            </span>
-                          )}
-                          {(u.callout_from || u.callout_to) && (
-                            <span className="text-[10px] text-sky-300 font-semibold">
-                              {u.callout_from || '?'} → {u.callout_to || '?'}
-                            </span>
-                          )}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMode('ai');
+                          setCurrentTime(Math.max(0, u.throw_sec));
+                          setPlaying(true);
+                        }}
+                        className="w-full text-left hover:bg-slate-800/40 rounded flex items-center justify-between gap-2 transition"
+                      >
+                        <div>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="font-bold text-white">{u.type}</span>
+                            {u.throw_type && (
+                              <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-semibold">
+                                {u.throw_type}
+                              </span>
+                            )}
+                            {(u.callout_from || u.callout_to) && (
+                              <span className="text-[10px] text-sky-300 font-semibold">
+                                {u.callout_from || '?'} → {u.callout_to || '?'}
+                              </span>
+                            )}
+                          </div>
+                          <p className="text-slate-300 mt-0.5">{u.note_pt}</p>
                         </div>
-                        <p className="text-slate-300 mt-0.5">{u.note_pt}</p>
-                      </div>
-                      <span className="font-mono text-[10px] text-amber-300 shrink-0">
-                        {u.throw_sec.toFixed(1)}s → {u.detonate_sec.toFixed(1)}s
-                      </span>
-                    </button>
+                        <span className="font-mono text-[10px] text-amber-300 shrink-0">
+                          {u.throw_sec.toFixed(1)}s → {u.detonate_sec.toFixed(1)}s
+                        </span>
+                      </button>
+
+                      {u.utility_id != null && (
+                        <div className="flex items-center justify-end gap-2 pt-1 border-t border-slate-800/70">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const res = await api.getPracticeLineupCfg(u.utility_id!);
+                                if (navigator.clipboard) {
+                                  await navigator.clipboard.writeText(res.console_one_liner);
+                                }
+                                const blob = new Blob([res.cfg_text], { type: 'text/plain;charset=utf-8' });
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = res.filename;
+                                a.click();
+                                URL.revokeObjectURL(url);
+                                setCopiedUtilIdx(i);
+                                setTimeout(() => setCopiedUtilIdx(null), 3000);
+                              } catch {
+                                // ignore clipboard/download error
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold transition"
+                          >
+                            {copiedUtilIdx === i ? '✓ .cfg descarregado & copiado!' : 'Treinar este utilitário no CS2 (.cfg)'}
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   ))}
                 </div>
               </div>

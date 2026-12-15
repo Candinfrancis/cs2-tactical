@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from pathlib import Path
 from typing import Any
@@ -24,11 +25,18 @@ def upsert_pro_real_utility(
     callout_from: str,
     callout_to: str,
     source_demo: str = "",
+    trajectory_json: str = "[]",
+    world_from_x: float | None = None,
+    world_from_y: float | None = None,
+    world_from_z: float | None = None,
+    pitch: float | None = None,
+    yaw: float | None = None,
 ) -> None:
-    """Clusters near-identical Pro utility throws (within ~4% radar radius) and increments usage_count."""
+    """Clusters near-identical Pro utility throws and increments usage_count while preserving a canonical exemplar."""
     existing = conn.execute(
         """
-        SELECT id, from_x, from_y, to_x, to_y, usage_count
+        SELECT id, from_x, from_y, to_x, to_y, usage_count,
+               trajectory_json, world_from_x, pitch, yaw
         FROM pro_real_utilities
         WHERE map_slug = ? AND side = ? AND utility_type = ?
         """,
@@ -41,11 +49,21 @@ def upsert_pro_real_utility(
         if d_to <= 4.0 and d_from <= 8.0:
             n = int(row["usage_count"] or 1)
             new_n = n + 1
+            # Never average trajectory_json, world_from_*, pitch, or yaw — keep canonical exemplar
+            keep_traj = row["trajectory_json"] if (row["trajectory_json"] and row["trajectory_json"] != "[]") else trajectory_json
+            has_canonical = row["world_from_x"] is not None and row["pitch"] is not None and row["yaw"] is not None
             conn.execute(
                 """
                 UPDATE pro_real_utilities
                 SET from_x = ?, from_y = ?, to_x = ?, to_y = ?,
-                    usage_count = ?, updated_at = datetime('now')
+                    usage_count = ?,
+                    trajectory_json = ?,
+                    world_from_x = COALESCE(world_from_x, ?),
+                    world_from_y = COALESCE(world_from_y, ?),
+                    world_from_z = COALESCE(world_from_z, ?),
+                    pitch = COALESCE(pitch, ?),
+                    yaw = COALESCE(yaw, ?),
+                    updated_at = datetime('now')
                 WHERE id = ?
                 """,
                 (
@@ -54,6 +72,12 @@ def upsert_pro_real_utility(
                     round((float(row["to_x"]) * n + to_x) / new_n, 2),
                     round((float(row["to_y"]) * n + to_y) / new_n, 2),
                     new_n,
+                    keep_traj,
+                    None if has_canonical else world_from_x,
+                    None if has_canonical else world_from_y,
+                    None if has_canonical else world_from_z,
+                    None if has_canonical else pitch,
+                    None if has_canonical else yaw,
                     row["id"],
                 ),
             )
@@ -63,9 +87,10 @@ def upsert_pro_real_utility(
         """
         INSERT INTO pro_real_utilities (
             map_slug, side, utility_type, from_x, from_y, to_x, to_y,
-            callout_from, callout_to, throw_type, usage_count, source_demo
+            callout_from, callout_to, throw_type, usage_count, source_demo,
+            trajectory_json, world_from_x, world_from_y, world_from_z, pitch, yaw
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pro Demo', 1, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Pro Demo', 1, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             map_slug,
@@ -78,6 +103,12 @@ def upsert_pro_real_utility(
             callout_from,
             callout_to,
             source_demo,
+            trajectory_json,
+            world_from_x,
+            world_from_y,
+            world_from_z,
+            pitch,
+            yaw,
         ),
     )
 
@@ -99,9 +130,54 @@ def extract_pro_utilities_from_demo(
     events = dict(
         parser.parse_events(
             ["smokegrenade_detonate", "flashbang_detonate", "inferno_startburn"],
-            player=["X", "Y", "team_name"],
+            player=["X", "Y", "Z", "pitch", "yaw", "team_name"],
         )
     )
+
+    # Extract real ballistic grenade trajectories when available
+    traj_by_entity: dict[int, list[dict[str, Any]]] = {}
+    try:
+        gdf = parser.parse_grenades()
+        grows = gdf.to_dict(orient="records") if hasattr(gdf, "to_dict") else (list(gdf) if gdf else [])
+        for gr in grows:
+            eid = gr.get("entity_id") or gr.get("grenade_entity_id")
+            gx, gy, gz, gtick = gr.get("X"), gr.get("Y"), gr.get("Z"), gr.get("tick")
+            if eid is None or None in (gx, gy, gtick):
+                continue
+            if any(v != v for v in (gx, gy)):
+                continue
+            traj_by_entity.setdefault(int(eid), []).append(
+                {"tick": int(gtick), "x": float(gx), "y": float(gy), "z": float(gz) if gz is not None and gz == gz else 0.0}
+            )
+    except Exception:
+        traj_by_entity = {}
+
+    def _build_trajectory_json(entity_id: Any) -> str:
+        if entity_id is None:
+            return "[]"
+        pts = traj_by_entity.get(int(entity_id))
+        if not pts or len(pts) < 2:
+            return "[]"
+        pts_sorted = sorted(pts, key=lambda p: p["tick"])
+        t0 = pts_sorted[0]["tick"]
+        tspan = max(1, pts_sorted[-1]["tick"] - t0)
+        # Downsample to at most 10 waypoints
+        step = max(1, len(pts_sorted) // 9)
+        sampled = pts_sorted[::step]
+        if sampled[-1] is not pts_sorted[-1]:
+            sampled.append(pts_sorted[-1])
+        out: list[dict[str, Any]] = []
+        for sp in sampled:
+            rx, ry = world_xy_to_radar_pct(map_slug, sp["x"], sp["y"])
+            out.append(
+                {
+                    "t": round((sp["tick"] - t0) / float(tspan), 3),
+                    "x": rx,
+                    "y": ry,
+                    "z": round(sp["z"], 1),
+                }
+            )
+        return json.dumps(out)
 
     mapping = [
         ("smokegrenade_detonate", "SMOKE"),
@@ -133,6 +209,9 @@ def extract_pro_utilities_from_demo(
                 continue
             c_from = nearest_callout(from_rx, from_ry, callout_coords)
             c_to = nearest_callout(to_rx, to_ry, callout_coords)
+            uz = r.get("user_Z")
+            upitch, uyaw = r.get("user_pitch"), r.get("user_yaw")
+            traj_str = _build_trajectory_json(r.get("entityid") or r.get("entity_id"))
             upsert_pro_real_utility(
                 conn,
                 map_slug=map_slug,
@@ -145,6 +224,12 @@ def extract_pro_utilities_from_demo(
                 callout_from=c_from if c_from != "Unknown" else "",
                 callout_to=c_to if c_to != "Unknown" else "",
                 source_demo=decompressed.name,
+                trajectory_json=traj_str,
+                world_from_x=round(float(ux), 2),
+                world_from_y=round(float(uy), 2),
+                world_from_z=round(float(uz), 2) if uz is not None and uz == uz else None,
+                pitch=round(float(upitch), 2) if upitch is not None and upitch == upitch else None,
+                yaw=round(float(uyaw), 2) if uyaw is not None and uyaw == uyaw else None,
             )
             extracted += 1
 

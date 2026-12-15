@@ -63,7 +63,7 @@ def _build_round_grounded_scenario(
     """Builds a 2D simulation strictly grounded on real walkable round_player_frames from that round."""
     frame_rows = conn.execute(
         """
-        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive
+        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
         FROM round_player_frames
         WHERE match_id = ? AND round_num = ? AND t_sec <= 45.0
         ORDER BY t_sec ASC
@@ -120,6 +120,7 @@ def _build_round_grounded_scenario(
                 "x": _clamp_xy(float(f["radar_x"])),
                 "y": _clamp_xy(float(f["radar_y"])),
                 "yaw": round(float(f["yaw"]), 1),
+                "z": round(float(f["world_z"]), 1) if f.get("world_z") is not None else None,
                 "alive": bool(f["is_alive"]),
             }
             for f in windowed

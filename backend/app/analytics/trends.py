@@ -120,3 +120,102 @@ def compute_player_trends(
             _build_category("kd", "Trocas & K/D", "", kd_pts),
         ],
     }
+
+
+def build_longitudinal_memory_block(
+    conn: sqlite3.Connection,
+    player_name: str | None = None,
+    map_slug: str | None = None,
+    window: int = 5,
+) -> dict[str, Any]:
+    """Computes up to 3 factual longitudinal regressions/improvements for AI Coach context."""
+    if not player_name or not player_name.strip():
+        return {"highlights_pt": [], "prompt_block": ""}
+
+    def _fetch_rows(use_map: bool) -> list[sqlite3.Row]:
+        clauses = ["COALESCE(m.demo_type, 'mine') = 'mine'", "LOWER(mp.player_name) = LOWER(?)"]
+        params: list[Any] = [player_name.strip()]
+        if use_map and map_slug:
+            clauses.append("LOWER(m.map_slug) = LOWER(?)")
+            params.append(map_slug.strip())
+        params.append(window * 2)
+        return conn.execute(
+            f"""
+            SELECT
+                m.id AS match_id,
+                m.map_slug,
+                mp.adr,
+                mp.hs_pct,
+                COALESCE(aim.avg_ttd_ms, 0.0) AS avg_ttd_ms,
+                COALESCE(aim.counter_strafe_pct, 0.0) AS counter_strafe_pct,
+                COALESCE(aim.isolated_peeks_count, 0) AS isolated_peeks_count
+            FROM matches m
+            JOIN match_players mp ON mp.match_id = m.id
+            LEFT JOIN player_aim_mechanics aim
+                ON aim.match_id = m.id AND LOWER(aim.player_name) = LOWER(mp.player_name)
+            WHERE {' AND '.join(clauses)}
+            ORDER BY COALESCE(m.played_at, m.parsed_at) DESC, m.id DESC
+            LIMIT ?
+            """,
+            tuple(params),
+        ).fetchall()
+
+    rows = _fetch_rows(use_map=bool(map_slug))
+    scope_label = f"em {map_slug.upper()}" if (map_slug and len(rows) >= 3) else "global"
+    if len(rows) < 3 and map_slug:
+        rows = _fetch_rows(use_map=False)
+
+    if len(rows) < 3:
+        return {"highlights_pt": [], "prompt_block": ""}
+
+    # rows are newest-first
+    recent = rows[: min(window, len(rows) // 2 or 1)]
+    previous = rows[len(recent) :]
+    if not previous:
+        return {"highlights_pt": [], "prompt_block": ""}
+
+    def _avg(items: list[sqlite3.Row], col: str, nonzero: bool = False) -> float:
+        vals = [float(r[col] or 0.0) for r in items if (not nonzero or float(r[col] or 0.0) > 0.0)]
+        return round(sum(vals) / len(vals), 1) if vals else 0.0
+
+    candidates: list[tuple[float, str]] = []
+
+    ttd_rec, ttd_prev = _avg(recent, "avg_ttd_ms", True), _avg(previous, "avg_ttd_ms", True)
+    if ttd_rec > 0 and ttd_prev > 0 and abs(ttd_rec - ttd_prev) >= 15.0:
+        diff = round(ttd_rec - ttd_prev, 1)
+        verb = "subiu" if diff > 0 else "melhorou (desceu)"
+        candidates.append((abs(diff) / 10.0, f"Nos últimos {len(recent)} jogos ({scope_label}), o teu TTD {verb} {abs(diff)}ms ({ttd_prev}ms → {ttd_rec}ms)."))
+
+    cs_rec, cs_prev = _avg(recent, "counter_strafe_pct", True), _avg(previous, "counter_strafe_pct", True)
+    if cs_rec > 0 and cs_prev > 0 and abs(cs_rec - cs_prev) >= 2.5:
+        diff = round(cs_rec - cs_prev, 1)
+        verb = "subiu" if diff > 0 else "caiu"
+        candidates.append((abs(diff), f"Nos últimos {len(recent)} jogos ({scope_label}), o Counter-Strafe {verb} {abs(diff)}% ({cs_prev}% → {cs_rec}%)."))
+
+    adr_rec, adr_prev = _avg(recent, "adr"), _avg(previous, "adr")
+    if abs(adr_rec - adr_prev) >= 4.0:
+        diff = round(adr_rec - adr_prev, 1)
+        verb = "subiu" if diff > 0 else "caiu"
+        candidates.append((abs(diff) * 0.6, f"Nos últimos {len(recent)} jogos ({scope_label}), o teu ADR {verb} {abs(diff)} ({adr_prev} → {adr_rec})."))
+
+    hs_rec, hs_prev = _avg(recent, "hs_pct"), _avg(previous, "hs_pct")
+    if abs(hs_rec - hs_prev) >= 3.0:
+        diff = round(hs_rec - hs_prev, 1)
+        verb = "subiu" if diff > 0 else "caiu"
+        candidates.append((abs(diff) * 0.5, f"Nos últimos {len(recent)} jogos ({scope_label}), o HS% {verb} {abs(diff)}% ({hs_prev}% → {hs_rec}%)."))
+
+    iso_rec, iso_prev = _avg(recent, "isolated_peeks_count"), _avg(previous, "isolated_peeks_count")
+    if abs(iso_rec - iso_prev) >= 1.0:
+        diff = round(iso_rec - iso_prev, 1)
+        verb = "aumentaram" if diff > 0 else "reduziram"
+        candidates.append((abs(diff) * 2.0, f"Nos últimos {len(recent)} jogos ({scope_label}), os peeks isolados {verb} ({iso_prev} → {iso_rec}/jogo)."))
+
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    highlights = [txt for _, txt in candidates[:3]]
+    if not highlights:
+        return {"highlights_pt": [], "prompt_block": ""}
+
+    prompt_block = "\n\nEVOLUÇÃO LONGITUDINAL DO JOGADOR (referencia quando relevante):\n" + "\n".join(
+        f"- {h}" for h in highlights
+    )
+    return {"highlights_pt": highlights, "prompt_block": prompt_block}

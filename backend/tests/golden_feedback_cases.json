@@ -1,0 +1,29 @@
+[
+  {
+    "id": "golden_sim_no_flash",
+    "target_type": "simulation",
+    "map_slug": "mirage",
+    "player_name": "Tester",
+    "target_ref": "R4",
+    "comment_pt": "Sem flash nesta jogada porque cega a equipa",
+    "expected_suppressed": ["FLASH"]
+  },
+  {
+    "id": "golden_sim_no_smoke",
+    "target_type": "simulation",
+    "map_slug": "inferno",
+    "player_name": "Tester",
+    "target_ref": "R7",
+    "comment_pt": "Parar de sugerir smoke aqui",
+    "expected_suppressed": ["SMOKE"]
+  },
+  {
+    "id": "golden_match_review_rule",
+    "target_type": "match_review",
+    "map_slug": "mirage",
+    "player_name": "Tester",
+    "target_ref": "Utilitários",
+    "comment_pt": "Não sugerir rush B em ronda ECO",
+    "expected_prompt_substring": "[EVITAR] Não sugerir rush B em ronda ECO"
+  }
+]

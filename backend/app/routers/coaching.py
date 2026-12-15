@@ -7,6 +7,7 @@ from app.coaching.dossier import build_match_ai_dossier
 from app.coaching.feedback_tuning import (
     delete_coaching_feedback,
     export_feedback_jsonl,
+    export_negative_golden_cases,
     list_coaching_feedback,
     save_coaching_feedback,
 )
@@ -21,7 +22,7 @@ from app.coaching.engine import (
     team_coach_advice,
 )
 from app.coaching.match_coach import analyze_match_with_ai, answer_match_chat_question
-from app.coaching.practice_cfg import generate_practice_cfg
+from app.coaching.practice_cfg import generate_practice_cfg, generate_single_lineup_cfg
 from app.coaching.simulation_schema import SimulateMatchRequest
 from app.coaching.simulator import generate_match_simulation
 from app.db import get_db
@@ -164,6 +165,15 @@ def get_match_practice_cfg(match_id: int) -> dict[str, Any]:
     return res
 
 
+@router.get("/practice-lineup/{utility_id}")
+def get_single_practice_lineup_cfg(utility_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        res = generate_single_lineup_cfg(conn, utility_id)
+    if not res:
+        raise HTTPException(status_code=404, detail=f"Utility {utility_id} not found")
+    return res
+
+
 class CoachingFeedbackRequest(BaseModel):
     match_id: int | None = None
     player_name: str = ""
@@ -219,3 +229,9 @@ def export_coaching_feedback_dataset(player_name: str | None = Query(default=Non
         media_type="application/x-ndjson",
         headers={"Content-Disposition": 'attachment; filename="cs2_coach_feedback.jsonl"'},
     )
+
+
+@router.get("/feedback/export-golden")
+def export_coaching_golden_cases(player_name: str | None = Query(default=None)) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        return export_negative_golden_cases(conn, player_name=player_name)

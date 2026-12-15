@@ -431,6 +431,52 @@ def _m015_pro_position_anchors(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m016_events_round_t_sec(conn: sqlite3.Connection) -> None:
+    """Adds round_t_sec to demo_events_xy for temporal heatmap filtering."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(demo_events_xy)").fetchall()}
+    if "round_t_sec" not in cols:
+        conn.execute("ALTER TABLE demo_events_xy ADD COLUMN round_t_sec REAL DEFAULT NULL")
+
+
+def _m017_z_and_trajectories(conn: sqlite3.Connection) -> None:
+    """Adds world_z/yaw to events & frames, and trajectory/world_from/pitch/yaw to pro_real_utilities."""
+    ev_cols = {r[1] for r in conn.execute("PRAGMA table_info(demo_events_xy)").fetchall()}
+    if "world_z" not in ev_cols:
+        conn.execute("ALTER TABLE demo_events_xy ADD COLUMN world_z REAL DEFAULT NULL")
+    if "yaw" not in ev_cols:
+        conn.execute("ALTER TABLE demo_events_xy ADD COLUMN yaw REAL DEFAULT NULL")
+
+    fr_cols = {r[1] for r in conn.execute("PRAGMA table_info(round_player_frames)").fetchall()}
+    if "world_z" not in fr_cols:
+        conn.execute("ALTER TABLE round_player_frames ADD COLUMN world_z REAL DEFAULT NULL")
+
+    pu_cols = {r[1] for r in conn.execute("PRAGMA table_info(pro_real_utilities)").fetchall()}
+    for col, col_def in (
+        ("trajectory_json", "TEXT NOT NULL DEFAULT '[]'"),
+        ("world_from_x", "REAL DEFAULT NULL"),
+        ("world_from_y", "REAL DEFAULT NULL"),
+        ("world_from_z", "REAL DEFAULT NULL"),
+        ("pitch", "REAL DEFAULT NULL"),
+        ("yaw", "REAL DEFAULT NULL"),
+    ):
+        if col not in pu_cols:
+            conn.execute(f"ALTER TABLE pro_real_utilities ADD COLUMN {col} {col_def}")
+
+
+def _m018_pro_utility_setpos(conn: sqlite3.Connection) -> None:
+    """Idempotently ensures setpos/setang columns exist on pro_real_utilities."""
+    pu_cols = {r[1] for r in conn.execute("PRAGMA table_info(pro_real_utilities)").fetchall()}
+    for col, col_def in (
+        ("world_from_x", "REAL DEFAULT NULL"),
+        ("world_from_y", "REAL DEFAULT NULL"),
+        ("world_from_z", "REAL DEFAULT NULL"),
+        ("pitch", "REAL DEFAULT NULL"),
+        ("yaw", "REAL DEFAULT NULL"),
+    ):
+        if col not in pu_cols:
+            conn.execute(f"ALTER TABLE pro_real_utilities ADD COLUMN {col} {col_def}")
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -447,6 +493,9 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (13, "013_player_aim_mechanics", _m013_player_aim_mechanics),
     (14, "014_ai_coaching_feedback", _m014_ai_coaching_feedback),
     (15, "015_pro_position_anchors", _m015_pro_position_anchors),
+    (16, "016_events_round_t_sec", _m016_events_round_t_sec),
+    (17, "017_z_and_trajectories", _m017_z_and_trajectories),
+    (18, "018_pro_utility_setpos", _m018_pro_utility_setpos),
 ]
 
 

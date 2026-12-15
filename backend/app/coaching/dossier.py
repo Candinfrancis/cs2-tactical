@@ -4,6 +4,7 @@ from typing import Any
 from app.analytics.comparison import compare_match_to_pro
 from app.analytics.pro_positions import get_pro_positions_summary
 from app.analytics.round_economy import get_round_economy_context
+from app.analytics.trends import build_longitudinal_memory_block
 
 
 def build_match_ai_dossier(
@@ -104,6 +105,7 @@ def build_match_ai_dossier(
     ]
 
     economy_ctx = get_round_economy_context(conn, match_id, comp["player_name"])
+    longitudinal = build_longitudinal_memory_block(conn, comp["player_name"], comp["map_slug"])
 
     return {
         "match": {
@@ -139,4 +141,5 @@ def build_match_ai_dossier(
         "round_economy": economy_ctx.get("rounds", [])[:24],
         "pro_economy_patterns": economy_ctx.get("pro_patterns", [])[:8],
         "pro_positions_summary": get_pro_positions_summary(conn, comp["map_slug"]),
+        "longitudinal_highlights": longitudinal.get("highlights_pt", []),
     }

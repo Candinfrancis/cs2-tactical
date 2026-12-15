@@ -160,3 +160,28 @@ def export_feedback_jsonl(conn: sqlite3.Connection, player_name: str | None = No
         }
         lines.append(json.dumps(record, ensure_ascii=False))
     return "\n".join(lines) + ("\n" if lines else "")
+
+
+def export_negative_golden_cases(
+    conn: sqlite3.Connection,
+    player_name: str | None = None,
+    limit: int = 100,
+) -> list[dict[str, Any]]:
+    """Exports negative-rated (-1) coaching feedback as deterministic regression test cases."""
+    params: list[Any] = []
+    pfilter = ""
+    if player_name and player_name.strip():
+        pfilter = "AND LOWER(player_name) = LOWER(?)"
+        params.append(player_name.strip())
+    params.append(limit)
+    rows = conn.execute(
+        f"""
+        SELECT id, match_id, player_name, map_slug, target_type, target_ref, comment_pt, context_snippet, created_at
+        FROM ai_coaching_feedback
+        WHERE rating = -1 {pfilter}
+        ORDER BY id DESC
+        LIMIT ?
+        """,
+        tuple(params),
+    ).fetchall()
+    return [dict(r) for r in rows]

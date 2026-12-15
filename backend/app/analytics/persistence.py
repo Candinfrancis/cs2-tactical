@@ -37,9 +37,9 @@ def persist_normalized_demo(
         """
         INSERT INTO matches (
             match_id_external, map_slug, demo_path, result, score_us, score_them,
-            total_rounds, source, demo_type, analyzed_player, parsed_at
+            total_rounds, source, demo_type, analyzed_player, played_at, parsed_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?, datetime('now')), datetime('now'))
         ON CONFLICT(match_id_external) DO UPDATE SET
             map_slug = excluded.map_slug,
             demo_path = excluded.demo_path,
@@ -50,6 +50,7 @@ def persist_normalized_demo(
             source = excluded.source,
             demo_type = excluded.demo_type,
             analyzed_player = COALESCE(excluded.analyzed_player, matches.analyzed_player),
+            played_at = COALESCE(excluded.played_at, matches.played_at),
             parsed_at = datetime('now')
         """,
         (
@@ -63,6 +64,7 @@ def persist_normalized_demo(
             source,
             demo_type,
             analyzed_player or target_player_name or "",
+            demo.played_at,
         ),
     )
     match_row = conn.execute(

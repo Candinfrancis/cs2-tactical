@@ -5,6 +5,7 @@ import type {
   CoachingReport,
   CommandResponse,
   DemoEventXY,
+  SessionsFatigueResponse,
   DemoMistake,
   EconomyRecommendation,
   EconomyRequest,
@@ -355,9 +356,22 @@ export const api = {
     );
   },
 
-  getMatchHeatmap: (matchId: number, eventType?: string) => {
+  getAnalyticsSessions: (playerName?: string, daysLimit = 14) => {
+    const params = new URLSearchParams({ days_limit: String(daysLimit) });
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    return request<SessionsFatigueResponse>(`/api/analytics/sessions?${params.toString()}`);
+  },
+
+  getMatchHeatmap: (
+    matchId: number,
+    eventType?: string,
+    budgetTier?: string,
+    timeWindow?: string
+  ) => {
     const params = new URLSearchParams();
     if (eventType) params.set('event_type', eventType);
+    if (budgetTier && budgetTier !== 'ALL') params.set('budget_tier', budgetTier);
+    if (timeWindow && timeWindow !== 'ALL') params.set('time_window', timeWindow);
     const qs = params.toString();
     return request<DemoEventXY[]>(
       `/api/analytics/matches/${matchId}/heatmap${qs ? `?${qs}` : ''}`
@@ -428,6 +442,19 @@ export const api = {
       cfg_text: string;
       console_one_liner: string;
     }>(`/api/coaching/matches/${matchId}/practice-cfg`),
+
+  getPracticeLineupCfg: (utilityId: number) =>
+    request<{
+      utility_id: number;
+      map_slug: string;
+      utility_type: string;
+      callout_from: string;
+      callout_to: string;
+      has_setpos: boolean;
+      filename: string;
+      cfg_text: string;
+      console_one_liner: string;
+    }>(`/api/coaching/practice-lineup/${utilityId}`),
 
   submitCoachingFeedback: (payload: {
     match_id?: number;

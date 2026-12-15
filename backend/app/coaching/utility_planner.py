@@ -1,5 +1,6 @@
 """Context-aware, geometrically validated, and timing-synchronized utility planner for 2D simulations."""
 
+import json
 import math
 import sqlite3
 from typing import Any
@@ -286,10 +287,28 @@ def plan_tactical_utilities(
 
             if utype == "FLASH" and not is_flash_safe_for_team(tx, ty, friendly_at_det, enemy_at_det):
                 continue
-            if utype in ("FLASH", "MOLOTOV") and not is_line_clear_of_solids(
-                map_slug, float(best_kf["x"]), float(best_kf["y"]), tx, ty, max_solid_ratio=0.08
-            ):
-                continue
+
+            raw_traj = cand.get("trajectory_json") or "[]"
+            try:
+                parsed_traj = json.loads(raw_traj) if isinstance(raw_traj, str) else list(raw_traj)
+            except Exception:
+                parsed_traj = []
+            has_real_traj = isinstance(parsed_traj, list) and len(parsed_traj) >= 2
+
+            if utype in ("FLASH", "MOLOTOV") and not has_real_traj:
+                from_z = best_kf.get("z")
+                to_z = parsed_traj[-1].get("z") if (isinstance(parsed_traj, list) and parsed_traj) else None
+                if not is_line_clear_of_solids(
+                    map_slug,
+                    float(best_kf["x"]),
+                    float(best_kf["y"]),
+                    tx,
+                    ty,
+                    max_solid_ratio=0.08,
+                    from_z=float(from_z) if from_z is not None else None,
+                    to_z=float(to_z) if to_z is not None else None,
+                ):
+                    continue
             if utype == "SMOKE" and not is_smoke_blocking_enemy(tx, ty, you_at_contact, enemy_at_det):
                 continue
 
@@ -314,9 +333,16 @@ def plan_tactical_utilities(
         c_from = chosen.get("callout_from") or "Posição Tática"
         c_to = chosen.get("callout_to") or callout or "Choke Point"
         uses = int(chosen.get("usage_count") or 1)
+        try:
+            chosen_traj = json.loads(chosen.get("trajectory_json") or "[]")
+            if not isinstance(chosen_traj, list):
+                chosen_traj = []
+        except Exception:
+            chosen_traj = []
         planned.append(
             {
                 "type": utype,
+                "utility_id": int(chosen["id"]) if chosen.get("id") is not None else None,
                 "thrower_label": best_actor["label"],
                 "throw_type": chosen.get("throw_type") or "Pro Demo",
                 "callout_from": c_from,
@@ -329,6 +355,7 @@ def plan_tactical_utilities(
                 "detonate_sec": detonate_sec,
                 "duration_sec": active_dur,
                 "note_pt": f"{utype.title()} ({throw_sec}s): {c_from} → {c_to} ({uses}x Pro)",
+                "trajectory": chosen_traj,
             }
         )
 

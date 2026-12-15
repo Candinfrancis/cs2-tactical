@@ -2,6 +2,7 @@ import json
 import sqlite3
 from typing import Any
 
+from app.analytics.trends import build_longitudinal_memory_block
 from app.coaching.dossier import build_match_ai_dossier
 from app.coaching.feedback_tuning import build_prompt_tuning_block
 from app.services.ai_provider import _call_llm_json
@@ -175,6 +176,8 @@ def _deterministic_match_analysis(dossier: dict[str, Any]) -> dict[str, Any]:
         pro_insights.append(
             f"Morreste {top_spot['deaths']}x em {top_spot['callout']}. Pros alternam off-angles e recuam após o primeiro contacto."
         )
+    for lh in dossier.get("longitudinal_highlights", [])[:2]:
+        pro_insights.append(lh)
     if not pro_insights:
         pro_insights.append(
             "Ritmo estatístico próximo da referência Pro; foca-te em manter consistência nos rounds de vantagem."
@@ -246,8 +249,11 @@ async def analyze_match_with_ai(
                 pass
 
     tuning_block = build_prompt_tuning_block(conn, resolved_player, str(dossier["match"]["map_slug"]))
+    longitudinal = build_longitudinal_memory_block(
+        conn, resolved_player, str(dossier["match"]["map_slug"])
+    )
     llm_result = await _call_llm_json(
-        SYSTEM_PROMPT + tuning_block,
+        SYSTEM_PROMPT + tuning_block + longitudinal.get("prompt_block", ""),
         json.dumps(dossier, ensure_ascii=False),
     )
     if llm_result and isinstance(llm_result, dict) and "summary_pt" in llm_result:

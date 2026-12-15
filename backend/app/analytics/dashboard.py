@@ -2,7 +2,7 @@ import sqlite3
 from typing import Any
 
 from app.analytics.clutches import get_clutch_summary
-from app.analytics.history import get_historical_performance
+from app.analytics.history import compute_session_fatigue_stats, get_historical_performance
 from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.openings import get_opening_duels_summary
 from app.analytics.player_stats import list_tracked_players
@@ -27,5 +27,6 @@ def get_performance_dashboard(
         "trades": get_trade_summary(conn, map_slug=map_slug),
         "clutches": get_clutch_summary(conn, map_slug=map_slug),
         "utility": get_utility_summary(conn, map_slug=map_slug),
+        "sessions": compute_session_fatigue_stats(conn, player_name=player_name),
         "top_players": list_tracked_players(conn, limit=10),
     }

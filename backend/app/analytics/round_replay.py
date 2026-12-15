@@ -12,10 +12,10 @@ def extract_round_frames_from_demo(
     map_slug: str,
     sample_step_ticks: int = 32,
     tickrate: int = 64,
-) -> list[tuple[int, float, str, str, float, float, float, int]]:
+) -> list[tuple[int, float, str, str, float, float, float, int, float | None]]:
     """
     Extracts sampled player positions (0.5s steps at 64 tick) per round from a CS2 demo.
-    Returns tuples: (round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive).
+    Returns tuples: (round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z).
     """
     from demoparser2 import DemoParser  # type: ignore[import-not-found]
 
@@ -64,8 +64,8 @@ def extract_round_frames_from_demo(
     if not sampled_ticks:
         return []
 
-    df = parser.parse_ticks(["X", "Y", "yaw", "is_alive", "team_num", "total_rounds_played"], ticks=sampled_ticks)
-    rows: list[tuple[int, float, str, str, float, float, float, int]] = []
+    df = parser.parse_ticks(["X", "Y", "Z", "yaw", "is_alive", "team_num", "total_rounds_played"], ticks=sampled_ticks)
+    rows: list[tuple[int, float, str, str, float, float, float, int, float | None]] = []
     for rec in _to_records(df):
         tick = int(rec.get("tick") or 0)
         if tick not in tick_to_round_t:
@@ -87,7 +87,9 @@ def extract_round_frames_from_demo(
         if not name:
             continue
         is_alive = 1 if bool(rec.get("is_alive")) else 0
-        rows.append((round_num, t_sec, name, side, rx, ry, yaw, is_alive))
+        z_raw = rec.get("Z")
+        world_z = round(float(z_raw), 1) if z_raw is not None and z_raw == z_raw else None
+        rows.append((round_num, t_sec, name, side, rx, ry, yaw, is_alive, world_z))
 
     return rows
 
@@ -95,22 +97,26 @@ def extract_round_frames_from_demo(
 def persist_round_frames(
     conn: sqlite3.Connection,
     match_id: int,
-    frames: list[tuple[int, float, str, str, float, float, float, int]],
+    frames: list[tuple[Any, ...]],
 ) -> int:
     """Idempotently stores sampled round player frames for a match."""
     conn.execute("DELETE FROM round_player_frames WHERE match_id = ?", (match_id,))
     if not frames:
         return 0
+    normalized = [
+        (*f, None) if len(f) == 8 else f[:9]
+        for f in frames
+    ]
     conn.executemany(
         """
         INSERT INTO round_player_frames (
-            match_id, round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive
+            match_id, round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
-        [(match_id, *f) for f in frames],
+        [(match_id, *f) for f in normalized],
     )
-    return len(frames)
+    return len(normalized)
 
 
 def get_round_replay_data(
@@ -128,7 +134,7 @@ def get_round_replay_data(
 
     frame_rows = conn.execute(
         """
-        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive
+        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
         FROM round_player_frames
         WHERE match_id = ? AND round_num = ?
         ORDER BY t_sec ASC, player_name ASC
@@ -148,6 +154,7 @@ def get_round_replay_data(
                 "y": float(r["radar_y"]),
                 "yaw": float(r["yaw"]),
                 "is_alive": bool(r["is_alive"]),
+                "z": float(r["world_z"]) if r["world_z"] is not None else None,
             }
         )
 

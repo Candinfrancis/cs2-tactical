@@ -317,6 +317,46 @@ export interface DemoEventXY {
   radar_x: number;
   radar_y: number;
   is_headshot: number;
+  round_t_sec?: number | null;
+  budget_tier?: string | null;
+}
+
+export interface SessionGameStat {
+  game_index: number;
+  match_id: number;
+  map_slug: string;
+  result: string;
+  adr: number;
+  kd: number;
+  hs_pct: number;
+  counter_strafe_pct: number;
+  avg_ttd_ms: number;
+}
+
+export interface SessionDaySummary {
+  session_day: string;
+  games_count: number;
+  wins: number;
+  avg_adr: number;
+  avg_counter_strafe_pct: number;
+  avg_ttd_ms: number;
+  games: SessionGameStat[];
+}
+
+export interface SessionsFatigueResponse {
+  player_name: string;
+  sessions_count: number;
+  fatigue_detected: boolean;
+  alert_pt: string;
+  comparison: {
+    early_games_count: number;
+    late_games_count: number;
+    early_counter_strafe_pct: number;
+    late_counter_strafe_pct: number;
+    early_ttd_ms: number;
+    late_ttd_ms: number;
+  };
+  sessions: SessionDaySummary[];
 }
 
 export interface DuelPoint {
@@ -326,6 +366,8 @@ export interface DuelPoint {
   y: number;
   callout: string;
   weapon?: string;
+  yaw?: number | null;
+  world_z?: number | null;
 }
 
 export interface DuelFocusResponse {
@@ -333,6 +375,9 @@ export interface DuelFocusResponse {
   round_num: number;
   you_point: DuelPoint;
   opponent_point: DuelPoint | null;
+  angle_diff_deg?: number | null;
+  duel_angle_classification?: 'BACKSTAB' | 'OFF_ANGLE' | 'FRONTAL' | 'UNKNOWN';
+  duel_angle_label_pt?: string;
   verdict_pt: string;
 }
 
@@ -390,6 +435,7 @@ export interface SimKeyframe {
   x: number;
   y: number;
   yaw: number;
+  z?: number | null;
   alive?: boolean;
 }
 
@@ -406,8 +452,16 @@ export interface SimRoute {
   points: Array<{ x: number; y: number }>;
 }
 
+export interface SimTrajectoryPoint {
+  t: number;
+  x: number;
+  y: number;
+  z?: number | null;
+}
+
 export interface SimUtilityAction {
   type: 'SMOKE' | 'FLASH' | 'MOLOTOV' | 'HE';
+  utility_id?: number | null;
   thrower_label: string;
   from_x: number;
   from_y: number;
@@ -420,6 +474,7 @@ export interface SimUtilityAction {
   callout_from?: string;
   callout_to?: string;
   note_pt: string;
+  trajectory?: SimTrajectoryPoint[];
 }
 
 export interface SimShotExchange {

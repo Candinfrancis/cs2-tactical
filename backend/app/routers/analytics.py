@@ -5,7 +5,8 @@ from app.analytics.clutches import get_clutch_summary
 from app.analytics.comparison import compare_match_to_pro
 from app.analytics.dashboard import get_performance_dashboard
 from app.analytics.duel_focus import get_duel_focus
-from app.analytics.history import get_historical_performance
+from app.analytics.history import compute_session_fatigue_stats, get_historical_performance
+from app.tactical.radar_validator import validate_radars_from_db
 from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.openings import get_opening_duels_summary
 from app.analytics.persistence import get_match_detail, list_match_history
@@ -90,26 +91,44 @@ def get_match_mistakes(
 def get_match_heatmap_points(
     match_id: int,
     event_type: str | None = Query(default=None),
+    budget_tier: str | None = Query(default=None),
+    time_window: str | None = Query(default=None),
 ) -> list[dict[str, Any]]:
+    clauses = ["e.match_id = ?"]
+    params: list[Any] = [match_id]
+
+    if event_type:
+        clauses.append("e.event_type = ?")
+        params.append(event_type.upper())
+
+    if budget_tier and budget_tier.upper() != "ALL":
+        clauses.append("rpe.budget_tier = ?")
+        params.append(budget_tier.upper())
+
+    if time_window:
+        tw = time_window.upper()
+        if tw == "EARLY_20S":
+            clauses.append("e.round_t_sec IS NOT NULL AND e.round_t_sec <= 20.0")
+        elif tw == "MID_ROUND":
+            clauses.append("e.round_t_sec IS NOT NULL AND e.round_t_sec > 20.0 AND e.round_t_sec <= 60.0")
+        elif tw == "LATE_ROUND":
+            clauses.append("e.round_t_sec IS NOT NULL AND e.round_t_sec > 60.0")
+
+    where_sql = " AND ".join(clauses)
     with get_db() as conn:
-        if event_type:
-            rows = conn.execute(
-                """
-                SELECT * FROM demo_events_xy
-                WHERE match_id = ? AND event_type = ?
-                ORDER BY round_num ASC, tick ASC
-                """,
-                (match_id, event_type.upper()),
-            ).fetchall()
-        else:
-            rows = conn.execute(
-                """
-                SELECT * FROM demo_events_xy
-                WHERE match_id = ?
-                ORDER BY round_num ASC, tick ASC
-                """,
-                (match_id,),
-            ).fetchall()
+        rows = conn.execute(
+            f"""
+            SELECT e.*, rpe.budget_tier
+            FROM demo_events_xy e
+            LEFT JOIN round_player_economy rpe
+                ON rpe.match_id = e.match_id
+               AND rpe.round_num = e.round_num
+               AND LOWER(rpe.player_name) = LOWER(e.player_name)
+            WHERE {where_sql}
+            ORDER BY e.round_num ASC, e.tick ASC
+            """,
+            tuple(params),
+        ).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -180,6 +199,21 @@ def get_history_analytics(
 ) -> dict[str, Any]:
     with get_db() as conn:
         return get_historical_performance(conn, player_name=player_name, limit=limit)
+
+
+@router.get("/sessions")
+def get_sessions_fatigue_analytics(
+    player_name: str | None = Query(default=None),
+    days_limit: int = Query(default=14, ge=1, le=60),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        return compute_session_fatigue_stats(conn, player_name=player_name, days_limit=days_limit)
+
+
+@router.get("/validate-radars")
+def get_radar_validation_report() -> dict[str, Any]:
+    with get_db() as conn:
+        return validate_radars_from_db(conn)
 
 
 @router.get("/dashboard")

@@ -234,11 +234,11 @@ def persist_demo_mistakes_and_xy(
                 """
                 INSERT INTO demo_events_xy (
                     match_id, round_num, tick, event_type, player_name, side,
-                    weapon, callout, radar_x, radar_y, is_headshot
+                    weapon, callout, radar_x, radar_y, is_headshot, round_t_sec, world_z, yaw
                 )
-                VALUES (?, ?, ?, 'KILL', ?, ?, ?, ?, ?, ?, ?)
+                VALUES (?, ?, ?, 'KILL', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
-                (match_id, k.round_num, k.tick, k.attacker_name, k.attacker_team, k.weapon, cname, rx, ry, int(k.headshot)),
+                (match_id, k.round_num, k.tick, k.attacker_name, k.attacker_team, k.weapon, cname, rx, ry, int(k.headshot), k.round_t_sec, k.attacker_z, k.attacker_yaw),
             )
             xy_count += 1
 
@@ -251,11 +251,11 @@ def persist_demo_mistakes_and_xy(
                 """
                 INSERT INTO demo_events_xy (
                     match_id, round_num, tick, event_type, player_name, side,
-                    weapon, callout, radar_x, radar_y, is_headshot
+                    weapon, callout, radar_x, radar_y, is_headshot, round_t_sec, world_z, yaw
                 )
-                VALUES (?, ?, ?, 'DEATH', ?, ?, ?, ?, ?, ?, 0)
+                VALUES (?, ?, ?, 'DEATH', ?, ?, ?, ?, ?, ?, 0, ?, ?, ?)
                 """,
-                (match_id, k.round_num, k.tick, k.victim_name, k.victim_team, k.weapon, cname, rx, ry),
+                (match_id, k.round_num, k.tick, k.victim_name, k.victim_team, k.weapon, cname, rx, ry, k.round_t_sec, k.victim_z, k.victim_yaw),
             )
             xy_count += 1
 
@@ -273,11 +273,11 @@ def persist_demo_mistakes_and_xy(
                 """
                 INSERT INTO demo_events_xy (
                     match_id, round_num, tick, event_type, player_name, side,
-                    weapon, callout, radar_x, radar_y, is_headshot
+                    weapon, callout, radar_x, radar_y, is_headshot, round_t_sec, world_z
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, ?, ?)
                 """,
-                (match_id, g.round_num, g.tick, ev_type, g.thrower_name, g.thrower_team, ev_type.lower(), cname, rx, ry),
+                (match_id, g.round_num, g.tick, ev_type, g.thrower_name, g.thrower_team, ev_type.lower(), cname, rx, ry, g.round_t_sec, g.z),
             )
             xy_count += 1
 

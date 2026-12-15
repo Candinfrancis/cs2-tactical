@@ -5,15 +5,38 @@ MAP_RADAR_META: dict[str, dict[str, Any]] = {
     "mirage": {"pos_x": -3230, "pos_y": 1713, "scale": 5.0, "zones": ["A Site", "Mid", "B Site", "Palace", "Apartments"]},
     "inferno": {"pos_x": -2087, "pos_y": 3870, "scale": 4.9, "zones": ["A Site", "Banana", "Mid", "B Site", "Apartments"]},
     "dust2": {"pos_x": -2476, "pos_y": 3239, "scale": 4.4, "zones": ["A Long", "A Short", "Mid", "B Tunnels", "B Site"]},
-    "nuke": {"pos_x": -3453, "pos_y": 2887, "scale": 7.0, "zones": ["Outside", "Ramp", "A Site", "B Site", "Secret"]},
+    "nuke": {
+        "pos_x": -3453,
+        "pos_y": 2887,
+        "scale": 7.0,
+        "zones": ["Outside", "Ramp", "A Site", "B Site", "Secret"],
+        "lower_level": {"z_threshold": -495.0, "lower_suffix": "_lower"},
+    },
     "ancient": {"pos_x": -2953, "pos_y": 2164, "scale": 5.0, "zones": ["A Main", "Mid", "Donut", "B Lane", "Cave"]},
     "anubis": {"pos_x": -2796, "pos_y": 3328, "scale": 5.22, "zones": ["A Main", "Mid", "Connector", "Canal", "B Main"]},
     "overpass": {"pos_x": -4831, "pos_y": 1781, "scale": 5.2, "zones": ["Long A", "Bathrooms", "Connector", "Water", "Monster"]},
     "train": {"pos_x": -2308, "pos_y": 2078, "scale": 4.08, "zones": ["A Main", "Ivy", "Popdog", "B Ramp", "Heaven"]},
     "cobblestone": {"pos_x": -3840, "pos_y": 3072, "scale": 6.0, "zones": ["Drop", "B Plat", "Mid", "Long A", "Chicken Coop"]},
-    "vertigo": {"pos_x": -3168, "pos_y": 1762, "scale": 4.0, "zones": ["A Ramp", "Mid", "B Stairs", "A Site", "B Site"]},
+    "vertigo": {
+        "pos_x": -3168,
+        "pos_y": 1762,
+        "scale": 4.0,
+        "zones": ["A Ramp", "Mid", "B Stairs", "A Site", "B Site"],
+        "lower_level": {"z_threshold": 11700.0, "lower_suffix": "_lower"},
+    },
     "cache": {"pos_x": -2000, "pos_y": 3250, "scale": 5.5, "zones": ["A Main", "Mid", "Highway", "B Main", "Checkers"]},
 }
+
+
+def resolve_radar_layer(map_slug: str, z: float | None = None) -> str:
+    """Returns '<map_slug>_lower' for multi-level maps when z is below the floor threshold."""
+    slug = map_slug.lower().strip()
+    if z is None:
+        return slug
+    lower_cfg = MAP_RADAR_META.get(slug, {}).get("lower_level")
+    if lower_cfg and float(z) < float(lower_cfg["z_threshold"]):
+        return f"{slug}{lower_cfg.get('lower_suffix', '_lower')}"
+    return slug
 
 
 def world_to_radar(map_slug: str, x: float, y: float) -> dict[str, float]:

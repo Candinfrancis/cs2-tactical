@@ -1,7 +1,35 @@
-"""Simple, exact duel location lookup: shows where YOU were and where your killer/victim was."""
+"""Simple, exact duel location lookup: shows where YOU were and where your killer/victim was, with FOV cones."""
 
+import math
 import sqlite3
 from typing import Any
+
+from app.analytics.aim_mechanics import _wrap_angle_deg
+
+
+def classify_duel_angle(
+    you_x: float,
+    you_y: float,
+    you_yaw: float | None,
+    opp_x: float,
+    opp_y: float,
+) -> tuple[float | None, str, str]:
+    """Computes relative angle between player's yaw and vector to opponent in radar coords."""
+    if you_yaw is None:
+        return None, "UNKNOWN", ""
+    dx = opp_x - you_x
+    dy = opp_y - you_y
+    if math.hypot(dx, dy) < 0.1:
+        return 0.0, "FRONTAL", "Duelo frontal"
+    # Radar Y is inverted vs Source 2 world Y (+Y is North in Source 2, South in radar/SVG)
+    ideal_yaw = math.degrees(math.atan2(-dy, dx))
+    diff = round(_wrap_angle_deg(ideal_yaw - float(you_yaw)), 1)
+    abs_diff = abs(diff)
+    if abs_diff > 110.0:
+        return diff, "BACKSTAB", "De costas / Timing"
+    if abs_diff > 45.0:
+        return diff, "OFF_ANGLE", "Off-angle / Flanco"
+    return diff, "FRONTAL", "Duelo frontal"
 
 
 def get_duel_focus(
@@ -12,7 +40,8 @@ def get_duel_focus(
 ) -> dict[str, Any] | None:
     ev = conn.execute(
         """
-        SELECT id, match_id, round_num, tick, event_type, player_name, side, weapon, callout, radar_x, radar_y, is_headshot
+        SELECT id, match_id, round_num, tick, event_type, player_name, side, weapon, callout,
+               radar_x, radar_y, is_headshot, world_z, yaw
         FROM demo_events_xy
         WHERE id = ? AND match_id = ?
         """,
@@ -29,12 +58,14 @@ def get_duel_focus(
     ev_tick = int(ev["tick"] or 0)
     weapon = str(ev["weapon"] or "")
     callout = str(ev["callout"] or "Mapa")
+    you_yaw = float(ev["yaw"]) if ev["yaw"] is not None else None
+    you_z = float(ev["world_z"]) if ev["world_z"] is not None else None
 
     # Find the exact counterpart event (KILL <-> DEATH) at the same tick in the same round
     counter_type = "DEATH" if ev_type == "KILL" else "KILL"
     counter = conn.execute(
         """
-        SELECT id, tick, event_type, player_name, side, weapon, callout, radar_x, radar_y
+        SELECT id, tick, event_type, player_name, side, weapon, callout, radar_x, radar_y, world_z, yaw
         FROM demo_events_xy
         WHERE match_id = ? AND round_num = ? AND event_type = ? AND side != ?
         ORDER BY ABS(tick - ?) ASC
@@ -44,15 +75,24 @@ def get_duel_focus(
     ).fetchone()
 
     opponent_point: dict[str, Any] | None = None
+    angle_diff_deg: float | None = None
+    angle_class = "UNKNOWN"
+    angle_label_pt = ""
     if counter and abs(int(counter["tick"]) - ev_tick) <= 64:
+        opp_x, opp_y = float(counter["radar_x"]), float(counter["radar_y"])
         opponent_point = {
             "player_name": str(counter["player_name"] or "Adversário"),
             "side": str(counter["side"] or ""),
-            "x": float(counter["radar_x"]),
-            "y": float(counter["radar_y"]),
+            "x": opp_x,
+            "y": opp_y,
             "callout": str(counter["callout"] or "Mapa"),
             "weapon": str(counter["weapon"] or weapon),
+            "yaw": float(counter["yaw"]) if counter["yaw"] is not None else None,
+            "world_z": float(counter["world_z"]) if counter["world_z"] is not None else None,
         }
+        angle_diff_deg, angle_class, angle_label_pt = classify_duel_angle(
+            ev_x, ev_y, you_yaw, opp_x, opp_y
+        )
 
     if ev_type == "KILL":
         opp_txt = (
@@ -78,7 +118,12 @@ def get_duel_focus(
             "x": ev_x,
             "y": ev_y,
             "callout": callout,
+            "yaw": you_yaw,
+            "world_z": you_z,
         },
         "opponent_point": opponent_point,
+        "angle_diff_deg": angle_diff_deg,
+        "duel_angle_classification": angle_class,
+        "duel_angle_label_pt": angle_label_pt,
         "verdict_pt": verdict_pt,
     }

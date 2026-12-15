@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
@@ -68,6 +69,11 @@ class NormalizedKill:
     attacker_y: float = 0.0
     victim_x: float = 0.0
     victim_y: float = 0.0
+    attacker_z: float | None = None
+    victim_z: float | None = None
+    attacker_yaw: float | None = None
+    victim_yaw: float | None = None
+    round_t_sec: float | None = None
 
 
 @dataclass
@@ -92,6 +98,7 @@ class NormalizedGrenade:
     x: float = 0.0
     y: float = 0.0
     z: float = 0.0
+    round_t_sec: float | None = None
 
 
 @dataclass
@@ -160,6 +167,7 @@ class NormalizedDemo:
     map_slug: str
     demo_path: str = ""
     tickrate: int = 64
+    played_at: str | None = None
     players: list[NormalizedPlayer] = field(default_factory=list)
     rounds: list[NormalizedRound] = field(default_factory=list)
     kills: list[NormalizedKill] = field(default_factory=list)
@@ -189,8 +197,10 @@ def normalize_raw_events(
     raw_blinds: Any = None,
     raw_purchases: Any = None,
     raw_shots: Any = None,
+    raw_freeze_ends: Any = None,
     demo_path: str = "",
     tickrate: int = 64,
+    played_at: str | None = None,
 ) -> NormalizedDemo:
     """Converts raw demoparser2 DataFrames or dicts into a clean, deterministic NormalizedDemo."""
     clean_map = map_slug.lower().strip()
@@ -209,6 +219,25 @@ def normalize_raw_events(
             team=normalize_side(row.get("team_name") or row.get("team") or row.get("team_number")),
         )
 
+    freeze_end_by_round: dict[int, int] = {}
+    for row in _iter_rows(raw_freeze_ends):
+        t_tick = _to_int(row.get("tick"))
+        if t_tick <= 0:
+            continue
+        rnum = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
+            0 if "round_num" in row else 1
+        )
+        rnum = max(1, rnum)
+        # Keep the latest freeze_end tick for that round
+        if rnum not in freeze_end_by_round or t_tick > freeze_end_by_round[rnum]:
+            freeze_end_by_round[rnum] = t_tick
+
+    def _calc_round_t(rnum: int, tick_val: int) -> float | None:
+        fe = freeze_end_by_round.get(rnum)
+        if fe is None or tickrate <= 0:
+            return None
+        return round(max(0.0, (tick_val - fe) / float(tickrate)), 2)
+
     kills: list[NormalizedKill] = []
     for row in _iter_rows(raw_kills):
         att_sid = str(row.get("attacker_steamid") or row.get("attacker_name") or "").strip()
@@ -220,10 +249,12 @@ def normalize_raw_events(
         round_num = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
             0 if "round_num" in row else 1
         )
+        rnum_clean = max(1, round_num)
+        k_tick = _to_int(row.get("tick"))
         kills.append(
             NormalizedKill(
-                tick=_to_int(row.get("tick")),
-                round_num=max(1, round_num),
+                tick=k_tick,
+                round_num=rnum_clean,
                 attacker_steamid=att_sid,
                 attacker_name=att_name,
                 attacker_team=att_team,
@@ -239,6 +270,11 @@ def normalize_raw_events(
                 attacker_y=_to_float(row.get("attacker_Y") or row.get("attacker_y")),
                 victim_x=_to_float(row.get("user_X") or row.get("victim_x")),
                 victim_y=_to_float(row.get("user_Y") or row.get("victim_y")),
+                attacker_z=_to_float(row.get("attacker_Z")) if row.get("attacker_Z") is not None else None,
+                victim_z=_to_float(row.get("user_Z")) if row.get("user_Z") is not None else None,
+                attacker_yaw=_to_float(row.get("attacker_yaw")) if row.get("attacker_yaw") is not None else None,
+                victim_yaw=_to_float(row.get("user_yaw")) if row.get("user_yaw") is not None else None,
+                round_t_sec=_calc_round_t(rnum_clean, k_tick),
             )
         )
         if att_sid and att_sid not in players_by_id:
@@ -277,10 +313,12 @@ def normalize_raw_events(
         round_num = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
             0 if "round_num" in row else 1
         )
+        rnum_clean = max(1, round_num)
+        g_tick = _to_int(row.get("tick"))
         grenades.append(
             NormalizedGrenade(
-                tick=_to_int(row.get("tick")),
-                round_num=max(1, round_num),
+                tick=g_tick,
+                round_num=rnum_clean,
                 thrower_steamid=str(row.get("user_steamid") or row.get("thrower_steamid") or "").strip(),
                 thrower_name=str(row.get("user_name") or row.get("thrower_name") or "").strip(),
                 thrower_team=normalize_side(row.get("user_team_name") or row.get("thrower_team")),
@@ -288,6 +326,7 @@ def normalize_raw_events(
                 x=_to_float(row.get("x") or row.get("X")),
                 y=_to_float(row.get("y") or row.get("Y")),
                 z=_to_float(row.get("z") or row.get("Z")),
+                round_t_sec=_calc_round_t(rnum_clean, g_tick),
             )
         )
     grenades.sort(key=lambda g: (g.round_num, g.tick))
@@ -388,6 +427,7 @@ def normalize_raw_events(
         map_slug=clean_map,
         demo_path=demo_path,
         tickrate=tickrate,
+        played_at=played_at,
         players=list(players_by_id.values()),
         rounds=rounds,
         kills=kills,
@@ -414,6 +454,7 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
                 "player_death",
                 "player_hurt",
                 "round_end",
+                "round_freeze_end",
                 "smokegrenade_detonate",
                 "flashbang_detonate",
                 "hegrenade_detonate",
@@ -422,7 +463,7 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
                 "item_purchase",
                 "weapon_fire",
             ],
-            player=["X", "Y", "team_name"],
+            player=["X", "Y", "Z", "yaw", "team_name"],
             other=["total_rounds_played"],
         )
     )
@@ -445,6 +486,13 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
     except Exception:
         player_info = None
 
+    try:
+        played_at_iso = datetime.fromtimestamp(
+            demo_file.stat().st_mtime, tz=timezone.utc
+        ).strftime("%Y-%m-%d %H:%M:%S")
+    except OSError:
+        played_at_iso = None
+
     return normalize_raw_events(
         match_id=f"local:{decompressed.name}",
         map_slug=raw_map,
@@ -456,5 +504,7 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
         raw_blinds=events.get("player_blind"),
         raw_purchases=events.get("item_purchase"),
         raw_shots=events.get("weapon_fire"),
+        raw_freeze_ends=events.get("round_freeze_end"),
         demo_path=str(decompressed),
+        played_at=played_at_iso,
     )

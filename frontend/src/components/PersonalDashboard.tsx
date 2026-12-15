@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import type { ProBenchmarkV2 } from '../types';
+import type { ProBenchmarkV2, SessionsFatigueResponse } from '../types';
 
 interface PersonalDashboardProps {
   selectedMap: string;
@@ -58,6 +58,7 @@ export function PersonalDashboard({
   const [history, setHistory] = useState<HistoryMatch[]>([]);
   const [benchmarks, setBenchmarks] = useState<ProBenchmarkV2[]>([]);
   const [trends, setTrends] = useState<TrendCategory[]>([]);
+  const [sessionsData, setSessionsData] = useState<SessionsFatigueResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -69,14 +70,16 @@ export function PersonalDashboard({
       api.getAnalyticsHistory(playerName || undefined, 12),
       api.getProBenchmarks(selectedMap),
       api.getAnalyticsTrends(playerName || undefined, 20).catch(() => ({ categories: [] })),
+      api.getAnalyticsSessions(playerName || undefined, 14).catch(() => null),
     ])
-      .then(([mRows, hist, proRows, trendRes]) => {
+      .then(([mRows, hist, proRows, trendRes, sessRes]) => {
         if (!active) return;
         setMatches(mRows);
         const rawHist = hist.timeline ?? hist.matches ?? [];
         setHistory(rawHist);
         setBenchmarks(proRows);
         setTrends(trendRes.categories ?? []);
+        setSessionsData(sessRes);
         setError(null);
       })
       .catch((err) => {
@@ -343,6 +346,61 @@ export function PersonalDashboard({
                 </div>
               );
             })}
+          </div>
+        </div>
+      )}
+
+      {/* Sessions & Fatigue Detection */}
+      {sessionsData && sessionsData.sessions.length > 0 && (
+        <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-bold text-white">Sessões &amp; Fadiga por Dia</h2>
+              <p className="text-[11px] text-slate-400">
+                Jogos 1–2 ({sessionsData.comparison.early_games_count}): CS{' '}
+                <span className="text-slate-200 font-mono">
+                  {sessionsData.comparison.early_counter_strafe_pct}%
+                </span>{' '}
+                | TTD{' '}
+                <span className="text-slate-200 font-mono">
+                  {sessionsData.comparison.early_ttd_ms}ms
+                </span>{' '}
+                • Jogo 3+ ({sessionsData.comparison.late_games_count}): CS{' '}
+                <span className="text-slate-200 font-mono">
+                  {sessionsData.comparison.late_counter_strafe_pct}%
+                </span>{' '}
+                | TTD{' '}
+                <span className="text-slate-200 font-mono">
+                  {sessionsData.comparison.late_ttd_ms}ms
+                </span>
+              </p>
+            </div>
+            {sessionsData.fatigue_detected && (
+              <span className="px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/40 text-rose-300 text-[11px] font-semibold">
+                {sessionsData.alert_pt}
+              </span>
+            )}
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+            {sessionsData.sessions.slice(0, 6).map((sess) => (
+              <div
+                key={sess.session_day}
+                className="rounded-lg bg-[#080b12] border border-slate-800/80 p-3 space-y-1.5 text-xs"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-white font-mono">{sess.session_day}</span>
+                  <span className="text-[11px] text-slate-400">
+                    {sess.games_count} jogos ({sess.wins}V)
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-slate-400">
+                  <span>ADR {sess.avg_adr}</span>
+                  <span>CS {sess.avg_counter_strafe_pct}%</span>
+                  <span>TTD {sess.avg_ttd_ms}ms</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       )}

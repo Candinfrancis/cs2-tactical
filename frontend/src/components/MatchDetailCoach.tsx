@@ -31,6 +31,17 @@ interface ChatMessage {
   rounds?: number[];
 }
 
+function fovConePath(x: number, y: number, yawDeg: number, fovDeg = 86, radius = 9.5): string {
+  // Source 2 +Y is North, SVG +Y is South -> negate yaw
+  const centerRad = (-yawDeg * Math.PI) / 180;
+  const halfRad = ((fovDeg / 2) * Math.PI) / 180;
+  const x1 = x + Math.cos(centerRad - halfRad) * radius;
+  const y1 = y + Math.sin(centerRad - halfRad) * radius;
+  const x2 = x + Math.cos(centerRad + halfRad) * radius;
+  const y2 = y + Math.sin(centerRad + halfRad) * radius;
+  return `M ${x} ${y} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${radius} ${radius} 0 0 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+}
+
 export function MatchDetailCoach({
   matchId,
   playerName,
@@ -50,6 +61,8 @@ export function MatchDetailCoach({
   const [showDeaths, setShowDeaths] = useState(true);
   const [showUtility, setShowUtility] = useState(false);
   const [showCallouts, setShowCallouts] = useState(true);
+  const [budgetFilter, setBudgetFilter] = useState<'ALL' | 'FULL_BUY' | 'HALF_BUY' | 'FORCE_BUY' | 'ECO'>('ALL');
+  const [timeFilter, setTimeFilter] = useState<'ALL' | 'EARLY_20S' | 'MID_ROUND' | 'LATE_ROUND'>('ALL');
   const [mapCallouts, setMapCallouts] = useState<Callout[]>([]);
   const [onlySelectedPlayer, setOnlySelectedPlayer] = useState(true);
 
@@ -245,6 +258,16 @@ export function MatchDetailCoach({
     ) {
       return false;
     }
+    if (budgetFilter !== 'ALL' && (pt.budget_tier ?? '').toUpperCase() !== budgetFilter) {
+      return false;
+    }
+    if (timeFilter !== 'ALL') {
+      const rt = pt.round_t_sec;
+      if (rt == null) return false;
+      if (timeFilter === 'EARLY_20S' && rt > 20) return false;
+      if (timeFilter === 'MID_ROUND' && (rt <= 20 || rt > 60)) return false;
+      if (timeFilter === 'LATE_ROUND' && rt <= 60) return false;
+    }
     if (pt.event_type === 'KILL') return showKills;
     if (pt.event_type === 'DEATH') return showDeaths;
     return showUtility;
@@ -429,6 +452,59 @@ export function MatchDetailCoach({
                 </div>
               </div>
 
+              {/* Cross-filters: Economy & Round Time Window */}
+              <div className="flex flex-wrap items-center gap-2 text-[10px]">
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 font-semibold">Eco:</span>
+                  {(['ALL', 'FULL_BUY', 'HALF_BUY', 'FORCE_BUY', 'ECO'] as const).map((tier) => (
+                    <button
+                      key={tier}
+                      type="button"
+                      onClick={() => setBudgetFilter(tier)}
+                      className={`px-1.5 py-0.5 rounded border transition ${
+                        budgetFilter === tier
+                          ? 'bg-sky-500/20 border-sky-500/50 text-sky-300 font-bold'
+                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {tier === 'ALL'
+                        ? 'Todas'
+                        : tier === 'FULL_BUY'
+                          ? 'Full'
+                          : tier === 'HALF_BUY'
+                            ? 'Half'
+                            : tier === 'FORCE_BUY'
+                              ? 'Force'
+                              : 'Eco'}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex items-center gap-1">
+                  <span className="text-slate-500 font-semibold">Tempo:</span>
+                  {(
+                    [
+                      ['ALL', 'Toda'],
+                      ['EARLY_20S', '0–20s'],
+                      ['MID_ROUND', '20–60s'],
+                      ['LATE_ROUND', '60s+'],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setTimeFilter(key)}
+                      className={`px-1.5 py-0.5 rounded border transition ${
+                        timeFilter === key
+                          ? 'bg-amber-500/20 border-amber-500/50 text-amber-300 font-bold'
+                          : 'bg-slate-900 border-slate-800 text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-[#07090e] border border-slate-800">
                 <img
                   src={`/radars/${compare.map_slug}.png`}
@@ -486,6 +562,16 @@ export function MatchDetailCoach({
                       />
                     )}
                     {/* YOU */}
+                    {duelFocus.you_point.yaw != null && (
+                      <path
+                        d={fovConePath(duelFocus.you_point.x, duelFocus.you_point.y, duelFocus.you_point.yaw)}
+                        fill="#34d399"
+                        fillOpacity="0.22"
+                        stroke="#34d399"
+                        strokeWidth="0.3"
+                        strokeOpacity="0.55"
+                      />
+                    )}
                     <circle
                       cx={duelFocus.you_point.x}
                       cy={duelFocus.you_point.y}
@@ -508,6 +594,20 @@ export function MatchDetailCoach({
                     {/* OPPONENT (who you killed or who killed you) */}
                     {duelFocus.opponent_point && (
                       <>
+                        {duelFocus.opponent_point.yaw != null && (
+                          <path
+                            d={fovConePath(
+                              duelFocus.opponent_point.x,
+                              duelFocus.opponent_point.y,
+                              duelFocus.opponent_point.yaw
+                            )}
+                            fill="#f43f5e"
+                            fillOpacity="0.22"
+                            stroke="#f43f5e"
+                            strokeWidth="0.3"
+                            strokeOpacity="0.55"
+                          />
+                        )}
                         <circle
                           cx={duelFocus.opponent_point.x}
                           cy={duelFocus.opponent_point.y}
@@ -549,9 +649,24 @@ export function MatchDetailCoach({
               {duelFocus ? (
                 <div className="rounded-lg bg-[#090d16] border border-sky-500/40 p-3 space-y-1.5 text-xs">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-bold text-white">
-                      Ronda {duelFocus.round_num} • {duelFocus.event.event_type}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-white">
+                        Ronda {duelFocus.round_num} • {duelFocus.event.event_type}
+                      </span>
+                      {duelFocus.duel_angle_label_pt && (
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                            duelFocus.duel_angle_classification === 'BACKSTAB'
+                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                              : duelFocus.duel_angle_classification === 'OFF_ANGLE'
+                                ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                          }`}
+                        >
+                          {duelFocus.duel_angle_label_pt}
+                        </span>
+                      )}
+                    </div>
                     <button
                       type="button"
                       onClick={() => setDuelFocus(null)}
