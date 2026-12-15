@@ -49,7 +49,7 @@ def _build_round_grounded_scenario(
         """
         SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive
         FROM round_player_frames
-        WHERE match_id = ? AND round_num = ? AND t_sec <= 22.0
+        WHERE match_id = ? AND round_num = ? AND t_sec <= 45.0
         ORDER BY t_sec ASC
         """,
         (match_id, round_num),
