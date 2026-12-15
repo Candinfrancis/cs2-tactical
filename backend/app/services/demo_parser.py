@@ -1,9 +1,11 @@
+from contextlib import contextmanager
 import gzip
 import json
 import shutil
+import tempfile
 from pathlib import Path
 import sqlite3
-from typing import Any
+from typing import Any, Iterator
 
 from app.config import BASE_DIR
 
@@ -56,20 +58,22 @@ def list_local_demos() -> list[dict[str, Any]]:
     return demos
 
 
-def _ensure_decompressed(path: Path) -> Path:
+def _ensure_decompressed(path: Path, target_dir: Path | None = None) -> Path:
     suffix = path.suffix.lower()
     if suffix == ".gz":
-        target = path.with_suffix("")  # foo.dem.gz -> foo.dem
-        if target.suffix.lower() != ".dem":
-            target = target.with_suffix(".dem")
+        base = path.with_suffix("")  # foo.dem.gz -> foo.dem
+        if base.suffix.lower() != ".dem":
+            base = base.with_suffix(".dem")
+        target = (target_dir / base.name) if target_dir else base
         if not target.exists():
             with gzip.open(path, "rb") as src, target.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
         return target
     if suffix == ".zst":
-        target = path.with_suffix("")  # foo.dem.zst -> foo.dem
-        if target.suffix.lower() != ".dem":
-            target = target.with_suffix(".dem")
+        base = path.with_suffix("")  # foo.dem.zst -> foo.dem
+        if base.suffix.lower() != ".dem":
+            base = base.with_suffix(".dem")
+        target = (target_dir / base.name) if target_dir else base
         if not target.exists():
             from compression import zstd  # Python 3.14+ stdlib
 
@@ -77,6 +81,16 @@ def _ensure_decompressed(path: Path) -> Path:
                 shutil.copyfileobj(src, dst)
         return target
     return path
+
+
+@contextmanager
+def decompressed_demo_context(path: Path) -> Iterator[Path]:
+    """Decompresses .gz/.zst demos into a temporary directory and cleans up automatically after parsing."""
+    if path.suffix.lower() in (".gz", ".zst"):
+        with tempfile.TemporaryDirectory(prefix="cs2_dem_") as tmp_dir:
+            yield _ensure_decompressed(path, target_dir=Path(tmp_dir))
+    else:
+        yield path
 
 
 def parse_demo_file(
@@ -116,7 +130,26 @@ def parse_demo_file(
             ),
         }
 
-    demo_path = _ensure_decompressed(raw_path)
+    with decompressed_demo_context(raw_path) as demo_path:
+        return _parse_decompressed_demo(
+            conn=conn,
+            raw_path=raw_path,
+            demo_path=demo_path,
+            target_player_name=target_player_name,
+            mode=mode,
+            DemoParser=DemoParser,
+        )
+
+
+def _parse_decompressed_demo(
+    *,
+    conn: sqlite3.Connection,
+    raw_path: Path,
+    demo_path: Path,
+    target_player_name: str | None,
+    mode: str,
+    DemoParser: Any,
+) -> dict[str, Any]:
     parser = DemoParser(str(demo_path))
     header = parser.parse_header()
     raw_map = str(header.get("map_name", "unknown")).lower()

@@ -811,3 +811,20 @@ def test_simulation_timing_sync_and_outcome(client: TestClient) -> None:
     # Verify every actor's keyframes extend to duration_sec
     for actor in data["players"]:
         assert actor["keyframes"][-1]["t"] == data["duration_sec"]
+
+
+def test_decompressed_demo_context_cleans_temp_file(tmp_path: Path) -> None:
+    from compression import zstd
+    from app.services.demo_parser import decompressed_demo_context
+
+    zst_file = tmp_path / "temp_test.dem.zst"
+    with zstd.open(zst_file, "wb") as f:
+        f.write(b"PBDEMS2\x00test")
+
+    with decompressed_demo_context(zst_file) as tmp_dem:
+        assert tmp_dem.exists()
+        assert tmp_dem.parent != tmp_path
+        captured_path = tmp_dem
+
+    assert not captured_path.exists()
+    assert not (tmp_path / "temp_test.dem").exists()

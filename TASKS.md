@@ -67,3 +67,29 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIMFIX-TASK-03:** Pausa Automática no Final & Banner de Resultado no Frontend — `COMPLETED` (`frontend/src/types.ts`, `frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIMFIX-TASK-04:** Replay Real Completo da Ronda — `COMPLETED` (`backend/app/coaching/simulator.py`)
 - **SIMFIX-TASK-05:** Testes & Verificação Final — `COMPLETED` (`backend/tests/test_api.py`, `TASKS.md`)
+
+## Phase J — Espaço, Tiros/Sucesso, Eficiência API, Economia & Auto-Coach
+- **STOR-TASK-01:** Parse Temporário sem Duplicar `.dem` — `COMPLETED` (`backend/app/services/demo_parser.py`, `backend/tests/test_api.py`)
+- **STOR-TASK-02:** Compressor `.dem.zst` & Config `demo_storage_mode` — `PENDING`
+- **STOR-TASK-03:** Aplicar Política de Retenção Pós-Parse — `PENDING`
+- **STOR-TASK-04:** Endpoints de Auditoria & Limpeza em Lote — `PENDING`
+- **STOR-TASK-05:** Painel de Espaço em Disco na UI — `PENDING`
+- **STOR-TASK-06:** Schema `SimShotExchange` & `WinPrediction` — `PENDING`
+- **STOR-TASK-07:** Cálculo de Previsão de Sucesso (%) — `PENDING`
+- **STOR-TASK-08:** Gerador de Trocas de Tiros (`shot_exchanges`) — `PENDING`
+- **STOR-TASK-09:** Visualização de Tiros & Previsão na UI — `PENDING`
+- **STOR-TASK-10:** Connection Pooling & Retry/Backoff no `ai_provider.py` — `PENDING`
+- **STOR-TASK-11:** Cache TTL em `/api/intel/ai/models` — `PENDING`
+- **STOR-TASK-12:** Auditoria de Chamadas Duplicadas no Frontend — `PENDING`
+- **ECON-TASK-01:** Extração de Compras & Tier Económico por Ronda (Migração v12) — `PENDING`
+- **ECON-TASK-02:** Padrões Económicos & Sucesso dos Pros por Budget — `PENDING`
+- **ECON-TASK-03:** Injetar Armas & Budget no Dossiê do Coach IA — `PENDING`
+- **ECON-TASK-04:** Perfis Balísticos por Arma (`weapon_profiles.py`) — `PENDING`
+- **ECON-TASK-05:** Seletor de Budget/Arma & Boost Pro no Simulador 2D — `PENDING`
+- **ECON-TASK-06:** Testes Dedicados de Economia & Armas por Ronda — `PENDING`
+- **AUTO-TASK-01:** Schema de Feedback por Categorias (`match_coach.py`) — `PENDING`
+- **AUTO-TASK-02:** Auto-Análise Automática no Upload de Demo Pessoal (`intel.py`) — `PENDING`
+- **AUTO-TASK-03:** Notificação Imediata Pós-Upload na UI — `PENDING`
+- **AUTO-TASK-04:** Painel de Categorias no `MatchDetailCoach.tsx` — `PENDING`
+- **STOR-TASK-13:** Testes Unitários & Build Completo — `PENDING`
+- **STOR-TASK-14:** Lista de Melhorias Futuras (Coaching IA & App) — `PENDING`
