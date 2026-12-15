@@ -413,3 +413,11 @@ def test_match_pro_comparison_endpoint(client: TestClient) -> None:
 
     resp_404 = client.get("/api/analytics/matches/999999/compare")
     assert resp_404.status_code == 404
+
+    dossier_resp = client.get(f"/api/coaching/matches/{match_id}/dossier?player_name=Gundi")
+    assert dossier_resp.status_code == 200
+    dossier = dossier_resp.json()
+    assert dossier["match"]["match_id"] == match_id
+    assert "vs_pro_deltas" in dossier
+    assert "mistakes_by_round" in dossier
+    assert "hotspot_deaths" in dossier

@@ -1,6 +1,7 @@
 from typing import Any
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, HTTPException, Query
 
+from app.coaching.dossier import build_match_ai_dossier
 from app.coaching.engine import (
     aim_coach_advice,
     answer_demo_chat_question,
@@ -85,3 +86,15 @@ def coaching_chat(payload: dict[str, Any]) -> dict[str, Any]:
             question=str(payload.get("question", "How am I performing?")),
             player_name=payload.get("player_name"),
         )
+
+
+@router.get("/matches/{match_id}/dossier")
+def coaching_match_dossier(
+    match_id: int,
+    player_name: str | None = Query(default=None),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        dossier = build_match_ai_dossier(conn, match_id, player_name=player_name)
+    if not dossier:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return dossier
