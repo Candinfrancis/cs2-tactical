@@ -150,14 +150,7 @@ def get_duel_focus(
         for e in window_events
     )
 
-    # Build paths for YOU + ALL enemies & teammates in this local zone (<= 26%) or involved in local events
-    local_ev_players = {
-        str(e["player_name"] or "").lower()
-        for e in window_events
-        if e["event_type"] in ("KILL", "DEATH")
-        and _dist(float(e["radar_x"]), float(e["radar_y"]), ev_x, ev_y) <= 28.0
-    }
-
+    # Build paths for ALL players alive in [t_start, t_end] of THIS exact round (never mix rounds!)
     tracks: list[dict[str, Any]] = []
     if you_key:
         pts = [
@@ -182,13 +175,10 @@ def get_duel_focus(
         if not pts:
             continue
         min_d = min(_dist(p["x"], p["y"], ev_x, ev_y) for p in pts)
-        in_local_ev = pname.lower() in local_ev_players
         if pside != player_side:
-            if min_d <= 26.0 or in_local_ev:
-                enemy_candidates.append((min_d, pname, pside, pts))
+            enemy_candidates.append((min_d, pname, pside, pts))
         else:
-            if min_d <= 26.0 or in_local_ev:
-                mate_candidates.append((min_d, pname, pside, pts))
+            mate_candidates.append((min_d, pname, pside, pts))
 
     enemy_candidates.sort(key=lambda item: item[0])
     for _d, pname, pside, pts in enemy_candidates:
@@ -201,31 +191,26 @@ def get_duel_focus(
         for _d, pname, pside, pts in mate_candidates:
             tracks.append({"player_name": pname, "role": "TEAMMATE", "side": pside, "points": pts})
 
+    enemies_near_count = sum(1 for d, *_ in enemy_candidates if d <= 26.0)
     evaluation = _evaluate_duel(
         event_type=ev_type,
         callout=str(ev["callout"] or ""),
         weapon=str(ev["weapon"] or ""),
-        enemies_near=len(enemy_candidates),
+        enemies_near=enemies_near_count,
         nearest_mate_units=nearest_mate_units,
         had_utility=had_utility,
         was_traded=was_traded,
     )
 
-    # Compute exact t_sec for each window event ONLY in this duel zone / tracked players
-    tracked_names = {str(t["player_name"]).lower() for t in tracks}
+    # Include ALL events from THIS exact round inside [t_start, t_end] (no cross-round overlap!)
     enriched_events: list[dict[str, Any]] = []
     for e in window_events:
         if e["event_type"] not in ("KILL", "DEATH", "SMOKE", "FLASH", "MOLOTOV", "HE"):
             continue
-        is_local = (
-            int(e["id"]) == event_id
-            or _dist(float(e["radar_x"]), float(e["radar_y"]), ev_x, ev_y) <= 28.0
-            or str(e["player_name"] or "").lower() in tracked_names
-        )
-        if not is_local:
+        raw_t = t_event + (int(e["tick"]) - ev_tick) / 64.0
+        if raw_t < t_start or raw_t > t_end:
             continue
-        ev_t = round(max(t_start, min(t_end, t_event + (int(e["tick"]) - ev_tick) / 64.0)), 2)
-        enriched_events.append({**e, "t_sec": ev_t})
+        enriched_events.append({**e, "t_sec": round(raw_t, 2)})
 
     return {
         "event": dict(ev),
