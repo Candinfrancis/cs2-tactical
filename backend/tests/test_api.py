@@ -1160,8 +1160,8 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
             """
             INSERT INTO pro_real_utilities (map_slug, side, utility_type, callout_from, callout_to, from_x, from_y, to_x, to_y, usage_count)
             VALUES
-              ('mirage', 'TR', 'SMOKE', 'T Spawn', 'Window', 75.0, 72.0, 43.0, 43.0, 5),
-              ('mirage', 'TR', 'FLASH', 'Mid', 'Mid', 58.0, 58.0, 44.0, 42.0, 4)
+              ('mirage', 'TR', 'SMOKE', 'T Spawn', 'Window', 78.0, 74.0, 43.0, 43.0, 5),
+              ('mirage', 'TR', 'FLASH', 'Mid', 'Mid', 56.0, 56.0, 48.0, 48.0, 4)
             """
         )
         full_plan = plan_tactical_utilities(
@@ -1173,6 +1173,19 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
         flash = next(u for u in utils if u["type"] == "FLASH")
         assert smoke["throw_sec"] < flash["throw_sec"]
         assert smoke["throw_sec"] >= 1.0
+
+        # 4. Negative feedback suppressing flash actually removes FLASH from 2D simulation
+        conn.execute(
+            """
+            INSERT INTO ai_coaching_feedback (match_id, player_name, map_slug, target_type, target_ref, rating, comment_pt)
+            VALUES (?, 'XGundiX', 'mirage', 'simulation', 'R1', -1, 'parar de mandar a flash pela parede')
+            """,
+            (mid,),
+        )
+        suppressed_plan = plan_tactical_utilities(
+            conn, mid, 1, "mirage", "TR", "XGundiX", "Mid", "Abrir Mid sem utilitário", "FULL_BUY", players, 12.0
+        )
+        assert all(u["type"] != "FLASH" for u in suppressed_plan["utilities"])
 
 
 def test_coaching_feedback_tuning_and_export(client: TestClient) -> None:

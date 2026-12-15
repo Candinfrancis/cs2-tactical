@@ -124,6 +124,46 @@ def is_smoke_blocking_enemy(
     return True
 
 
+def _load_feedback_suppressions(
+    conn: sqlite3.Connection,
+    match_id: int,
+    round_num: int,
+    player_name: str,
+    map_slug: str,
+) -> set[str]:
+    """Reads explicit user negative feedback (-1) to deterministically suppress unwanted utilities."""
+    rows = conn.execute(
+        """
+        SELECT comment_pt, target_ref, match_id
+        FROM ai_coaching_feedback
+        WHERE rating = -1
+          AND (LOWER(player_name) = LOWER(?) OR player_name = '')
+          AND (LOWER(map_slug) = LOWER(?) OR map_slug = '')
+        ORDER BY id DESC
+        LIMIT 20
+        """,
+        (player_name, map_slug),
+    ).fetchall()
+    suppressed: set[str] = set()
+    round_tag = f"R{round_num}"
+    for r in rows:
+        txt = str(r["comment_pt"] or "").lower()
+        ref = str(r["target_ref"] or "").upper()
+        same_round = (r["match_id"] == match_id and ref == round_tag)
+        if "flash" in txt:
+            suppressed.add("FLASH")
+        if "smoke" in txt:
+            suppressed.add("SMOKE")
+        if "molo" in txt:
+            suppressed.add("MOLOTOV")
+        if any(k in txt for k in ("sem util", "sem granada", "nenhuma", "parede", "wall")):
+            suppressed.update({"FLASH", "SMOKE", "MOLOTOV"})
+        elif same_round and not txt:
+            # User clicked 👎 on this exact round without typing -> suppress flash/smoke clutter
+            suppressed.update({"FLASH", "SMOKE", "MOLOTOV"})
+    return suppressed
+
+
 def plan_tactical_utilities(
     conn: sqlite3.Connection,
     match_id: int,
@@ -177,6 +217,13 @@ def plan_tactical_utilities(
             else f"Sequência tática sincronizada antes do contacto ({contact_sec}s)."
         )
 
+    # Apply explicit user feedback suppressions (so 👎 Corrigir actually changes the 2D simulation!)
+    suppressed = _load_feedback_suppressions(conn, match_id, round_num, player_name, map_slug)
+    if suppressed:
+        desired_types = [u for u in desired_types if u not in suppressed]
+        if not desired_types:
+            verdict_pt = "Regra do utilizador aplicada: utilitários removidos desta jogada."
+
     timing_offsets = {
         "SMOKE": (-3.6, 1.6, 13.0),
         "MOLOTOV": (-2.4, 1.3, 7.0),
@@ -185,10 +232,10 @@ def plan_tactical_utilities(
 
     max_throw_dist = {
         "SMOKE": 48.0,
-        "MOLOTOV": 24.0,
-        "FLASH": 22.0,
+        "MOLOTOV": 20.0,
+        "FLASH": 14.0,
     }
-    max_origin_snap_dist = 9.0  # Actor MUST actually pass within 9% of the real Pro throw spot!
+    max_origin_snap_dist = 4.5  # Actor MUST stand right at the real Pro throw spot (never across a wall!)
 
     callout_lower = callout.lower().strip()
     you_at_contact = _pos_at_time(you_kfs, contact_sec)
