@@ -368,24 +368,24 @@ export function TacticalSimulatorModal({
                             />
                           )}
 
-                          {/* Detonated Effect */}
+                          {/* Detonated Effect (True CS2 map-scaled radii) */}
                           {activeEffect && u.type === 'SMOKE' && (
                             <g>
                               <circle
                                 cx={u.to_x}
                                 cy={u.to_y}
-                                r="5.5"
+                                r={scenario?.smoke_radius_pct ?? 3.22}
                                 fill="#94a3b8"
-                                fillOpacity="0.55"
-                                stroke="#e2e8f0"
-                                strokeWidth="0.45"
-                                strokeDasharray="1 0.8"
+                                fillOpacity="0.62"
+                                stroke="#f8fafc"
+                                strokeWidth="0.4"
+                                strokeDasharray="0.9 0.6"
                               />
                               <text
                                 x={u.to_x}
-                                y={u.to_y + 0.6}
+                                y={u.to_y + 0.55}
                                 textAnchor="middle"
-                                fontSize="2.1"
+                                fontSize="1.65"
                                 fill="#ffffff"
                                 fontWeight="bold"
                               >
@@ -399,17 +399,17 @@ export function TacticalSimulatorModal({
                               <circle
                                 cx={u.to_x}
                                 cy={u.to_y}
-                                r="4.5"
+                                r="2.4"
                                 fill="#fef08a"
-                                fillOpacity="0.45"
+                                fillOpacity="0.5"
                                 stroke="#facc15"
-                                strokeWidth="0.5"
+                                strokeWidth="0.45"
                               />
                               <text
                                 x={u.to_x}
-                                y={u.to_y + 0.6}
+                                y={u.to_y + 0.5}
                                 textAnchor="middle"
-                                fontSize="2.0"
+                                fontSize="1.5"
                                 fill="#fef9c3"
                                 fontWeight="bold"
                               >
@@ -423,17 +423,17 @@ export function TacticalSimulatorModal({
                               <circle
                                 cx={u.to_x}
                                 cy={u.to_y}
-                                r="4.2"
+                                r={scenario?.molotov_radius_pct ?? 2.64}
                                 fill="#f97316"
-                                fillOpacity="0.48"
+                                fillOpacity="0.52"
                                 stroke="#fb923c"
-                                strokeWidth="0.45"
+                                strokeWidth="0.4"
                               />
                               <text
                                 x={u.to_x}
-                                y={u.to_y + 0.6}
+                                y={u.to_y + 0.5}
                                 textAnchor="middle"
-                                fontSize="1.9"
+                                fontSize="1.5"
                                 fill="#ffedd5"
                                 fontWeight="bold"
                               >
@@ -660,8 +660,20 @@ export function TacticalSimulatorModal({
                       className="w-full text-left rounded-lg bg-[#0e131e] hover:bg-slate-800/80 border border-slate-800 p-2 flex items-center justify-between gap-2 transition"
                     >
                       <div>
-                        <span className="font-bold text-white mr-1.5">{u.type}</span>
-                        <span className="text-slate-300">{u.note_pt}</span>
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-bold text-white">{u.type}</span>
+                          {u.throw_type && (
+                            <span className="px-1.5 py-0.5 rounded bg-violet-500/20 text-violet-300 text-[10px] font-semibold">
+                              {u.throw_type}
+                            </span>
+                          )}
+                          {(u.callout_from || u.callout_to) && (
+                            <span className="text-[10px] text-sky-300 font-semibold">
+                              {u.callout_from || '?'} → {u.callout_to || '?'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-slate-300 mt-0.5">{u.note_pt}</p>
                       </div>
                       <span className="font-mono text-[10px] text-amber-300 shrink-0">
                         {u.throw_sec.toFixed(1)}s → {u.detonate_sec.toFixed(1)}s

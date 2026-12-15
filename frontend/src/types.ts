@@ -381,6 +381,9 @@ export interface SimUtilityAction {
   throw_sec: number;
   detonate_sec: number;
   duration_sec: number;
+  throw_type?: string;
+  callout_from?: string;
+  callout_to?: string;
   note_pt: string;
 }
 
@@ -393,6 +396,8 @@ export interface SimulationScenario {
   summary_pt: string;
   target_zone: string;
   duration_sec: number;
+  smoke_radius_pct?: number;
+  molotov_radius_pct?: number;
   source: string;
   cached: boolean;
   players: SimPlayerActor[];
