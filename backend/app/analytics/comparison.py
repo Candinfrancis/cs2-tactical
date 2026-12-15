@@ -92,10 +92,15 @@ def compare_match_to_pro(
     ).fetchall()
     scoreboard = [dict(r) for r in scoreboard_rows]
 
-    # Mistake penalties from demo_mistakes
+    # Mistake penalties from demo_mistakes for the resolved player
     mistakes = conn.execute(
-        "SELECT mistake_type, severity FROM demo_mistakes WHERE match_id = ?",
-        (match_id,),
+        """
+        SELECT mistake_type, severity
+        FROM demo_mistakes
+        WHERE match_id = ?
+          AND (LOWER(player_name) = LOWER(?) OR player_name = '')
+        """,
+        (match_id, resolved_player),
     ).fetchall()
     mistake_counts: dict[str, int] = {}
     for m in mistakes:
@@ -166,21 +171,29 @@ def compare_match_to_pro(
         + 0.35 * _ratio_score(kd, pro_metrics["avg_kd"])
         + 0.20 * _ratio_score(hs_pct, pro_metrics["avg_hs_pct"])
     )
-    pos_penalty = mistake_counts.get("REPEATED_DEATH", 0) * 8 + mistake_counts.get("OPENING_DEATH", 0) * 5
+    pos_penalty = min(
+        25,
+        mistake_counts.get("REPEATED_DEATH_ZONE", 0) * 4
+        + mistake_counts.get("UNTRADED_OPENING_DEATH", 0) * 4,
+    )
     positioning_score = _clamp_score(
         _ratio_score(opening_success_pct, pro_metrics["avg_opening_success_pct"]) - pos_penalty
     )
-    util_penalty = mistake_counts.get("WASTED_UTILITY", 0) * 6 + mistake_counts.get("TEAM_FLASH", 0) * 7
+    util_penalty = min(
+        25,
+        mistake_counts.get("WASTED_UTILITY", 0) * 5
+        + mistake_counts.get("TEAM_FLASH", 0) * 5,
+    )
     utility_score = _clamp_score(
-        0.60 * _ratio_score(util_per_round, pro_metrics["avg_util_per_round"])
-        + 0.40 * _ratio_score(float(flash_assists), pro_metrics["avg_flash_assists"])
+        0.65 * _ratio_score(util_per_round, pro_metrics["avg_util_per_round"])
+        + 0.35 * _ratio_score(float(flash_assists), pro_metrics["avg_flash_assists"])
         - util_penalty
     )
     trades_score = _clamp_score(
         0.65 * _ratio_score(trade_pct, pro_metrics["avg_trade_pct"])
         + 0.35 * _ratio_score(adr, pro_metrics["avg_adr"])
     )
-    clutch_penalty = mistake_counts.get("ROUND_THROWN", 0) * 10 + mistake_counts.get("THROW_ADVANTAGE", 0) * 10
+    clutch_penalty = min(25, mistake_counts.get("MAN_ADVANTAGE_LOST", 0) * 5)
     clutches_score = _clamp_score(
         0.5 * _ratio_score(kd, pro_metrics["avg_kd"], baseline=80.0)
         + 40.0
