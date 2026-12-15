@@ -105,9 +105,12 @@ def coaching_match_dossier(
 async def coaching_match_analyze(
     match_id: int,
     player_name: str | None = Query(default=None),
+    force_refresh: bool = Query(default=False),
 ) -> dict[str, Any]:
     with get_db() as conn:
-        analysis = await analyze_match_with_ai(conn, match_id, player_name=player_name)
+        analysis = await analyze_match_with_ai(
+            conn, match_id, player_name=player_name, force_refresh=force_refresh
+        )
     if not analysis:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return analysis

@@ -138,31 +138,61 @@ async def analyze_match_with_ai(
     conn: sqlite3.Connection,
     match_id: int,
     player_name: str | None = None,
+    force_refresh: bool = False,
 ) -> dict[str, Any] | None:
-    """Generates structured match coaching report via LLM if configured, else deterministic engine."""
+    """Generates structured match coaching report via LLM if configured (cached in DB to save tokens)."""
     dossier = build_match_ai_dossier(conn, match_id, player_name=player_name)
     if not dossier:
         return None
+
+    resolved_player = str(dossier["match"]["player_name"] or "")
+    if not force_refresh:
+        cached_row = conn.execute(
+            "SELECT payload_json FROM match_ai_analyses WHERE match_id = ? AND LOWER(player_name) = LOWER(?)",
+            (match_id, resolved_player),
+        ).fetchone()
+        if cached_row:
+            try:
+                cached = json.loads(cached_row["payload_json"])
+                cached["cached"] = True
+                return cached
+            except Exception:
+                pass
 
     llm_result = await _call_llm_json(
         SYSTEM_PROMPT,
         json.dumps(dossier, ensure_ascii=False),
     )
     if llm_result and isinstance(llm_result, dict) and "summary_pt" in llm_result:
-        return {
+        report: dict[str, Any] = {
             "match_id": dossier["match"]["match_id"],
-            "player_name": dossier["match"]["player_name"],
+            "player_name": resolved_player,
             "map_slug": dossier["match"]["map_slug"],
             "overall_gap_score": dossier["match"]["overall_gap_score"],
             "source": "llm",
+            "cached": False,
             "summary_pt": str(llm_result.get("summary_pt", "")),
             "what_you_did_well": list(llm_result.get("what_you_did_well", [])),
             "top_critical_mistakes": list(llm_result.get("top_critical_mistakes", []))[:5],
             "pro_comparison_insights": list(llm_result.get("pro_comparison_insights", [])),
             "training_plan": list(llm_result.get("training_plan", [])),
         }
+    else:
+        report = _deterministic_match_analysis(dossier)
+        report["cached"] = False
 
-    return _deterministic_match_analysis(dossier)
+    conn.execute(
+        """
+        INSERT INTO match_ai_analyses (match_id, player_name, source, payload_json, updated_at)
+        VALUES (?, ?, ?, ?, datetime('now'))
+        ON CONFLICT(match_id, player_name) DO UPDATE SET
+            source = excluded.source,
+            payload_json = excluded.payload_json,
+            updated_at = datetime('now')
+        """,
+        (match_id, resolved_player, report["source"], json.dumps(report, ensure_ascii=False)),
+    )
+    return report
 
 
 CHAT_SYSTEM_PROMPT = """Tu és um Coach Profissional de CS2 (FACEIT Nível 10 / Pro) a responder a uma pergunta do jogador sobre uma partida específica.

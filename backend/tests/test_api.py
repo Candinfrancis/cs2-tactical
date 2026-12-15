@@ -541,3 +541,11 @@ def test_aim_shots_missed_and_spray_extraction(client: TestClient) -> None:
     assert pm["spray_shots"] == 2
     assert pm["spray_accuracy_pct"] == 50.0
     assert len(resp.json()["scoreboard"]) == 1
+
+    # Verify AI analysis caching avoids redundant calls
+    first_ai = client.post(f"/api/coaching/matches/{match_id}/analyze?player_name=Gundi")
+    assert first_ai.status_code == 200
+    assert first_ai.json().get("cached") is False
+    second_ai = client.post(f"/api/coaching/matches/{match_id}/analyze?player_name=Gundi")
+    assert second_ai.status_code == 200
+    assert second_ai.json().get("cached") is True

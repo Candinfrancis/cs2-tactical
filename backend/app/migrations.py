@@ -232,6 +232,24 @@ def _m008_aim_spray_stats(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE match_players ADD COLUMN {col_name} {col_def}")
 
 
+def _m009_match_ai_cache(conn: sqlite3.Connection) -> None:
+    """Caches AI match coaching reports per (match_id, player_name) to avoid redundant token usage."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS match_ai_analyses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            player_name TEXT NOT NULL DEFAULT '',
+            source TEXT NOT NULL DEFAULT 'deterministic_engine',
+            payload_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(match_id, player_name),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -241,6 +259,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (6, "006_map_tactical_notes", _m006_map_tactical_notes),
     (7, "007_demo_analytics_v2", _m007_demo_analytics_v2),
     (8, "008_aim_spray_stats", _m008_aim_spray_stats),
+    (9, "009_match_ai_cache", _m009_match_ai_cache),
 ]
 
 

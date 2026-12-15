@@ -37,4 +37,4 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **V2.1-TASK-02:** Utilitários (Smokes, Molotovs, Flashes, HE) no Heatmap — `COMPLETED` (`backend/app/analytics/mistake_detector.py`, `frontend/src/components/MatchDetailCoach.tsx`, `backend/tests/test_api.py`)
 - **V2.1-TASK-03:** Extração de Tiros, Missed Shots, Accuracy % & Spray Control (`weapon_fire` + migração v8) — `COMPLETED` (`backend/app/migrations.py`, `backend/app/analytics/normalizer.py`, `backend/app/analytics/persistence.py`, `backend/app/analytics/comparison.py`, `backend/app/coaching/dossier.py`, `backend/tests/test_api.py`)
 - **V2.1-TASK-04:** Scoreboard Completo & Painel de Pontaria/Spray no Frontend — `COMPLETED` (`frontend/src/types.ts`, `frontend/src/components/MatchDetailCoach.tsx`)
-- **V2.1-TASK-05:** Cache da Análise IA na BD & Verificação Final — `PENDING`
+- **V2.1-TASK-05:** Cache da Análise IA na BD & Verificação Final — `COMPLETED` (`backend/app/migrations.py`, `backend/app/coaching/match_coach.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
