@@ -2,6 +2,7 @@ import sqlite3
 from typing import Any
 
 from app.analytics.comparison import compare_match_to_pro
+from app.analytics.round_economy import get_round_economy_context
 
 
 def build_match_ai_dossier(
@@ -101,6 +102,8 @@ def build_match_ai_dossier(
         for r in round_rows
     ]
 
+    economy_ctx = get_round_economy_context(conn, match_id, comp["player_name"])
+
     return {
         "match": {
             "match_id": match_id,
@@ -126,4 +129,6 @@ def build_match_ai_dossier(
         "mistakes_by_round": mistakes_by_round,
         "hotspot_deaths": hotspot_deaths,
         "rounds": round_summary,
+        "round_economy": economy_ctx.get("rounds", [])[:24],
+        "pro_economy_patterns": economy_ctx.get("pro_patterns", [])[:8],
     }

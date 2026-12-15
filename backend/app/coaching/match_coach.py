@@ -7,7 +7,7 @@ from app.services.ai_provider import _call_llm_json
 
 
 SYSTEM_PROMPT = """Tu és um Coach Profissional de Counter-Strike 2 (FACEIT Nível 10 / Pro).
-Analisa o dossiê JSON de uma partida do utilizador comparado com benchmarks de jogadores profissionais no mesmo mapa.
+Analisa o dossiê JSON de uma partida do utilizador comparado com benchmarks de jogadores profissionais no mesmo mapa, incluindo decisões de economia por ronda (`round_economy`) vs padrões Pro (`pro_economy_patterns`).
 Responde EXCLUSIVAMENTE em JSON válido em Português de Portugal (PT-PT) com as seguintes chaves exatas:
 {
   "summary_pt": "Resumo direto de 2-3 frases sobre o desempenho geral e o maior foco de melhoria.",
