@@ -36,7 +36,7 @@ class Settings(BaseSettings):
     # Player Profile & Demo Auto-Watcher (100% Offline-First)
     player_nickname: str = "XGundiX"
     demos_watch_dir: str = ""
-    demos_auto_watch_enabled: bool = True
+    demos_auto_watch_enabled: bool = False
 
     @property
     def resolved_db_path(self) -> Path:
