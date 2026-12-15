@@ -580,3 +580,33 @@ def test_migration_v10_round_frames_and_simulations(client: TestClient) -> None:
         }
         assert "round_player_frames" in tables
         assert "round_simulations_cache" in tables
+
+
+def test_persist_round_frames_for_replay(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.analytics.round_replay import get_round_replay_data, persist_round_frames
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="round-frames-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/replay_test.dem",
+        rounds=[NormalizedRound(round_num=1, winner_side="TR", ct_score=0, t_score=1)],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, target_player_name="XGundiX", demo_type="mine")
+        inserted = persist_round_frames(
+            conn,
+            match_id,
+            [
+                (1, 0.0, "XGundiX", "TR", 88.0, 36.0, -140.0, 1),
+                (1, 0.5, "XGundiX", "TR", 82.0, 40.0, -135.0, 1),
+                (1, 0.0, "Enemy1", "CT", 40.0, 46.0, 10.0, 1),
+            ],
+        )
+        assert inserted == 3
+        replay = get_round_replay_data(conn, match_id, 1)
+        assert replay is not None
+        assert len(replay["frames"]) == 2
+        assert replay["duration_sec"] == 0.5

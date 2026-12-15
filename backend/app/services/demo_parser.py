@@ -177,6 +177,13 @@ def parse_demo_file(
         )
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
         persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=None)
+        try:
+            from app.analytics.round_replay import extract_round_frames_from_demo, persist_round_frames
+
+            frames = extract_round_frames_from_demo(demo_path, norm_demo.map_slug)
+            persist_round_frames(conn, match_id, frames)
+        except Exception:
+            pass
 
         # Also update utility_efficiency for the map
         conn.execute(
