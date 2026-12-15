@@ -3,6 +3,7 @@ import sqlite3
 from typing import Any
 
 from app.coaching.dossier import build_match_ai_dossier
+from app.coaching.feedback_tuning import build_prompt_tuning_block
 from app.services.ai_provider import _call_llm_json
 
 
@@ -244,8 +245,9 @@ async def analyze_match_with_ai(
             except Exception:
                 pass
 
+    tuning_block = build_prompt_tuning_block(conn, resolved_player, str(dossier["match"]["map_slug"]))
     llm_result = await _call_llm_json(
-        SYSTEM_PROMPT,
+        SYSTEM_PROMPT + tuning_block,
         json.dumps(dossier, ensure_ascii=False),
     )
     if llm_result and isinstance(llm_result, dict) and "summary_pt" in llm_result:
@@ -362,8 +364,13 @@ async def answer_match_chat_question(
     if not dossier:
         return None
 
+    tuning_block = build_prompt_tuning_block(
+        conn,
+        str(dossier["match"]["player_name"] or ""),
+        str(dossier["match"]["map_slug"]),
+    )
     llm_result = await _call_llm_json(
-        CHAT_SYSTEM_PROMPT,
+        CHAT_SYSTEM_PROMPT + tuning_block,
         json.dumps({"dossier": dossier, "question": question}, ensure_ascii=False),
     )
     if llm_result and isinstance(llm_result, dict) and "answer_pt" in llm_result:

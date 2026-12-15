@@ -424,6 +424,45 @@ export const api = {
       console_one_liner: string;
     }>(`/api/coaching/matches/${matchId}/practice-cfg`),
 
+  submitCoachingFeedback: (payload: {
+    match_id?: number;
+    player_name: string;
+    map_slug: string;
+    target_type: 'match_review' | 'simulation' | 'mistake';
+    target_ref?: string;
+    rating: 1 | -1;
+    comment_pt?: string;
+    context_snippet?: string;
+  }) =>
+    request<{ id: number; rating: number; cache_cleared: boolean }>('/api/coaching/feedback', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  listCoachingFeedback: (playerName?: string, mapSlug?: string) => {
+    const params = new URLSearchParams();
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    if (mapSlug?.trim()) params.set('map_slug', mapSlug.trim());
+    const qs = params.toString();
+    return request<
+      Array<{
+        id: number;
+        match_id: number | null;
+        player_name: string;
+        map_slug: string;
+        target_type: string;
+        rating: number;
+        comment_pt: string;
+        created_at: string;
+      }>
+    >(`/api/coaching/feedback${qs ? `?${qs}` : ''}`);
+  },
+
+  deleteCoachingFeedback: (feedbackId: number) =>
+    request<{ deleted: boolean; id: number }>(`/api/coaching/feedback/${feedbackId}`, {
+      method: 'DELETE',
+    }),
+
   simulateMatchImprovement: (
     matchId: number,
     payload: {

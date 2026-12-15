@@ -66,6 +66,9 @@ export function TacticalSimulatorModal({
   const [loop, setLoop] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState(0);
+  const [simFbNote, setSimFbNote] = useState('');
+  const [simFbMsg, setSimFbMsg] = useState<string | null>(null);
+  const [refreshTick, setRefreshTick] = useState(0);
   const rafRef = useRef<number | null>(null);
   const lastTsRef = useRef<number | null>(null);
 
@@ -88,6 +91,7 @@ export function TacticalSimulatorModal({
         player_name: playerName || undefined,
         budget_override: budgetOverride,
         weapon_override: weaponOverride,
+        force_refresh: refreshTick > 0,
       }),
       api.getRoundReplay(matchId, roundNum).catch(() => null),
     ])
@@ -107,7 +111,7 @@ export function TacticalSimulatorModal({
     return () => {
       active = false;
     };
-  }, [matchId, roundNum, callout, improvementText, playerName, budgetMode]);
+  }, [matchId, roundNum, callout, improvementText, playerName, budgetMode, refreshTick]);
 
   const maxDuration = useMemo(() => {
     if (mode === 'real') {
@@ -756,6 +760,62 @@ export function TacticalSimulatorModal({
                   {scenario.utility_verdict_pt}
                 </div>
               )}
+              <div className="pt-2 border-t border-slate-800/80 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-bold text-slate-400">Avaliar Simulação</span>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await api.submitCoachingFeedback({
+                          match_id: matchId,
+                          player_name: playerName || 'XGundiX',
+                          map_slug: mapSlug,
+                          target_type: 'simulation',
+                          target_ref: `R${roundNum}`,
+                          rating: 1,
+                          comment_pt: simFbNote.trim(),
+                          context_snippet: scenario?.summary_pt || improvementText,
+                        });
+                        setSimFbNote('');
+                        setSimFbMsg('👍 Guardado!');
+                      }}
+                      className="px-2 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold"
+                    >
+                      👍 Boa
+                    </button>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await api.submitCoachingFeedback({
+                          match_id: matchId,
+                          player_name: playerName || 'XGundiX',
+                          map_slug: mapSlug,
+                          target_type: 'simulation',
+                          target_ref: `R${roundNum}`,
+                          rating: -1,
+                          comment_pt: simFbNote.trim(),
+                          context_snippet: scenario?.summary_pt || improvementText,
+                        });
+                        setSimFbNote('');
+                        setSimFbMsg('👎 Guardado! A regenerar...');
+                        setRefreshTick((t) => t + 1);
+                      }}
+                      className="px-2 py-0.5 rounded bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 text-[10px] font-bold"
+                    >
+                      👎 Corrigir
+                    </button>
+                  </div>
+                </div>
+                <input
+                  type="text"
+                  value={simFbNote}
+                  onChange={(e) => setSimFbNote(e.target.value)}
+                  placeholder="Nota opcional (ex.: 'Não usar flash aqui')..."
+                  className="w-full rounded bg-[#0e131e] border border-slate-700 px-2 py-1 text-[10px] text-slate-200 placeholder:text-slate-500"
+                />
+                {simFbMsg && <p className="text-[10px] text-sky-300">{simFbMsg}</p>}
+              </div>
             </div>
 
             {scenario?.win_prediction && (

@@ -387,6 +387,27 @@ def _m013_player_aim_mechanics(conn: sqlite3.Connection) -> None:
             )
 
 
+def _m014_ai_coaching_feedback(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS ai_coaching_feedback (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER,
+            player_name TEXT NOT NULL DEFAULT '',
+            map_slug TEXT NOT NULL DEFAULT '',
+            target_type TEXT NOT NULL CHECK (target_type IN ('match_review', 'simulation', 'mistake')),
+            target_ref TEXT NOT NULL DEFAULT '',
+            rating INTEGER NOT NULL CHECK (rating IN (-1, 1)),
+            comment_pt TEXT NOT NULL DEFAULT '',
+            context_snippet TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now'))
+        );
+        CREATE INDEX IF NOT EXISTS idx_ai_feedback_player_map
+            ON ai_coaching_feedback(player_name, map_slug);
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -401,6 +422,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (11, "011_pro_real_utilities", _m011_pro_real_utilities),
     (12, "012_round_economy_and_pro_patterns", _m012_round_economy_and_pro_patterns),
     (13, "013_player_aim_mechanics", _m013_player_aim_mechanics),
+    (14, "014_ai_coaching_feedback", _m014_ai_coaching_feedback),
 ]
 
 

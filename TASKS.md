@@ -111,3 +111,11 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **UTIL-SIM-05:** Integração no `simulator.py`, schema `utility_verdict_pt` e `SIM_TEXT_PROMPT` — `COMPLETED`
 - **UTIL-SIM-06:** Indicador de qualidade de utilitários na UI (`frontend/src/components/TacticalSimulatorModal.tsx`, `frontend/src/types.ts`) — `COMPLETED`
 - **UTIL-SIM-07..08:** Testes unitários (`test_utility_planner_eco_team_flash_and_timing`) & Build completo — `COMPLETED`
+
+## Phase M — Feedback Loop & Prompt Tuning Dinâmico (Essencial)
+- **FB-TASK-01:** Migração SQLite v14 (`ai_coaching_feedback`) — `COMPLETED` (`backend/app/migrations.py`)
+- **FB-TASK-02:** Motor `feedback_tuning.py` (regras essenciais apenas com nota explícita + export `.jsonl` + invalidação de cache) — `COMPLETED` (`backend/app/coaching/feedback_tuning.py`)
+- **FB-TASK-03:** Endpoints REST (`POST/GET/DELETE /api/coaching/feedback` + `export`) — `COMPLETED` (`backend/app/routers/coaching.py`)
+- **FB-TASK-04:** Injeção dinâmica no `match_coach.py` e `simulator.py` — `COMPLETED` (`backend/app/coaching/match_coach.py`, `backend/app/coaching/simulator.py`)
+- **FB-TASK-05:** UI de avaliação (`👍`/`👎`) & regras aprendidas em `MatchDetailCoach.tsx` e `TacticalSimulatorModal.tsx` — `COMPLETED`
+- **FB-TASK-06..07:** Testes unitários, Build completo & Reinício — `COMPLETED`

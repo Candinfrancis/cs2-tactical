@@ -1,7 +1,15 @@
 from typing import Any
 from fastapi import APIRouter, HTTPException, Query
+from fastapi.responses import PlainTextResponse
+from pydantic import BaseModel
 
 from app.coaching.dossier import build_match_ai_dossier
+from app.coaching.feedback_tuning import (
+    delete_coaching_feedback,
+    export_feedback_jsonl,
+    list_coaching_feedback,
+    save_coaching_feedback,
+)
 from app.coaching.engine import (
     aim_coach_advice,
     answer_demo_chat_question,
@@ -154,3 +162,60 @@ def get_match_practice_cfg(match_id: int) -> dict[str, Any]:
     if not res:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return res
+
+
+class CoachingFeedbackRequest(BaseModel):
+    match_id: int | None = None
+    player_name: str = ""
+    map_slug: str = ""
+    target_type: str = "match_review"
+    target_ref: str = ""
+    rating: int = 1
+    comment_pt: str = ""
+    context_snippet: str = ""
+
+
+@router.post("/feedback")
+def submit_coaching_feedback(payload: CoachingFeedbackRequest) -> dict[str, Any]:
+    with get_db() as conn:
+        return save_coaching_feedback(
+            conn,
+            match_id=payload.match_id,
+            player_name=payload.player_name,
+            map_slug=payload.map_slug,
+            target_type=payload.target_type,
+            target_ref=payload.target_ref,
+            rating=payload.rating,
+            comment_pt=payload.comment_pt,
+            context_snippet=payload.context_snippet,
+        )
+
+
+@router.get("/feedback")
+def get_coaching_feedback_list(
+    player_name: str | None = Query(default=None),
+    map_slug: str | None = Query(default=None),
+    limit: int = Query(default=30, ge=1, le=100),
+) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        return list_coaching_feedback(conn, player_name=player_name, map_slug=map_slug, limit=limit)
+
+
+@router.delete("/feedback/{feedback_id}")
+def remove_coaching_feedback(feedback_id: int) -> dict[str, Any]:
+    with get_db() as conn:
+        ok = delete_coaching_feedback(conn, feedback_id)
+    if not ok:
+        raise HTTPException(status_code=404, detail=f"Feedback {feedback_id} not found")
+    return {"deleted": True, "id": feedback_id}
+
+
+@router.get("/feedback/export", response_class=PlainTextResponse)
+def export_coaching_feedback_dataset(player_name: str | None = Query(default=None)) -> PlainTextResponse:
+    with get_db() as conn:
+        jsonl = export_feedback_jsonl(conn, player_name=player_name)
+    return PlainTextResponse(
+        content=jsonl,
+        media_type="application/x-ndjson",
+        headers={"Content-Disposition": 'attachment; filename="cs2_coach_feedback.jsonl"'},
+    )

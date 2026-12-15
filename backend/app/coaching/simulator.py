@@ -9,6 +9,7 @@ from app.coaching.duel_predictor import (
     generate_shot_exchanges,
     load_player_aim_profile,
 )
+from app.coaching.feedback_tuning import build_prompt_tuning_block
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
 from app.coaching.utility_planner import plan_tactical_utilities
@@ -336,8 +337,9 @@ async def generate_match_simulation(
     utility_verdict_pt = str(util_plan["utility_verdict_pt"])
 
     # 3. Ask Gemini ONLY for tactical coaching text & captions (never raw X/Y coordinates!)
+    tuning_block = build_prompt_tuning_block(conn, resolved_player, map_slug)
     llm_raw = await _call_llm_json(
-        SIM_TEXT_PROMPT,
+        SIM_TEXT_PROMPT + tuning_block,
         json.dumps(
             {
                 "map_slug": map_slug,
@@ -383,7 +385,7 @@ async def generate_match_simulation(
     )
     max_det = max((float(u.get("detonate_sec", 0.0)) for u in utilities_list), default=0.0)
     # End simulation right when YOU's corrected play finishes — never leave YOU frozen idle!
-    final_duration = round(min(30.0, max(you_end_t + 0.3, max_det + 0.4, 5.0)), 1)
+    final_duration = round(min(30.0, max(you_end_t, max_det + 0.4, 5.0)), 1)
 
     for p in players_list:
         kfs = p.get("keyframes", [])

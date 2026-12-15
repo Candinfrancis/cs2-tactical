@@ -131,6 +131,47 @@ export function MatchDetailCoach({
     }
   };
 
+  const [fbComment, setFbComment] = useState('');
+  const [fbStatus, setFbStatus] = useState<string | null>(null);
+  const [learnedRules, setLearnedRules] = useState<
+    Array<{ id: number; rating: number; comment_pt: string; map_slug: string; target_type: string }>
+  >([]);
+
+  const refreshFeedback = () => {
+    api
+      .listCoachingFeedback(effectivePlayer || undefined)
+      .then((rows) => setLearnedRules(rows.filter((r) => r.comment_pt.trim().length > 0)))
+      .catch(() => {});
+  };
+
+  useEffect(() => {
+    refreshFeedback();
+  }, [effectivePlayer]);
+
+  const handleSubmitReviewFeedback = async (rating: 1 | -1) => {
+    if (!analysis) return;
+    try {
+      await api.submitCoachingFeedback({
+        match_id: analysis.match_id,
+        player_name: analysis.player_name || effectivePlayer || 'XGundiX',
+        map_slug: analysis.map_slug,
+        target_type: 'match_review',
+        rating,
+        comment_pt: fbComment.trim(),
+        context_snippet: analysis.summary_pt,
+      });
+      setFbComment('');
+      setFbStatus(
+        rating === 1
+          ? 'Feedback positivo guardado!'
+          : 'Feedback guardado! Cache limpa — clica em Gerar Resumo IA para aplicar.'
+      );
+      refreshFeedback();
+    } catch {
+      setFbStatus('Erro ao guardar feedback.');
+    }
+  };
+
   const handleSendChat = async (questionText?: string) => {
     if (matchId === null) return;
     const q = (questionText ?? chatInput).trim();
@@ -738,6 +779,69 @@ export function MatchDetailCoach({
                     </div>
                   </div>
                 )}
+
+                {/* Feedback & Prompt Tuning Bar */}
+                <div className="rounded-lg bg-[#090d16] border border-slate-800 p-3 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-bold text-slate-200">Avaliar Review &amp; Treinar Coach</span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => handleSubmitReviewFeedback(1)}
+                        className="px-2.5 py-1 rounded bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 font-bold text-[11px]"
+                      >
+                        👍 Útil
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => handleSubmitReviewFeedback(-1)}
+                        className="px-2.5 py-1 rounded bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/30 font-bold text-[11px]"
+                      >
+                        👎 Corrigir
+                      </button>
+                      <a
+                        href={`/api/coaching/feedback/export${effectivePlayer ? `?player_name=${encodeURIComponent(effectivePlayer)}` : ''}`}
+                        className="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px] font-semibold"
+                      >
+                        Exportar .jsonl
+                      </a>
+                    </div>
+                  </div>
+                  <input
+                    type="text"
+                    value={fbComment}
+                    onChange={(e) => setFbComment(e.target.value)}
+                    placeholder="Regra curta opcional (ex.: 'Não sugerir smoke em ECO' ou 'Focar em trades no Mid')..."
+                    className="w-full rounded bg-[#0e131e] border border-slate-700 px-2.5 py-1.5 text-[11px] text-slate-200 placeholder:text-slate-500"
+                  />
+                  {fbStatus && <p className="text-[11px] text-sky-300">{fbStatus}</p>}
+                  {learnedRules.length > 0 && (
+                    <details className="pt-1">
+                      <summary className="cursor-pointer text-[11px] text-slate-400 hover:text-slate-200">
+                        Regras Aprendidas ({learnedRules.length})
+                      </summary>
+                      <div className="mt-1.5 space-y-1">
+                        {learnedRules.slice(0, 8).map((r) => (
+                          <div key={r.id} className="flex items-center justify-between gap-2 text-[11px] bg-[#0e131e] px-2 py-1 rounded border border-slate-800">
+                            <span className={r.rating > 0 ? 'text-emerald-300' : 'text-rose-300'}>
+                              {r.rating > 0 ? '👍' : '👎'} [{r.map_slug || 'geral'}] {r.comment_pt}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                await api.deleteCoachingFeedback(r.id);
+                                refreshFeedback();
+                              }}
+                              className="text-slate-500 hover:text-rose-400 text-[10px]"
+                            >
+                              Remover
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </details>
+                  )}
+                </div>
               </div>
             )}
 

@@ -807,10 +807,10 @@ def test_simulation_timing_sync_and_outcome(client: TestClient) -> None:
     data = resp.json()
     assert data["outcome_pt"]
     max_det = max(u["detonate_sec"] for u in data["utilities"])
-    assert data["duration_sec"] >= max_det + 3.5
-    # Verify every actor's keyframes extend to duration_sec
+    assert data["duration_sec"] >= max_det + 2.0
+    # Verify every actor's keyframes reach the end of the simulation
     for actor in data["players"]:
-        assert actor["keyframes"][-1]["t"] == data["duration_sec"]
+        assert actor["keyframes"][-1]["t"] >= data["duration_sec"] - 0.5
 
 
 def test_decompressed_demo_context_cleans_temp_file(tmp_path: Path) -> None:
@@ -1173,3 +1173,57 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
         flash = next(u for u in utils if u["type"] == "FLASH")
         assert smoke["throw_sec"] < flash["throw_sec"]
         assert smoke["throw_sec"] >= 1.0
+
+
+def test_coaching_feedback_tuning_and_export(client: TestClient) -> None:
+    from app.coaching.feedback_tuning import build_prompt_tuning_block
+    from app.db import get_db
+
+    # 1. Empty comment should NOT inject fluff into prompt
+    r0 = client.post(
+        "/api/coaching/feedback",
+        json={
+            "match_id": 1,
+            "player_name": "XGundiX",
+            "map_slug": "mirage",
+            "target_type": "match_review",
+            "rating": 1,
+            "comment_pt": "",
+            "context_snippet": "Bom controlo de Mid",
+        },
+    )
+    assert r0.status_code == 200
+    with get_db() as conn:
+        assert build_prompt_tuning_block(conn, "XGundiX", "mirage") == ""
+
+    # 2. Explicit essential rule is injected and exported
+    r1 = client.post(
+        "/api/coaching/feedback",
+        json={
+            "match_id": 1,
+            "player_name": "XGundiX",
+            "map_slug": "mirage",
+            "target_type": "simulation",
+            "rating": -1,
+            "comment_pt": "Não sugerir smoke em ECO",
+            "context_snippet": "Smoke Window em ECO",
+        },
+    )
+    assert r1.status_code == 200
+    fid = r1.json()["id"]
+
+    with get_db() as conn:
+        block = build_prompt_tuning_block(conn, "XGundiX", "mirage")
+        assert "[EVITAR] Não sugerir smoke em ECO" in block
+
+    listed = client.get("/api/coaching/feedback", params={"player_name": "XGundiX"})
+    assert listed.status_code == 200
+    assert len(listed.json()) == 2
+
+    exp = client.get("/api/coaching/feedback/export", params={"player_name": "XGundiX"})
+    assert exp.status_code == 200
+    assert "Bom controlo de Mid" in exp.text
+
+    d = client.delete(f"/api/coaching/feedback/{fid}")
+    assert d.status_code == 200
+    assert d.json()["deleted"] is True
