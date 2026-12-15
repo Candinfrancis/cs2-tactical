@@ -32,9 +32,8 @@ class Settings(BaseSettings):
     openrouter_base_url: str = "https://openrouter.ai/api/v1"
     ollama_base_url: str = "http://localhost:11434/v1"
 
-    # Optional FACEIT Data API & Demo Auto-Watcher
-    faceit_api_key: str = ""
-    faceit_nickname: str = ""
+    # Player Profile & Demo Auto-Watcher (100% Offline-First)
+    player_nickname: str = ""
     demos_watch_dir: str = ""
     demos_auto_watch_enabled: bool = True
 

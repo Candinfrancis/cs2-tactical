@@ -48,7 +48,7 @@ def _scan_and_parse_once() -> list[dict[str, object]]:
                     res = parse_demo_file(
                         conn,
                         filename=target_name,
-                        target_player_name=settings.faceit_nickname or None,
+                        target_player_name=settings.player_nickname or None,
                         mode=mode,
                     )
                 if res.get("status") == "parsed":

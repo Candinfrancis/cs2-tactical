@@ -185,9 +185,9 @@ Branch: `main`
 - **TASK-26:** Individual buy recommendations — `COMPLETED` (`backend/app/tactical/economy.py`, `GET /api/tactical/economy/buy`)
 - **TASK-27:** GSI Match Center — `COMPLETED` (`backend/app/tactical/match_center.py`, `GET /api/tactical/match-center`)
 
-## Phase 3 — FACEIT Intelligence
-- **TASK-28:** FACEIT API integration — `COMPLETED` (`backend/app/faceit/engine.py`, `GET /api/faceit/player/{nickname}`)
-- **TASK-29:** FACEIT Progress Tracker — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/progress`)
+## Phase 3 — Local Match & Demo Intelligence (Offline-First)
+- **TASK-28:** Offline-first player profile & demo auto-ingestion (removed `FACEIT_API_KEY` requirement, wired `demo_parser.py` to `NormalizedDemo` -> SQLite) — `COMPLETED` (`backend/app/faceit/engine.py`, `backend/app/services/demo_parser.py`)
+- **TASK-29:** Progress Tracker — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/progress`)
 - **TASK-30:** Opponent Analyzer — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/opponent`)
 - **TASK-31:** Map Veto Assistant — `COMPLETED` (`backend/app/faceit/engine.py`, `POST /api/faceit/veto`)
 - **TASK-32:** Competitive benchmarks — `COMPLETED` (`backend/app/faceit/engine.py`, `GET /api/faceit/benchmarks`)

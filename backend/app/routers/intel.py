@@ -7,12 +7,11 @@ from app.db import get_db
 from app.models import SideType
 from app.services.ai_provider import ai_status, catalog_screenshot_with_vision
 from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
-from app.services.faceit_client import sync_faceit_top_performers
 from app.services.jobs import enqueue_background_job, get_job, list_jobs
-from app.services.post_match import build_coaching_report, sync_player_faceit_matches
+from app.services.post_match import build_coaching_report
 
 
-router = APIRouter(prefix="/api/intel", tags=["FACEIT Pro Intel, AI & Demos"])
+router = APIRouter(prefix="/api/intel", tags=["Local Demo Intel & AI"])
 
 
 @router.get("/ai/status")
@@ -65,22 +64,6 @@ def get_pro_meta_for_map(
         }
         for r in rows
     ]
-
-
-@router.post("/faceit/sync")
-async def trigger_faceit_top_sync(
-    region: str = Query(default="EU"),
-    top_players: int = Query(default=8, ge=1, le=20),
-    matches_per_player: int = Query(default=5, ge=1, le=10),
-) -> dict[str, Any]:
-    """Queries official FACEIT Data API v4 for top EU Challengers and updates pro_meta_benchmarks."""
-    with get_db() as conn:
-        return await sync_faceit_top_performers(
-            conn,
-            region=region,
-            top_players=top_players,
-            matches_per_player=matches_per_player,
-        )
 
 
 @router.get("/demos")
@@ -159,16 +142,6 @@ async def catalog_screenshot(
     content = await file.read()
     mime = file.content_type or "image/png"
     return await catalog_screenshot_with_vision(content, mime_type=mime, map_hint=map_hint)
-
-
-@router.post("/faceit/sync-my-matches")
-async def sync_my_faceit_matches(
-    nickname: str | None = Query(default=None),
-    limit: int = Query(default=5, ge=1, le=20),
-) -> dict[str, Any]:
-    """Fetches the user's latest FACEIT matches + demo URLs and updates local stats."""
-    with get_db() as conn:
-        return await sync_player_faceit_matches(conn, nickname=nickname, limit=limit)
 
 
 @router.get("/coaching/report")

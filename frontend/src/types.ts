@@ -155,15 +155,7 @@ export interface AiStatus {
   ai_model: string;
   ai_vision_model: string;
   ai_configured: boolean;
-  faceit_api_configured: boolean;
-}
-
-export interface FaceitSyncResponse {
-  status: string;
-  message_pt: string;
-  players_analyzed: number;
-  matches_analyzed: number;
-  maps_updated: string[];
+  offline_mode: boolean;
 }
 
 export interface LocalDemoFile {

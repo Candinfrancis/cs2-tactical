@@ -6,7 +6,6 @@ import {
   Download,
   ExternalLink,
   FileArchive,
-  RefreshCw,
   Target,
   TrendingUp,
   Trophy,
@@ -46,20 +45,6 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
   useEffect(() => {
     void loadData(useAi);
   }, [selectedMap, useAi]);
-
-  const handleSyncFaceitMatches = async () => {
-    setBusy(true);
-    setFeedback(null);
-    try {
-      const res = await api.syncMyFaceitMatches(nickname);
-      setFeedback(res.message_pt);
-      await loadData(useAi);
-    } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Erro ao sincronizar jogos FACEIT');
-    } finally {
-      setBusy(false);
-    }
-  };
 
   const handleParseDemo = async (
     filename: string,
@@ -109,7 +94,7 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
             Análise Pós-Jogo & Coach Pessoal
           </h2>
           <p className="text-xs text-slate-400 mt-0.5">
-            Vai buscar os teus últimos jogos/demos da FACEIT ou analisa ficheiros <code className="text-slate-200">.dem</code> em <code className="text-slate-200">data/demos/</code> e compara com os Top Performers.
+            Analisa ficheiros <code className="text-slate-200">.dem</code> / <code className="text-slate-200">.dem.gz</code> localmente em <code className="text-slate-200">data/demos/</code> e compara com os Top Performers.
           </p>
         </div>
 
@@ -118,19 +103,10 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
             type="text"
             value={nickname}
             onChange={(e) => setNickname(e.target.value)}
-            placeholder="Nickname FACEIT..."
+            placeholder="O Teu Nome no CS2..."
+            title="Usado pelo demoparser2 para filtrar as tuas stats dentro das demos .dem"
             className="bg-hud-bg border border-hud-border focus:border-amber-400 focus:outline-none rounded-lg px-3 py-1.5 text-xs text-slate-100 placeholder:text-slate-500 w-44"
           />
-
-          <button
-            type="button"
-            onClick={handleSyncFaceitMatches}
-            disabled={busy}
-            className="px-3 py-1.5 rounded-lg bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-slate-950 font-bold text-xs flex items-center gap-1.5 transition"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${busy ? 'animate-spin' : ''}`} />
-            <span>Obter os Meus Jogos FACEIT</span>
-          </button>
 
           <button
             type="button"
@@ -330,8 +306,7 @@ export function PostMatchCoach({ selectedMap }: PostMatchCoachProps) {
 
           {!report || report.recent_matches.length === 0 ? (
             <p className="text-xs text-slate-400 bg-hud-bg/70 border border-hud-border rounded-lg p-3">
-              Ainda sem jogos sincronizados. Coloca o teu nickname acima e carrega em{' '}
-              <span className="text-orange-300 font-semibold">Obter os Meus Jogos FACEIT</span> (requer <code className="text-slate-200">FACEIT_API_KEY</code> no <code className="text-slate-200">.env</code>).
+              Ainda sem jogos analisados. Arrasta uma demo <code className="text-slate-200">.dem</code> / <code className="text-slate-200">.dem.gz</code> ao lado ou coloca-a em <code className="text-slate-200">data/demos/</code> para o Auto-Watcher processar automaticamente.
             </p>
           ) : (
             <div className="space-y-2">

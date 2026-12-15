@@ -25,7 +25,7 @@ def ai_status() -> dict[str, Any]:
         "ai_model": settings.ai_model,
         "ai_vision_model": settings.ai_vision_model,
         "ai_configured": configured,
-        "faceit_api_configured": bool(settings.faceit_api_key),
+        "offline_mode": True,
     }
 
 

@@ -5,7 +5,6 @@ import type {
   CommandResponse,
   EconomyRecommendation,
   EconomyRequest,
-  FaceitSyncResponse,
   GsiState,
   Lineup,
   LocalDemoFile,
@@ -65,18 +64,7 @@ export const api = {
     return request<ProMetaBenchmark[]>(`/api/intel/pro-meta/${encodeURIComponent(mapSlug)}${qs}`);
   },
 
-  syncFaceitTop: () =>
-    request<FaceitSyncResponse>('/api/intel/faceit/sync', { method: 'POST' }),
-
   getAiStatus: () => request<AiStatus>('/api/intel/ai/status'),
-
-  syncMyFaceitMatches: (nickname: string) => {
-    const qs = nickname.trim() ? `?nickname=${encodeURIComponent(nickname.trim())}` : '';
-    return request<{ status: string; message_pt: string; matches_synced: number }>(
-      `/api/intel/faceit/sync-my-matches${qs}`,
-      { method: 'POST' }
-    );
-  },
 
   getCoachingReport: (mapSlug?: string, useAi = false) => {
     const params = new URLSearchParams();

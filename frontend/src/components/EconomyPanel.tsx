@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Bot, Coins, Crosshair, RefreshCw, Shield, Sparkles, Target, Trophy } from 'lucide-react';
+import { Bot, Coins, Crosshair, Shield, Sparkles, Target, Trophy } from 'lucide-react';
 import type { AiStatus, BuyTierType, EconomyRecommendation, ProMetaBenchmark, SideType } from '../types';
 import { api } from '../api';
 
@@ -35,8 +35,6 @@ export function EconomyPanel({
   const [useAi, setUseAi] = useState(false);
   const [aiStatus, setAiStatus] = useState<AiStatus | null>(null);
   const [proMetaList, setProMetaList] = useState<ProMetaBenchmark[]>([]);
-  const [syncingFaceit, setSyncingFaceit] = useState(false);
-  const [syncMsg, setSyncMsg] = useState<string | null>(null);
   const [rec, setRec] = useState<EconomyRecommendation | null>(externalRecommendation);
   const [loading, setLoading] = useState(false);
 
@@ -55,21 +53,6 @@ export function EconomyPanel({
 
   const activeProMeta =
     proMetaList.find((p) => p.buy_tier === (rec?.buy_tier ?? 'FULL_BUY')) ?? proMetaList[0] ?? null;
-
-  const handleSyncFaceit = async () => {
-    setSyncingFaceit(true);
-    setSyncMsg(null);
-    try {
-      const res = await api.syncFaceitTop();
-      setSyncMsg(res.message_pt);
-      const refreshed = await api.getProMeta(mapSlug, side);
-      setProMetaList(refreshed);
-    } catch (err) {
-      setSyncMsg(err instanceof Error ? err.message : 'Erro ao sincronizar FACEIT');
-    } finally {
-      setSyncingFaceit(false);
-    }
-  };
 
   // Sync live GSI updates when they arrive
   useEffect(() => {
@@ -144,7 +127,7 @@ export function EconomyPanel({
             title={
               aiStatus?.ai_configured
                 ? `Usar IA (${aiStatus.ai_provider}/${aiStatus.ai_model})`
-                : 'Configura API key no .env para ativar IA'
+                : 'Configura API key ou Ollama no .env para ativar IA'
             }
             className={`px-2 py-1 rounded-md text-[11px] font-bold border flex items-center gap-1 transition ${
               useAi
@@ -154,17 +137,6 @@ export function EconomyPanel({
           >
             <Bot className="w-3.5 h-3.5" />
             <span>IA {useAi ? 'ON' : 'OFF'}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={handleSyncFaceit}
-            disabled={syncingFaceit}
-            title="Sincronizar Top Performers EU via FACEIT Data API v4"
-            className="px-2 py-1 rounded-md text-[11px] font-bold bg-orange-500/15 hover:bg-orange-500/25 text-orange-300 border border-orange-500/40 flex items-center gap-1 transition disabled:opacity-50"
-          >
-            <RefreshCw className={`w-3 h-3 ${syncingFaceit ? 'animate-spin' : ''}`} />
-            <span>Sync FACEIT</span>
           </button>
         </div>
       </div>
@@ -441,12 +413,6 @@ export function EconomyPanel({
                 <p className="text-[11px] text-slate-300 leading-relaxed">
                   {activeProMeta.notes_pt}
                 </p>
-
-                {syncMsg && (
-                  <p className="text-[11px] font-mono text-amber-300 bg-hud-bg/80 border border-hud-border rounded px-2 py-1">
-                    {syncMsg}
-                  </p>
-                )}
               </div>
             )}
           </div>

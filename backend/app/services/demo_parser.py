@@ -132,33 +132,33 @@ def parse_demo_file(
     top_performers = sorted(player_kills.items(), key=lambda x: x[1], reverse=True)[:5]
 
     if mode == "player_profile":
-        for weapon, kills in weapon_kills.items():
-            deaths = weapon_deaths.get(weapon, 0)
-            hs_pct = round((weapon_hs.get(weapon, 0) / max(kills, 1)) * 100.0, 1)
-            conn.execute(
-                """
-                INSERT INTO player_weapon_stats (
-                    weapon_name, category, matches_played, buys_count, kills, deaths, adr, hs_pct, win_rate_pct
-                )
-                VALUES (?, 'RIFLE', 1, ?, ?, ?, 0.0, ?, 50.0)
-                ON CONFLICT(weapon_name) DO UPDATE SET
-                    matches_played = player_weapon_stats.matches_played + 1,
-                    buys_count = player_weapon_stats.buys_count + excluded.buys_count,
-                    kills = player_weapon_stats.kills + excluded.kills,
-                    deaths = player_weapon_stats.deaths + excluded.deaths,
-                    hs_pct = excluded.hs_pct,
-                    updated_at = datetime('now')
-                """,
-                (weapon, max(kills, 1), kills, deaths, hs_pct),
-            )
+        from app.analytics.normalizer import extract_normalized_demo
+        from app.analytics.persistence import persist_normalized_demo
+        from app.analytics.weapon_stats import upsert_demo_weapon_stats
 
+        norm_demo = extract_normalized_demo(demo_path)
+        persist_normalized_demo(conn, norm_demo, target_player_name=target_player_name, source="local_demo")
+        upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
+
+        # Also update utility_efficiency for the map
         conn.execute(
             """
-            INSERT INTO matches (match_id_external, map_slug, demo_path, result, score_us, score_them)
-            VALUES (?, ?, ?, 'UNKNOWN', 0, 0)
-            ON CONFLICT(match_id_external) DO UPDATE SET parsed_at = datetime('now')
+            INSERT INTO utility_efficiency (
+                map_slug, bought_count, thrown_count, wasted_on_death_count, flash_assists
+            )
+            VALUES (?, ?, ?, 0, ?)
+            ON CONFLICT(map_slug) DO UPDATE SET
+                bought_count = utility_efficiency.bought_count + excluded.bought_count,
+                thrown_count = utility_efficiency.thrown_count + excluded.thrown_count,
+                flash_assists = utility_efficiency.flash_assists + excluded.flash_assists,
+                updated_at = datetime('now')
             """,
-            (f"local:{demo_path.name}", map_slug, str(demo_path)),
+            (
+                map_slug,
+                smokes_count + molos_count + flashes_count,
+                smokes_count + molos_count + flashes_count,
+                sum(1 for k in norm_demo.kills if k.assisted_flash),
+            ),
         )
     else:
         # Pro / Top Performer Benchmark Mode -> update pro_meta_benchmarks

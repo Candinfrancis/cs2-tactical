@@ -6,9 +6,9 @@ CS2 Tactical Copilot is a standalone Windows desktop web application designed fo
 - **External-only boundary:** The application never reads `cs2.exe` process memory, never injects DLLs, never attaches debuggers, never draws in-game overlays, and never automates game inputs.
 - **Official / post-match data sources only:**
   - Live match telemetry comes exclusively from Valve's official **CS2 Game State Integration (GSI)** HTTP webhook (`POST /api/gsi`).
-  - Post-match analytics come from locally stored CS2/FACEIT/HLTV `.dem` replay files parsed offline with `demoparser2` and optional FACEIT Data API v4 HTTP requests.
+  - Post-match analytics come from locally stored CS2/FACEIT/HLTV `.dem` replay files parsed offline with `demoparser2` (100% offline-first, no external match API keys required).
 - **Standalone Windows isolation:** All runtime state, Python dependencies (`backend/.venv/`), Node dependencies (`frontend/node_modules/`), database (`data/copilot.db`), and media assets (`data/lineups/`) live strictly inside `C:\pessoal\cs2-tactical`.
-- **Secrets isolation:** All API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `FACEIT_API_KEY`, `CS2_GSI_AUTH_TOKEN`) remain backend-only in `.env` and are never exposed to the frontend bundle.
+- **Secrets isolation:** All AI provider keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, `CS2_GSI_AUTH_TOKEN`) remain backend-only in `.env` and are never exposed to the frontend bundle.
 
 ## 2. High-Level Architecture
 
