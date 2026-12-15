@@ -38,3 +38,17 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **V2.1-TASK-03:** Extração de Tiros, Missed Shots, Accuracy % & Spray Control (`weapon_fire` + migração v8) — `COMPLETED` (`backend/app/migrations.py`, `backend/app/analytics/normalizer.py`, `backend/app/analytics/persistence.py`, `backend/app/analytics/comparison.py`, `backend/app/coaching/dossier.py`, `backend/tests/test_api.py`)
 - **V2.1-TASK-04:** Scoreboard Completo & Painel de Pontaria/Spray no Frontend — `COMPLETED` (`frontend/src/types.ts`, `frontend/src/components/MatchDetailCoach.tsx`)
 - **V2.1-TASK-05:** Cache da Análise IA na BD & Verificação Final — `COMPLETED` (`backend/app/migrations.py`, `backend/app/coaching/match_coach.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
+
+## Phase G — Simulador Tático 2D ("O que devias ter feito")
+- **SIM-TASK-01:** Migração SQLite v10 (`round_player_frames` & `round_simulations_cache`) — `COMPLETED` (`backend/app/migrations.py`, `backend/tests/test_api.py`)
+- **SIM-TASK-02:** Extrator de Frames X/Y por Tick (`demoparser2`) — `PENDING`
+- **SIM-TASK-03:** Endpoint de Replay Real da Ronda — `PENDING`
+- **SIM-TASK-04:** Schema Estrito `SimulationScenario` — `PENDING`
+- **SIM-TASK-05:** Base Tática por Mapa (`data/tactics/{map}.json`) — `PENDING`
+- **SIM-TASK-06:** Gerador de Simulação IA (`POST /api/coaching/matches/{match_id}/simulate`) — `PENDING`
+- **SIM-TASK-07:** Componente `TacticalSimulatorCanvas.tsx` (Players em Movimento) — `PENDING`
+- **SIM-TASK-08:** Riscos & Efeitos Animados de Utilitários — `PENDING`
+- **SIM-TASK-09:** Forma de Entrar & Timing de Equipa — `PENDING`
+- **SIM-TASK-10:** Controlos de Reprodução & Modo Comparação — `PENDING`
+- **SIM-TASK-11:** Ligações Clicáveis nas Melhorias do Coach IA — `PENDING`
+- **SIM-TASK-12:** Testes, Build & Documentação Final — `PENDING`

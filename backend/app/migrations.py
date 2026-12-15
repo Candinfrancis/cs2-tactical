@@ -250,6 +250,42 @@ def _m009_match_ai_cache(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m010_round_frames_and_simulations(conn: sqlite3.Connection) -> None:
+    """Adds round_player_frames for real 2D round replay and round_simulations_cache for AI tactical simulations."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS round_player_frames (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            t_sec REAL NOT NULL,
+            player_name TEXT NOT NULL,
+            side TEXT NOT NULL DEFAULT 'UNKNOWN',
+            radar_x REAL NOT NULL,
+            radar_y REAL NOT NULL,
+            yaw REAL NOT NULL DEFAULT 0.0,
+            is_alive INTEGER NOT NULL DEFAULT 1,
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_round_frames_match_round_t
+            ON round_player_frames(match_id, round_num, t_sec);
+
+        CREATE TABLE IF NOT EXISTS round_simulations_cache (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL DEFAULT 1,
+            player_name TEXT NOT NULL DEFAULT '',
+            improvement_key TEXT NOT NULL,
+            source TEXT NOT NULL DEFAULT 'deterministic_engine',
+            scenario_json TEXT NOT NULL,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(match_id, round_num, player_name, improvement_key),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -260,6 +296,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (7, "007_demo_analytics_v2", _m007_demo_analytics_v2),
     (8, "008_aim_spray_stats", _m008_aim_spray_stats),
     (9, "009_match_ai_cache", _m009_match_ai_cache),
+    (10, "010_round_frames_and_simulations", _m010_round_frames_and_simulations),
 ]
 
 

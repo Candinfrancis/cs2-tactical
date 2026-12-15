@@ -563,3 +563,20 @@ def test_zst_demo_auto_decompression(tmp_path: Path) -> None:
     out_path = _ensure_decompressed(zst_file)
     assert out_path.name == "faceit_match.dem"
     assert out_path.read_bytes() == raw_bytes
+
+
+def test_migration_v10_round_frames_and_simulations(client: TestClient) -> None:
+    from app.db import get_db, init_db
+    from app.migrations import get_schema_version
+
+    init_db()
+    with get_db() as conn:
+        assert get_schema_version(conn) >= 10
+        tables = {
+            r[0]
+            for r in conn.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            ).fetchall()
+        }
+        assert "round_player_frames" in tables
+        assert "round_simulations_cache" in tables
