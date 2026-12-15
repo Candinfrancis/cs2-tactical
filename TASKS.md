@@ -19,7 +19,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase C — Motor de Comparação (`Tu vs. Jogadores de Alto Nível`)
 - **V2-TASK-08:** Perfis de Referência Pro por Mapa & Lado (agregação automática das demos em `data/demos/pro/`) — `COMPLETED` (`backend/app/analytics/pro_benchmarks.py`, `backend/app/analytics/persistence.py`, `backend/app/services/demo_parser.py`, `backend/app/routers/analytics.py`, `backend/tests/test_api.py`)
-- **V2-TASK-09:** Motor de Comparação & Gap Score (deltas e scores por pilar: Aim, Posicionamento, Utilitários, Trades/Impacto, Clutches) — `PENDING`
+- **V2-TASK-09:** Motor de Comparação & Gap Score (deltas e scores por pilar: Aim, Posicionamento, Utilitários, Trades/Impacto, Clutches) — `COMPLETED` (`backend/app/analytics/comparison.py`, `backend/app/routers/analytics.py`, `backend/tests/test_api.py`)
 
 ## Phase D — Coach IA (Onde Erraste & Como Melhorar)
 - **V2-TASK-10:** Dossiê Estruturado para IA (deltas `Tu vs. Pro` + erros ronda a ronda em JSON compacto) — `PENDING`

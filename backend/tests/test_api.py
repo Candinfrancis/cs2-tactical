@@ -345,3 +345,71 @@ def test_pro_benchmarks_endpoint_and_aggregation(client: TestClient) -> None:
     assert resp_after.status_code == 200
     updated = resp_after.json()[0]
     assert updated["sample_demos"] >= 1
+
+
+def test_match_pro_comparison_endpoint(client: TestClient) -> None:
+    from app.analytics.normalizer import (
+        NormalizedDamage,
+        NormalizedDemo,
+        NormalizedKill,
+        NormalizedPlayer,
+        NormalizedRound,
+    )
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="compare-match-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/my_match.dem",
+        players=[
+            NormalizedPlayer(steamid="76561198000000099", name="Gundi", team="CT"),
+            NormalizedPlayer(steamid="76561198000000088", name="Enemy1", team="TR"),
+        ],
+        rounds=[
+            NormalizedRound(round_num=1, winner_side="CT", ct_score=1, t_score=0),
+            NormalizedRound(round_num=2, winner_side="CT", ct_score=2, t_score=0),
+        ],
+        kills=[
+            NormalizedKill(
+                round_num=1,
+                tick=100,
+                attacker_steamid="76561198000000099",
+                attacker_name="Gundi",
+                attacker_team="CT",
+                victim_steamid="76561198000000088",
+                victim_name="Enemy1",
+                victim_team="TR",
+                weapon="ak47",
+                headshot=True,
+            ),
+        ],
+        damages=[
+            NormalizedDamage(
+                round_num=1,
+                tick=100,
+                attacker_steamid="76561198000000099",
+                attacker_name="Gundi",
+                victim_steamid="76561198000000088",
+                weapon="ak47",
+                dmg_health=100,
+            ),
+        ],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(
+            conn, demo, target_player_name="Gundi", demo_type="mine", analyzed_player="Gundi"
+        )
+
+    resp = client.get(f"/api/analytics/matches/{match_id}/compare?player_name=Gundi")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["match_id"] == match_id
+    assert data["player_name"] == "Gundi"
+    assert 0 <= data["overall_gap_score"] <= 100
+    assert len(data["pillars"]) == 5
+    assert "adr" in data["deltas"]
+    assert "avg_adr" in data["pro_metrics"]
+
+    resp_404 = client.get("/api/analytics/matches/999999/compare")
+    assert resp_404.status_code == 404

@@ -2,6 +2,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, Query
 
 from app.analytics.clutches import get_clutch_summary
+from app.analytics.comparison import compare_match_to_pro
 from app.analytics.dashboard import get_performance_dashboard
 from app.analytics.history import get_historical_performance
 from app.analytics.map_side_stats import compute_map_and_side_stats
@@ -176,3 +177,15 @@ def get_pro_benchmarks(
 ) -> list[dict[str, Any]]:
     with get_db() as conn:
         return list_pro_benchmarks(conn, map_slug=map_slug, side=side)
+
+
+@router.get("/matches/{match_id}/compare")
+def get_match_pro_comparison(
+    match_id: int,
+    player_name: str | None = Query(default=None),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        result = compare_match_to_pro(conn, match_id, player_name=player_name)
+    if not result:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return result
