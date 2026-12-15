@@ -549,3 +549,17 @@ def test_aim_shots_missed_and_spray_extraction(client: TestClient) -> None:
     second_ai = client.post(f"/api/coaching/matches/{match_id}/analyze?player_name=Gundi")
     assert second_ai.status_code == 200
     assert second_ai.json().get("cached") is True
+
+
+def test_zst_demo_auto_decompression(tmp_path: Path) -> None:
+    from compression import zstd
+    from app.services.demo_parser import _ensure_decompressed
+
+    raw_bytes = b"PBDEMS2\x00dummy-cs2-demo-payload"
+    zst_file = tmp_path / "faceit_match.dem.zst"
+    with zstd.open(zst_file, "wb") as f:
+        f.write(raw_bytes)
+
+    out_path = _ensure_decompressed(zst_file)
+    assert out_path.name == "faceit_match.dem"
+    assert out_path.read_bytes() == raw_bytes

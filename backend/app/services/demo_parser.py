@@ -39,8 +39,12 @@ def list_local_demos() -> list[dict[str, Any]]:
     pro_dir.mkdir(parents=True, exist_ok=True)
     demos = []
     for folder, demo_type in ((DEMOS_DIR, "mine"), (pro_dir, "pro")):
-        for pattern in ("*.dem", "*.dem.gz"):
+        seen: set[Path] = set()
+        for pattern in ("*.dem", "*.dem.gz", "*.dem.zst", "*.zst"):
             for p in sorted(folder.glob(pattern)):
+                if p in seen:
+                    continue
+                seen.add(p)
                 demos.append(
                     {
                         "filename": p.name,
@@ -53,10 +57,23 @@ def list_local_demos() -> list[dict[str, Any]]:
 
 
 def _ensure_decompressed(path: Path) -> Path:
-    if path.suffix.lower() == ".gz":
+    suffix = path.suffix.lower()
+    if suffix == ".gz":
         target = path.with_suffix("")  # foo.dem.gz -> foo.dem
+        if target.suffix.lower() != ".dem":
+            target = target.with_suffix(".dem")
         if not target.exists():
             with gzip.open(path, "rb") as src, target.open("wb") as dst:
+                shutil.copyfileobj(src, dst)
+        return target
+    if suffix == ".zst":
+        target = path.with_suffix("")  # foo.dem.zst -> foo.dem
+        if target.suffix.lower() != ".dem":
+            target = target.with_suffix(".dem")
+        if not target.exists():
+            from compression import zstd  # Python 3.14+ stdlib
+
+            with zstd.open(path, "rb") as src, target.open("wb") as dst:
                 shutil.copyfileobj(src, dst)
         return target
     return path

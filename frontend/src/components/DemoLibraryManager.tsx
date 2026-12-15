@@ -67,12 +67,17 @@ export function DemoLibraryManager({
 
     const validFiles = allFiles.filter((f) => {
       const lower = f.name.toLowerCase();
-      return lower.endsWith('.dem') || lower.endsWith('.dem.gz');
+      return (
+        lower.endsWith('.dem') ||
+        lower.endsWith('.dem.gz') ||
+        lower.endsWith('.dem.zst') ||
+        lower.endsWith('.zst')
+      );
     });
     const skipped = allFiles.length - validFiles.length;
 
     if (validFiles.length === 0) {
-      setError('Formato inválido. Seleciona um ou mais ficheiros .dem ou .dem.gz.');
+      setError('Formato inválido. Seleciona um ou mais ficheiros .dem, .dem.gz ou .dem.zst.');
       return;
     }
 
@@ -154,16 +159,17 @@ export function DemoLibraryManager({
             : 'Biblioteca Pro — Demos de Referência (FACEIT Lvl 10 / Pros)'}
         </h2>
         <p className="text-xs text-slate-400 mt-1">
-          Arrasta um ou vários ficheiros <code className="text-sky-300">.dem</code> /{' '}
-          <code className="text-sky-300">.dem.gz</code> para aqui, ou seleciona vários de uma vez.
+          Arrasta um ou vários ficheiros <code className="text-sky-300">.dem</code>,{' '}
+          <code className="text-sky-300">.dem.gz</code> ou{' '}
+          <code className="text-sky-300">.dem.zst</code> (FACEIT) — descomprime automaticamente.
         </p>
 
         <div className="mt-4 flex items-center justify-center gap-3">
           <label className="cursor-pointer px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">
-            {uploading ? 'A enviar...' : 'Selecionar Ficheiros .dem / .dem.gz (vários)'}
+            {uploading ? 'A enviar...' : 'Selecionar Demos (.dem / .gz / .zst)'}
             <input
               type="file"
-              accept=".dem,.gz"
+              accept=".dem,.gz,.zst"
               multiple
               className="hidden"
               disabled={uploading}
