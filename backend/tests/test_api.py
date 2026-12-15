@@ -1093,3 +1093,83 @@ def test_demo_watcher_status_and_dedup(client: TestClient) -> None:
         persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
         assert _is_already_in_db(conn, "faceit_match_999.dem.zst") is True
         assert _is_already_in_db(conn, "unseen_match_111.dem.zst") is False
+
+
+def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.analytics.round_replay import persist_round_frames
+    from app.coaching.utility_planner import (
+        is_flash_safe_for_team,
+        is_smoke_blocking_enemy,
+        plan_tactical_utilities,
+    )
+    from app.db import get_db
+
+    # 1. Anti-team-flash & smoke-on-self geometry checks
+    assert is_flash_safe_for_team(50.0, 50.0, [(52.0, 51.0)], [(70.0, 50.0)]) is False
+    assert is_flash_safe_for_team(68.0, 50.0, [(40.0, 50.0)], [(72.0, 50.0)]) is True
+    assert is_smoke_blocking_enemy(50.0, 50.0, (51.0, 50.0), [(80.0, 50.0)]) is False
+    assert is_smoke_blocking_enemy(65.0, 50.0, (45.0, 50.0), [(80.0, 50.0)]) is True
+
+    demo = NormalizedDemo(
+        match_id="util-planner-test",
+        map_slug="mirage",
+        demo_path="util_plan.dem",
+        players=[
+            NormalizedPlayer(steamid="s1", name="XGundiX", team="TR"),
+            NormalizedPlayer(steamid="s2", name="EnemyCT", team="CT"),
+        ],
+        rounds=[NormalizedRound(round_num=1, winner_side="CT")],
+    )
+    with get_db() as conn:
+        mid = persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
+        persist_round_frames(
+            conn,
+            mid,
+            [
+                (1, 0.0, "XGundiX", "TR", 80.0, 75.0, 0.0, 1),
+                (1, 6.0, "XGundiX", "TR", 55.0, 55.0, 0.0, 1),
+                (1, 6.0, "EnemyCT", "CT", 40.0, 40.0, 0.0, 1),
+            ],
+        )
+        players = [
+            {
+                "id": "you",
+                "label": "XGundiX (Tu)",
+                "role": "YOU",
+                "keyframes": [{"t": 0.0, "x": 80.0, "y": 75.0}, {"t": 6.0, "x": 55.0, "y": 55.0}],
+            },
+            {
+                "id": "en",
+                "label": "Inimigo (CT)",
+                "role": "ENEMY",
+                "keyframes": [{"t": 0.0, "x": 40.0, "y": 40.0}, {"t": 6.0, "x": 40.0, "y": 40.0}],
+            },
+        ]
+
+        # 2. ECO round -> 0 utilities planned
+        eco_plan = plan_tactical_utilities(
+            conn, mid, 1, "mirage", "TR", "XGundiX", "Mid", "Morreste em Mid", "ECO", players, 12.0
+        )
+        assert eco_plan["utilities"] == []
+        assert "ECO" in eco_plan["utility_verdict_pt"]
+
+        # 3. FULL_BUY with Pro utilities -> Smoke before Flash chronologically
+        conn.execute(
+            """
+            INSERT INTO pro_real_utilities (map_slug, side, utility_type, callout_from, callout_to, from_x, from_y, to_x, to_y, usage_count)
+            VALUES
+              ('mirage', 'TR', 'SMOKE', 'T Spawn', 'Window', 75.0, 72.0, 43.0, 43.0, 5),
+              ('mirage', 'TR', 'FLASH', 'Mid', 'Mid', 58.0, 58.0, 44.0, 42.0, 4)
+            """
+        )
+        full_plan = plan_tactical_utilities(
+            conn, mid, 1, "mirage", "TR", "XGundiX", "Mid", "Abrir Mid sem utilitário", "FULL_BUY", players, 12.0
+        )
+        utils = full_plan["utilities"]
+        assert len(utils) == 2
+        smoke = next(u for u in utils if u["type"] == "SMOKE")
+        flash = next(u for u in utils if u["type"] == "FLASH")
+        assert smoke["throw_sec"] < flash["throw_sec"]
+        assert smoke["throw_sec"] >= 1.0

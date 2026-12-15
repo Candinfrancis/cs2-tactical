@@ -3,7 +3,6 @@ import json
 import sqlite3
 from typing import Any
 
-from app.analytics.pro_utilities import list_pro_real_utilities
 from app.analytics.round_economy import get_round_economy_context
 from app.coaching.duel_predictor import (
     compute_win_prediction,
@@ -12,21 +11,26 @@ from app.coaching.duel_predictor import (
 )
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
+from app.coaching.utility_planner import plan_tactical_utilities
 from app.coaching.weapon_profiles import resolve_simulation_weapon_and_budget
 from app.services.ai_provider import _call_llm_json
 from app.tactical.radar import get_utility_radii_pct
 
 
 SIM_TEXT_PROMPT = """Tu és um Coach Tático de CS2.
-Recebes o contexto real de uma ronda (lado CT ou TR, callout, erro a corrigir, e utilitários recomendados).
+Recebes o contexto real de uma ronda: lado (CT/TR), callout, erro a corrigir, economia (`budget_tier`), veredito de utilitários (`utility_verdict_pt`), utilitários reais já usados na ronda (`real_utilities_used`), e a sequência validada de utilitários (`utilities`) com o segundo de contacto (`contact_sec`).
+Regras:
+- Se `budget_tier` for ECO ou `utilities` estiver vazio, NÃO inventes smokes/flashes na explicação; foca-te no posicionamento/crossfire.
+- Se o jogador já usou bem um utilitário na ronda real, reconhece isso e foca-te apenas no ajuste de timing ou flash de suporte.
+- Alinha os timestamps das `captions` com os `throw_sec`/`detonate_sec` reais e o `contact_sec`.
 Devolve EXCLUSIVAMENTE um JSON válido em PT-PT com texto tático (SEM coordenadas):
 {
   "title_pt": "Título curto (máx 60 chars) da correção para esta ronda",
   "summary_pt": "Explicação prática de 1-2 frases sobre o que devias ter feito diferente nesta ronda.",
   "captions": [
-    {"t": 0.0, "text_pt": "Passo 1 (0s): Posicionamento inicial e preparação."},
-    {"t": 3.0, "text_pt": "Passo 2 (3s): Utilitário a lançar antes do contacto."},
-    {"t": 6.5, "text_pt": "Passo 3 (6.5s): Timing de entrada/re-peek e trade com a equipa."}
+    {"t": 0.0, "text_pt": "Passo 1 (0s): Posicionamento inicial e leitura da ronda."},
+    {"t": 3.0, "text_pt": "Passo 2: Utilitário sincronizado (ou controlo de ângulo) antes do contacto."},
+    {"t": 6.5, "text_pt": "Passo 3: Timing de entrada/re-peek e trade com a equipa."}
   ]
 }"""
 
@@ -156,66 +160,8 @@ def _build_round_grounded_scenario(
         }
     ]
 
-    # Select REAL Pro utilities from pro_real_utilities and sync throw_sec/from_xy to actual actor positions
+    # Planned utilities will be computed with context, geometry & timing validation in generate_match_simulation
     mid_you = you_kfs[min(len(you_kfs) - 1, max(0, len(you_kfs) // 2))]
-    callout_lower = callout.lower().strip()
-    utilities: list[dict[str, Any]] = []
-    friendly_actors = [p for p in players if p["role"] in ("YOU", "TEAMMATE")]
-
-    for utype, dur_t in (("SMOKE", 13.0), ("FLASH", 2.0), ("MOLOTOV", 7.0)):
-        candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=25)
-        if not candidates:
-            continue
-        def _score_util(u: dict[str, Any]) -> float:
-            d_from = ((float(u["from_x"]) - mid_you["x"]) ** 2 + (float(u["from_y"]) - mid_you["y"]) ** 2) ** 0.5
-            callout_bonus = -25.0 if (callout_lower and callout_lower in str(u.get("callout_to", "")).lower()) else 0.0
-            usage_bonus = -min(12.0, float(u.get("usage_count", 1)) * 2.0)
-            return d_from + callout_bonus + usage_bonus
-
-        best = min(candidates, key=_score_util)
-        bx, by = float(best["from_x"]), float(best["from_y"])
-
-        # Find the friendly actor & keyframe closest to the Pro throw position so the grenade leaves the dot's hand
-        best_actor = friendly_actors[0]
-        best_kf = best_actor["keyframes"][0]
-        best_d = 999999.0
-        for actor in friendly_actors:
-            for kf in actor["keyframes"]:
-                d = ((float(kf["x"]) - bx) ** 2 + (float(kf["y"]) - by) ** 2) ** 0.5
-                if d < best_d:
-                    best_d = d
-                    best_actor = actor
-                    best_kf = kf
-
-        sync_throw_sec = round(float(best_kf["t"]), 1)
-        sync_from_x = _clamp_xy(float(best_kf["x"]))
-        sync_from_y = _clamp_xy(float(best_kf["y"]))
-        c_from = best.get("callout_from") or "Posição Pro"
-        c_to = best.get("callout_to") or callout or "Choke Point"
-        uses = int(best.get("usage_count") or 1)
-        utilities.append(
-            {
-                "type": utype,
-                "thrower_label": best_actor["label"],
-                "throw_type": best.get("throw_type") or "Pro Demo",
-                "callout_from": c_from,
-                "callout_to": c_to,
-                "from_x": sync_from_x,
-                "from_y": sync_from_y,
-                "to_x": _clamp_xy(float(best["to_x"])),
-                "to_y": _clamp_xy(float(best["to_y"])),
-                "throw_sec": sync_throw_sec,
-                "detonate_sec": round(sync_throw_sec + 1.5, 1),
-                "duration_sec": dur_t,
-                "note_pt": f"{utype.title()} Pro: {c_from} → {c_to} ({uses}x em demos Pro)",
-            }
-        )
-
-    # Fallback to curated real tactical anchor utilities if no Pro utilities extracted yet for this map/side
-    if not utilities:
-        anchor = find_best_tactic_anchor(map_slug, callout=callout, hint_text=improvement_text)
-        if anchor and anchor.get("utilities"):
-            utilities = list(anchor["utilities"])
 
     return {
         "side": you_side,
@@ -225,11 +171,11 @@ def _build_round_grounded_scenario(
         "duration_sec": duration_sec,
         "players": players,
         "routes": routes,
-        "utilities": utilities,
+        "utilities": [],
         "captions": [
             {"t": 0.0, "text_pt": f"Ronda {round_num} ({you_side}): mantém posição segura sem peek seco."},
-            {"t": 1.2, "text_pt": "Lança smoke para negar visão antes de disputar a zona."},
-            {"t": max(2.7, round(mid_you["t"] * 0.7 + 1.2, 1)), "text_pt": "Abre apenas após a flash de suporte ou joga para trade."},
+            {"t": max(2.0, round(mid_you["t"] * 0.5, 1)), "text_pt": "Prepara o ângulo/utilitário antes de avançar para o duelo."},
+            {"t": max(3.5, round(mid_you["t"] * 0.85, 1)), "text_pt": "Abre coordenado com a equipa para garantir trade."},
         ],
     }
 
@@ -302,6 +248,38 @@ async def generate_match_simulation(
             "captions": [{"t": 0.0, "text_pt": req.improvement_text}],
         }
 
+    players_list = list(base_sim.get("players", []))
+    econ_ctx = get_round_economy_context(conn, match_id, resolved_player, round_num=req.round_num)
+    round_econ = econ_ctx["rounds"][0] if econ_ctx.get("rounds") else {}
+    resolved_gear = resolve_simulation_weapon_and_budget(
+        real_weapon=round_econ.get("primary_weapon"),
+        real_budget=round_econ.get("budget_tier"),
+        side=str(base_sim.get("side", "CT")),
+        budget_override=req.budget_override,
+        weapon_override=req.weapon_override,
+    )
+
+    util_plan = plan_tactical_utilities(
+        conn,
+        match_id=match_id,
+        round_num=req.round_num,
+        map_slug=map_slug,
+        you_side=str(base_sim.get("side", "CT")),
+        player_name=resolved_player,
+        callout=req.callout,
+        improvement_text=req.improvement_text,
+        budget_tier=resolved_gear["budget_tier"],
+        players=players_list,
+        duration_sec=float(base_sim.get("duration_sec", 12.0)),
+    )
+    utilities_list = list(util_plan["utilities"])
+    # Fallback to curated anchor utilities ONLY if not ECO and no Pro utilities were available
+    if not utilities_list and resolved_gear["budget_tier"] != "ECO" and not util_plan["audit"].get("had_smoke"):
+        anchor = find_best_tactic_anchor(map_slug, callout=req.callout, hint_text=req.improvement_text)
+        if anchor and anchor.get("utilities"):
+            utilities_list = list(anchor["utilities"])
+    utility_verdict_pt = str(util_plan["utility_verdict_pt"])
+
     # 3. Ask Gemini ONLY for tactical coaching text & captions (never raw X/Y coordinates!)
     llm_raw = await _call_llm_json(
         SIM_TEXT_PROMPT,
@@ -312,7 +290,15 @@ async def generate_match_simulation(
                 "side": base_sim.get("side", "CT"),
                 "callout": req.callout or base_sim.get("zone", "Mapa"),
                 "improvement_text": req.improvement_text,
-                "utilities": [u.get("note_pt") for u in base_sim.get("utilities", [])],
+                "budget_tier": resolved_gear["budget_tier"],
+                "weapon_used": resolved_gear["weapon_used"],
+                "contact_sec": util_plan["contact_sec"],
+                "real_utilities_used": util_plan["audit"].get("used_types", []),
+                "utility_verdict_pt": utility_verdict_pt,
+                "utilities": [
+                    {"type": u.get("type"), "throw_sec": u.get("throw_sec"), "note_pt": u.get("note_pt")}
+                    for u in utilities_list
+                ],
             },
             ensure_ascii=False,
         ),
@@ -334,8 +320,6 @@ async def generate_match_simulation(
             captions = llm_raw["captions"]
 
     radii = get_utility_radii_pct(map_slug)
-    players_list = list(base_sim.get("players", []))
-    utilities_list = list(base_sim.get("utilities", []))
 
     max_det = max((float(u.get("detonate_sec", 0.0)) for u in utilities_list), default=4.0)
     max_kf = max(
@@ -357,15 +341,6 @@ async def generate_match_simulation(
 
     aim_profile = load_player_aim_profile(conn, match_id, resolved_player)
     has_teammate = any(p.get("role") == "TEAMMATE" for p in players_list)
-    econ_ctx = get_round_economy_context(conn, match_id, resolved_player, round_num=req.round_num)
-    round_econ = econ_ctx["rounds"][0] if econ_ctx.get("rounds") else {}
-    resolved_gear = resolve_simulation_weapon_and_budget(
-        real_weapon=round_econ.get("primary_weapon"),
-        real_budget=round_econ.get("budget_tier"),
-        side=str(base_sim.get("side", "CT")),
-        budget_override=req.budget_override,
-        weapon_override=req.weapon_override,
-    )
     win_pred = compute_win_prediction(
         aim_profile=aim_profile,
         utilities=utilities_list,
@@ -391,6 +366,7 @@ async def generate_match_simulation(
             "title_pt": title_pt,
             "summary_pt": summary_pt,
             "outcome_pt": outcome_pt,
+            "utility_verdict_pt": utility_verdict_pt,
             "target_zone": req.callout or base_sim.get("zone", "Mapa"),
             "duration_sec": final_duration,
             "smoke_radius_pct": radii["smoke_radius_pct"],

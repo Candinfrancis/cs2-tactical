@@ -437,6 +437,7 @@ export interface SimulationScenario {
   title_pt: string;
   summary_pt: string;
   outcome_pt?: string;
+  utility_verdict_pt?: string;
   target_zone: string;
   duration_sec: number;
   smoke_radius_pct?: number;

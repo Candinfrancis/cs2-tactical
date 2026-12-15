@@ -105,3 +105,9 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **TREND-TASK-01..03:** Tendência Multi-Partida por Categoria & Sparklines — `COMPLETED` (`backend/app/analytics/trends.py`, `backend/app/routers/analytics.py`, `frontend/src/api.ts`, `frontend/src/components/PersonalDashboard.tsx`, `backend/tests/test_api.py`)
 - **WATCH-TASK-01..03:** Auto-Watcher (`.dem`/`.gz`/`.zst`, deduplicação BD) ligado ao Auto-Coach WS — `COMPLETED` (`backend/app/services/demo_watcher.py`, `backend/app/routers/intel.py`, `frontend/src/api.ts`, `frontend/src/components/DemoLibraryManager.tsx`, `backend/tests/test_api.py`)
 - **FINAL-TASK-01:** Regressão Completa (`pytest -v`), TypeScript (`tsc -b`) & Vite Build — `COMPLETED`
+
+## Phase L — Utilitários Inteligentes & Sincronizados na Simulação 2D
+- **UTIL-SIM-01..04:** Auditoria de utilitários reais da ronda, seletor tático por contexto/ECO, validação anti-team-flash/linha de visão e sincronização pré-contacto (`backend/app/coaching/utility_planner.py`) — `COMPLETED`
+- **UTIL-SIM-05:** Integração no `simulator.py`, schema `utility_verdict_pt` e `SIM_TEXT_PROMPT` — `COMPLETED`
+- **UTIL-SIM-06:** Indicador de qualidade de utilitários na UI (`frontend/src/components/TacticalSimulatorModal.tsx`, `frontend/src/types.ts`) — `COMPLETED`
+- **UTIL-SIM-07..08:** Testes unitários (`test_utility_planner_eco_team_flash_and_timing`) & Build completo — `COMPLETED`

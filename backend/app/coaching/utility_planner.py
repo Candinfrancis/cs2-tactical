@@ -1,0 +1,269 @@
+"""Context-aware, geometrically validated, and timing-synchronized utility planner for 2D simulations."""
+
+import math
+import sqlite3
+from typing import Any
+
+from app.analytics.pro_utilities import list_pro_real_utilities
+
+
+def _dist(ax: float, ay: float, bx: float, by: float) -> float:
+    return math.hypot(ax - bx, ay - by)
+
+
+def _pos_at_time(keyframes: list[dict[str, Any]], t: float) -> tuple[float, float]:
+    if not keyframes:
+        return 50.0, 50.0
+    if t <= float(keyframes[0]["t"]):
+        return float(keyframes[0]["x"]), float(keyframes[0]["y"])
+    for idx in range(len(keyframes) - 1):
+        a = keyframes[idx]
+        b = keyframes[idx + 1]
+        ta, tb = float(a["t"]), float(b["t"])
+        if ta <= t <= tb:
+            span = max(0.01, tb - ta)
+            alpha = (t - ta) / span
+            return (
+                float(a["x"]) + (float(b["x"]) - float(a["x"])) * alpha,
+                float(a["y"]) + (float(b["y"]) - float(a["y"])) * alpha,
+            )
+    return float(keyframes[-1]["x"]), float(keyframes[-1]["y"])
+
+
+def audit_round_utilities(
+    conn: sqlite3.Connection,
+    match_id: int,
+    round_num: int,
+    player_name: str,
+) -> dict[str, Any]:
+    """Reads what utilities and mistakes actually occurred for the player in this round."""
+    util_rows = conn.execute(
+        """
+        SELECT event_type, callout, radar_x, radar_y
+        FROM demo_events_xy
+        WHERE match_id = ? AND round_num = ? AND LOWER(player_name) = LOWER(?)
+          AND event_type IN ('SMOKE', 'FLASH', 'MOLOTOV', 'HE')
+        """,
+        (match_id, round_num, player_name),
+    ).fetchall()
+    used_types = {str(r["event_type"]).upper() for r in util_rows}
+
+    mistake_rows = conn.execute(
+        """
+        SELECT mistake_type
+        FROM demo_mistakes
+        WHERE match_id = ? AND round_num = ? AND LOWER(player_name) = LOWER(?)
+        """,
+        (match_id, round_num, player_name),
+    ).fetchall()
+    mistakes = {str(r["mistake_type"]).upper() for r in mistake_rows}
+
+    return {
+        "used_types": sorted(used_types),
+        "mistakes": sorted(mistakes),
+        "had_smoke": "SMOKE" in used_types,
+        "had_flash": "FLASH" in used_types,
+        "had_molotov": "MOLOTOV" in used_types,
+        "had_team_flash": "TEAM_FLASH" in mistakes,
+        "wasted_utility": "WASTED_UTILITY" in mistakes,
+    }
+
+
+def estimate_contact_sec(
+    you_kfs: list[dict[str, Any]],
+    enemy_actors: list[dict[str, Any]],
+    duration_sec: float,
+) -> float:
+    """Finds the first timestamp where YOU approaches an enemy or reaches the mid/end of the route."""
+    if not you_kfs:
+        return 5.0
+    if enemy_actors:
+        for kf in you_kfs:
+            t = float(kf["t"])
+            if t < 1.5:
+                continue
+            yx, yy = float(kf["x"]), float(kf["y"])
+            for en in enemy_actors:
+                ex, ey = _pos_at_time(en.get("keyframes", []), t)
+                if _dist(yx, yy, ex, ey) <= 26.0:
+                    return round(max(3.5, min(duration_sec - 1.5, t)), 1)
+    mid_t = float(you_kfs[min(len(you_kfs) - 1, max(0, int(len(you_kfs) * 0.65)))]["t"])
+    return round(max(4.0, min(duration_sec - 1.5, mid_t)), 1)
+
+
+def is_flash_safe_for_team(
+    flash_to_x: float,
+    flash_to_y: float,
+    friendly_positions: list[tuple[float, float]],
+    enemy_positions: list[tuple[float, float]],
+) -> bool:
+    """Rejects flashes that pop right on top of teammates or nowhere near enemies."""
+    for fx, fy in friendly_positions:
+        if _dist(flash_to_x, flash_to_y, fx, fy) < 8.5:
+            return False
+    if enemy_positions:
+        nearest_en = min(_dist(flash_to_x, flash_to_y, ex, ey) for ex, ey in enemy_positions)
+        if nearest_en > 36.0:
+            return False
+    return True
+
+
+def is_smoke_blocking_enemy(
+    smoke_to_x: float,
+    smoke_to_y: float,
+    you_xy: tuple[float, float],
+    enemy_positions: list[tuple[float, float]],
+) -> bool:
+    """Rejects smokes that land directly on the player without blocking an enemy angle."""
+    if _dist(smoke_to_x, smoke_to_y, you_xy[0], you_xy[1]) < 4.5:
+        return False
+    if enemy_positions:
+        nearest_en = min(_dist(smoke_to_x, smoke_to_y, ex, ey) for ex, ey in enemy_positions)
+        if nearest_en > 42.0:
+            return False
+    return True
+
+
+def plan_tactical_utilities(
+    conn: sqlite3.Connection,
+    match_id: int,
+    round_num: int,
+    map_slug: str,
+    you_side: str,
+    player_name: str,
+    callout: str,
+    improvement_text: str,
+    budget_tier: str,
+    players: list[dict[str, Any]],
+    duration_sec: float,
+) -> dict[str, Any]:
+    """Plans validated, non-redundant, timing-synchronized utilities for the 2D simulation."""
+    audit = audit_round_utilities(conn, match_id, round_num, player_name)
+    friendly_actors = [p for p in players if p.get("role") in ("YOU", "TEAMMATE")]
+    enemy_actors = [p for p in players if p.get("role") == "ENEMY"]
+    you_actor = friendly_actors[0] if friendly_actors else {"label": player_name, "keyframes": []}
+    you_kfs = you_actor.get("keyframes", [])
+    contact_sec = estimate_contact_sec(you_kfs, enemy_actors, duration_sec)
+
+    tier = (budget_tier or "FULL_BUY").upper()
+    imp_lower = improvement_text.lower()
+    mistakes = set(audit["mistakes"])
+
+    # Decide which utility types actually make sense in this context
+    if tier == "ECO":
+        desired_types: list[str] = []
+        verdict_pt = "Ronda ECO — sem orçamento para executes; foco em stack, crossfire e arma curta."
+    elif audit["had_team_flash"] or "team" in imp_lower and "flash" in imp_lower:
+        desired_types = ["FLASH"]
+        verdict_pt = "Correção de Team-Flash — substituída por pop-flash segura sem cegar a equipa."
+    elif tier == "FORCE_BUY":
+        desired_types = ["FLASH"] if not audit["had_flash"] else []
+        if "OPENING_DEATH" in mistakes or "smoke" in imp_lower:
+            desired_types = ["SMOKE", "FLASH"]
+        verdict_pt = "Ronda Force Buy — utilitário mínimo (Flash/Smoke) apenas para o duelo principal."
+    elif audit["had_smoke"] and not audit["wasted_utility"]:
+        desired_types = ["FLASH"]
+        if tier == "FULL_BUY" and ("molotov" in imp_lower or "site" in imp_lower or "clear" in imp_lower):
+            desired_types.append("MOLOTOV")
+        verdict_pt = "Smoke já usada nesta ronda — mantida a abordagem e ajustada apenas a Flash/Timing."
+    else:
+        desired_types = ["SMOKE", "FLASH"]
+        if tier == "FULL_BUY" and ("molotov" in imp_lower or "molo" in imp_lower or "execute" in imp_lower or "site" in imp_lower):
+            desired_types.append("MOLOTOV")
+        verdict_pt = (
+            "Utilitário desperdiçado na ronda — sequência Smoke → Flash agendada antes do contacto."
+            if audit["wasted_utility"]
+            else f"Sequência tática sincronizada antes do contacto ({contact_sec}s)."
+        )
+
+    timing_offsets = {
+        "SMOKE": (-3.6, 1.6, 13.0),
+        "MOLOTOV": (-2.4, 1.3, 7.0),
+        "FLASH": (-1.5, 1.1, 2.0),
+    }
+
+    callout_lower = callout.lower().strip()
+    you_at_contact = _pos_at_time(you_kfs, contact_sec)
+    planned: list[dict[str, Any]] = []
+
+    for utype in desired_types:
+        offset, flight_sec, active_dur = timing_offsets[utype]
+        throw_sec = round(max(1.0, contact_sec + offset), 1)
+        detonate_sec = round(throw_sec + flight_sec, 1)
+
+        friendly_at_det = [_pos_at_time(a.get("keyframes", []), detonate_sec) for a in friendly_actors]
+        enemy_at_det = [_pos_at_time(e.get("keyframes", []), detonate_sec) for e in enemy_actors]
+
+        candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=25)
+        if not candidates:
+            continue
+
+        def _score(u: dict[str, Any]) -> float:
+            ux, uy = float(u["from_x"]), float(u["from_y"])
+            tx, ty = float(u["to_x"]), float(u["to_y"])
+            best_actor_dist = min(
+                _dist(ux, uy, *_pos_at_time(a.get("keyframes", []), throw_sec))
+                for a in friendly_actors
+            )
+            callout_bonus = -25.0 if (callout_lower and callout_lower in str(u.get("callout_to", "")).lower()) else 0.0
+            usage_bonus = -min(12.0, float(u.get("usage_count", 1)) * 2.0)
+            enemy_bonus = 0.0
+            if enemy_at_det:
+                min_en = min(_dist(tx, ty, ex, ey) for ex, ey in enemy_at_det)
+                enemy_bonus = min_en * 0.25
+            return best_actor_dist + callout_bonus + usage_bonus + enemy_bonus
+
+        ranked = sorted(candidates, key=_score)
+        chosen: dict[str, Any] | None = None
+        for cand in ranked:
+            tx, ty = float(cand["to_x"]), float(cand["to_y"])
+            if utype == "FLASH" and not is_flash_safe_for_team(tx, ty, friendly_at_det, enemy_at_det):
+                continue
+            if utype == "SMOKE" and not is_smoke_blocking_enemy(tx, ty, you_at_contact, enemy_at_det):
+                continue
+            chosen = cand
+            break
+
+        if chosen is None:
+            continue
+
+        # Pick the friendly actor closest to the Pro throw spot at throw_sec
+        bx, by = float(chosen["from_x"]), float(chosen["from_y"])
+        best_actor = you_actor
+        best_pos = _pos_at_time(you_kfs, throw_sec)
+        best_d = 999999.0
+        for actor in friendly_actors:
+            ax, ay = _pos_at_time(actor.get("keyframes", []), throw_sec)
+            d = _dist(ax, ay, bx, by)
+            if d < best_d:
+                best_d = d
+                best_actor = actor
+                best_pos = (ax, ay)
+
+        c_from = chosen.get("callout_from") or "Posição Tática"
+        c_to = chosen.get("callout_to") or callout or "Choke Point"
+        uses = int(chosen.get("usage_count") or 1)
+        planned.append(
+            {
+                "type": utype,
+                "thrower_label": best_actor["label"],
+                "throw_type": chosen.get("throw_type") or "Pro Demo",
+                "callout_from": c_from,
+                "callout_to": c_to,
+                "from_x": round(max(4.0, min(96.0, best_pos[0])), 2),
+                "from_y": round(max(4.0, min(96.0, best_pos[1])), 2),
+                "to_x": round(max(4.0, min(96.0, float(chosen["to_x"]))), 2),
+                "to_y": round(max(4.0, min(96.0, float(chosen["to_y"]))), 2),
+                "throw_sec": throw_sec,
+                "detonate_sec": detonate_sec,
+                "duration_sec": active_dur,
+                "note_pt": f"{utype.title()} ({throw_sec}s): {c_from} → {c_to} ({uses}x Pro)",
+            }
+        )
+
+    return {
+        "utilities": planned,
+        "audit": audit,
+        "contact_sec": contact_sec,
+        "utility_verdict_pt": verdict_pt,
+    }

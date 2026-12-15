@@ -747,6 +747,12 @@ export function TacticalSimulatorModal({
             <div className="rounded-xl bg-[#090d16] border border-slate-800 p-3.5 space-y-2">
               <p className="font-bold text-white">Resumo da Correção</p>
               <p className="text-slate-300 leading-relaxed">{scenario?.summary_pt}</p>
+              {scenario?.utility_verdict_pt && (
+                <div className="mt-1.5 rounded-lg bg-amber-500/10 border border-amber-500/25 px-2.5 py-1.5 text-[11px] text-amber-200">
+                  <span className="font-bold">Uso de Utilitário: </span>
+                  {scenario.utility_verdict_pt}
+                </div>
+              )}
             </div>
 
             {scenario?.win_prediction && (
