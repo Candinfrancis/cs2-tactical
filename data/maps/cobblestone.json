@@ -3,421 +3,93 @@
   "callouts": [
     {
       "name_en": "T Spawn",
-      "aliases_en": [
-        "T Base"
-      ],
+      "aliases_en": ["T Base"],
       "name_pt": "Base TR",
-      "description_pt": "Zona inicial dos Terroristas na parte inferior do mapa.",
-      "radar_x": 50.0,
-      "radar_y": 90.0,
+      "description_pt": "Zona inicial dos Terroristas no canto inferior esquerdo.",
+      "radar_x": 28.0,
+      "radar_y": 86.0,
       "side_relevance": "TR",
-      "tip_pt": "Divide o mapa entre Drop, B Plat e Long A."
+      "tip_pt": "Define rapidamente se a pressão vai para B Plat, Drop ou Long A."
     },
     {
       "name_en": "CT Spawn",
-      "aliases_en": [
-        "CT Base"
-      ],
+      "aliases_en": ["CT Base"],
       "name_pt": "Base CT",
-      "description_pt": "Zona inicial dos CTs no topo do mapa entre A e B.",
-      "radar_x": 52.0,
-      "radar_y": 14.0,
+      "description_pt": "Zona central/superior dos CTs entre A e B.",
+      "radar_x": 60.0,
+      "radar_y": 40.0,
       "side_relevance": "CT",
-      "tip_pt": "Rotação longa entre os sites; lê cedo os sons de Drop."
-    },
-    {
-      "name_en": "Drop",
-      "aliases_en": [
-        "Dropper",
-        "Dropdown"
-      ],
-      "name_pt": "Drop / Queda",
-      "description_pt": "Queda vertical central que liga o controlo TR diretamente ao Bomb B.",
-      "radar_x": 45.0,
-      "radar_y": 48.0,
-      "side_relevance": "BOTH",
-      "tip_pt": "Quem controla Drop controla o ritmo do mapa."
-    },
-    {
-      "name_en": "B Plat",
-      "aliases_en": [
-        "B Halls",
-        "B Long"
-      ],
-      "name_pt": "Plat B / Escadas",
-      "description_pt": "Entrada principal dos TR para o Bomb B pela esquerda.",
-      "radar_x": 23.0,
-      "radar_y": 54.0,
-      "side_relevance": "TR",
-      "tip_pt": "Prepara smokes para Chicken Coop e Rock antes de entrar."
+      "tip_pt": "Rotações longas — joga por informação antes de abandonar um bombsite."
     },
     {
       "name_en": "B Site",
-      "aliases_en": [
-        "Bomb B",
-        "Statues"
-      ],
-      "name_pt": "Bomb B",
-      "description_pt": "Site B no lado esquerdo com estátuas, fonte e Chicken Coop.",
-      "radar_x": 26.0,
-      "radar_y": 30.0,
+      "aliases_en": ["Bomb B"],
+      "name_pt": "Bombsite B",
+      "description_pt": "Pátio superior esquerdo com Broken Wall, Statue e Chicken Coop.",
+      "radar_x": 31.0,
+      "radar_y": 24.0,
       "side_relevance": "BOTH",
-      "tip_pt": "Executes coordenados de Plat + Drop são quase imparáveis."
+      "tip_pt": "Coordenar entrada de B Plat com queda sincronizada em Drop."
+    },
+    {
+      "name_en": "B Plat",
+      "aliases_en": ["B Long"],
+      "name_pt": "Plataforma B",
+      "description_pt": "Plataforma exterior elevada que dá entrada principal ao B Site.",
+      "radar_x": 26.0,
+      "radar_y": 38.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokar Chicken Coop e Broken Wall ao avançar."
+    },
+    {
+      "name_en": "Drop",
+      "aliases_en": ["Drop Room"],
+      "name_pt": "Drop",
+      "description_pt": "Sala central com queda vertical direta para o interior do B.",
+      "radar_x": 43.0,
+      "radar_y": 42.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlo de Drop é a chave tática de Cobblestone."
     },
     {
       "name_en": "Chicken Coop",
-      "aliases_en": [
-        "Coop",
-        "Broken Wall"
-      ],
-      "name_pt": "Galinheiro / Parede",
-      "description_pt": "Ligação de rotação dos CTs atrás do Bomb B.",
-      "radar_x": 38.0,
-      "radar_y": 24.0,
+      "aliases_en": ["Coop"],
+      "name_pt": "Galinheiro (Chicken Coop)",
+      "description_pt": "Estrutura no fundo do B Site junto à rotação CT.",
+      "radar_x": 46.0,
+      "radar_y": 14.0,
       "side_relevance": "CT",
-      "tip_pt": "Smoke essencial para isolar os reforços CT no Bomb B."
+      "tip_pt": "Ângulo clássico de AWP para travar entradas por B Plat."
     },
     {
       "name_en": "Mid",
-      "aliases_en": [
-        "Courtyard"
-      ],
-      "name_pt": "Meio / Pátio",
-      "description_pt": "Pátio central à frente de Drop e ligação para Long A.",
-      "radar_x": 56.0,
-      "radar_y": 55.0,
+      "aliases_en": ["Mid Courtyard"],
+      "name_pt": "Meio",
+      "description_pt": "Zona central que liga T Side a Long A e conector CT.",
+      "radar_x": 58.0,
+      "radar_y": 53.0,
       "side_relevance": "BOTH",
-      "tip_pt": "Bom espaço para fakes e rotações tardias para A."
+      "tip_pt": "Controlo do Meio corta rotações rápidas entre A e B."
     },
     {
       "name_en": "Long A",
-      "aliases_en": [
-        "A Long"
-      ],
+      "aliases_en": ["A Long"],
       "name_pt": "Long A",
-      "description_pt": "Corredor longo à direita até ao Bomb A.",
-      "radar_x": 78.0,
-      "radar_y": 56.0,
+      "description_pt": "Corredor longo inferior direito que leva ao bombsite A.",
+      "radar_x": 49.0,
+      "radar_y": 74.0,
       "side_relevance": "BOTH",
-      "tip_pt": "AWP CT costuma segurar o ângulo de Long A."
+      "tip_pt": "Usar flashes de suporte ao sair para o pátio do A."
     },
     {
       "name_en": "A Site",
-      "aliases_en": [
-        "Bomb A"
-      ],
-      "name_pt": "Bomb A",
-      "description_pt": "Site A no topo direito com Truck, Balcony e Connector.",
-      "radar_x": 74.0,
-      "radar_y": 28.0,
+      "aliases_en": ["Bomb A"],
+      "name_pt": "Bombsite A",
+      "description_pt": "Bombsite inferior direito com torre central e Balcony.",
+      "radar_x": 79.0,
+      "radar_y": 72.0,
       "side_relevance": "BOTH",
-      "tip_pt": "Planta seguro junto ao Truck quando controlas Long A."
-    },
-    {
-      "name_en": "Balcony",
-      "aliases_en": [
-        "A Heaven",
-        "Arch"
-      ],
-      "name_pt": "Varanda A",
-      "description_pt": "Posição elevada dos CTs sobre o Bomb A.",
-      "radar_x": 64.0,
-      "radar_y": 20.0,
-      "side_relevance": "CT",
-      "tip_pt": "Flash por cima da parede tira a mira do jogador em Balcony."
-    }
-  ],
-  "lineups": [
-    {
-      "title": "Smoke Chicken Coop de B Plat (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "B Plat",
-      "to_callout": "Chicken Coop",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "Na plataforma antes da entrada B, mira acima da torre à direita do arco e lança em Left Click.",
-      "tags": [
-        "b-execute",
-        "essential"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-result.webp"
-    },
-    {
-      "title": "Molotov Drop / Debaixo da Queda (CT)",
-      "side": "CT",
-      "utility_type": "MOLOTOV",
-      "from_callout": "B Site",
-      "to_callout": "Drop",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "Da entrada de Drop no lado CT, tabela a molotov na parede esquerda para queimar quem cai do Drop.",
-      "tags": [
-        "anti-rush"
-      ]
-    },
-    {
-      "title": "Smoke Balcony A de Long A (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "Long A",
-      "to_callout": "Balcony",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "Encosta à parede de Long A, mira no topo da ameia do castelo e faz Jumpthrow.",
-      "tags": [
-        "a-execute"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-result.webp"
-    },
-    {
-      "title": "Smoke Rock / Estátua — Execute B (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "B Plat",
-      "to_callout": "B Site",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "Na plataforma de B Plat, mira acima da janela direita da parede do site e lança em Left Click para cobrir Rock/Estátua.",
-      "tags": [
-        "b-execute",
-        "essential"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp"
-    },
-    {
-      "title": "Smoke Drop / Porta B (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "Mid",
-      "to_callout": "Drop",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "Do pátio de Mid antes da entrada de Drop, tabela na parede lateral para cobrir a descida de Drop.",
-      "tags": [
-        "b-execute"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp"
-    },
-    {
-      "title": "Smoke A Site / Truck Cross (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "Long A",
-      "to_callout": "A Site",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De Long A junto ao arco, mira acima do telhado esquerdo do Bomb A e faz Jumpthrow para fechar a visão do Truck.",
-      "tags": [
-        "a-execute",
-        "essential"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp"
-    },
-    {
-      "title": "Smoke B Plat Entrada (CT)",
-      "side": "CT",
-      "utility_type": "SMOKE",
-      "from_callout": "B Site",
-      "to_callout": "B Plat",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "Do fundo do Bomb B junto às estátuas, lança em Left Click para a saída de B Plat para travar executes.",
-      "tags": [
-        "anti-rush",
-        "essential"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp"
-    },
-    {
-      "title": "Smoke Long A Entrada (CT)",
-      "side": "CT",
-      "utility_type": "SMOKE",
-      "from_callout": "A Site",
-      "to_callout": "Long A",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "De A Site junto ao camião, lança para o gargalo de Long A para atrasar o avanço TR.",
-      "tags": [
-        "anti-rush"
-      ],
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp"
-    },
-    {
-      "title": "Smoke A Doors de A Long (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "Long A",
-      "to_callout": "B Site",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De A Long (Long A), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir A Doors (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-a-long-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke A Doors de Fireplace (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "T Spawn",
-      "to_callout": "B Site",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De Fireplace (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir A Doors (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/a-doors-from-fireplace-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/a-doors-from-fireplace-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/a-doors-from-fireplace-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Front Swat de T Ramp (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "T Spawn",
-      "to_callout": "B Site",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De T Ramp (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Front Swat (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/front-swat-from-t-ramp-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/front-swat-from-t-ramp-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/front-swat-from-t-ramp-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Back Swat de T Ramp (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "T Spawn",
-      "to_callout": "B Site",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De T Ramp (T Spawn), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Back Swat (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/back-swat-from-t-ramp-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/back-swat-from-t-ramp-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/back-swat-from-t-ramp-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Chicken Coop de B Long (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "B Plat",
-      "to_callout": "Chicken Coop",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De B Long (B Plat), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Chicken Coop (Chicken Coop).",
-      "position_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/chicken-coop-from-b-long-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Sidewalk de B Long (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "B Plat",
-      "to_callout": "B Site",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De B Long (B Plat), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Sidewalk (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/sidewalk-from-b-long-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/sidewalk-from-b-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/sidewalk-from-b-long-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Plat Lurk de B Long (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "B Plat",
-      "to_callout": "B Site",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De B Long (B Plat), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Plat Lurk (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/plat-lurk-from-b-long-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/plat-lurk-from-b-long-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/plat-lurk-from-b-long-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Balcony de A Long (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "Long A",
-      "to_callout": "Balcony",
-      "throw_type": "JUMPTHROW",
-      "difficulty": "MEDIUM",
-      "instructions_pt": "De A Long (Long A), alinha a mira conforme a imagem 2 e executa JUMPTHROW para cobrir Balcony (Balcony).",
-      "position_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/balcony-from-a-long-b-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
-    },
-    {
-      "title": "Smoke Sidewalk de Apts (TR)",
-      "side": "TR",
-      "utility_type": "SMOKE",
-      "from_callout": "T Spawn",
-      "to_callout": "B Site",
-      "throw_type": "LEFT_CLICK",
-      "difficulty": "EASY",
-      "instructions_pt": "De Apts (T Spawn), alinha a mira conforme a imagem 2 e executa LEFT_CLICK para cobrir Sidewalk (B Site).",
-      "position_image_url": "/media/lineups/cobblestone/sidewalk-from-apts-result.webp",
-      "aim_image_url": "/media/lineups/cobblestone/sidewalk-from-apts-aim.webp",
-      "result_image_url": "/media/lineups/cobblestone/sidewalk-from-apts-result.webp",
-      "tags": [
-        "csnades",
-        "smoke",
-        "tr"
-      ]
+      "tip_pt": "Limpar Balcony e Pit antes de plantar no A."
     }
   ]
 }

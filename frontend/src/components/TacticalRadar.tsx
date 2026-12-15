@@ -80,7 +80,7 @@ export function TacticalRadar({
                 style={{ left: `${c.radar_x}%`, top: `${c.radar_y}%` }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 pointer-events-none"
               >
-                <span className="px-1.5 py-0.5 rounded bg-slate-950/85 text-slate-200 border border-slate-700/80 text-[9px] font-bold whitespace-nowrap">
+                <span className="px-1 py-0.5 rounded bg-slate-950/85 text-slate-100 border border-slate-700/80 text-[8px] leading-none font-bold whitespace-nowrap shadow">
                   {c.name_en}
                 </span>
               </div>
