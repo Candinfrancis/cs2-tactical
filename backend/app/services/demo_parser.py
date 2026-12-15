@@ -90,16 +90,20 @@ def parse_demo_file(
       - `player_profile`: extracts your weapon kills/deaths/HS% and utility count -> `player_weapon_stats`, `matches`, `utility_efficiency`.
       - `pro_benchmark`: extracts top weapons, utility volume (smokes/molotovs/flashes), and top performers -> updates `pro_meta_benchmarks`.
     """
-    raw_path = (DEMOS_DIR / Path(filename).name).resolve()
+    fname = Path(filename).name
+    if mode == "pro_benchmark":
+        raw_path = (DEMOS_DIR / "pro" / fname).resolve()
+        if not raw_path.exists():
+            raw_path = (DEMOS_DIR / fname).resolve()
+    else:
+        raw_path = (DEMOS_DIR / fname).resolve()
+        if not raw_path.exists():
+            raw_path = (DEMOS_DIR / "pro" / fname).resolve()
     if not raw_path.exists():
-        pro_candidate = (DEMOS_DIR / "pro" / Path(filename).name).resolve()
-        if pro_candidate.exists():
-            raw_path = pro_candidate
-        else:
-            return {
-                "status": "not_found",
-                "message_pt": f"Ficheiro '{filename}' não encontrado em data/demos/.",
-            }
+        return {
+            "status": "not_found",
+            "message_pt": f"Ficheiro '{filename}' não encontrado em data/demos/.",
+        }
 
     try:
         from demoparser2 import DemoParser  # type: ignore[import-not-found]
@@ -201,6 +205,7 @@ def parse_demo_file(
         from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
 
         norm_demo = extract_normalized_demo(demo_path)
+        norm_demo.match_id = f"pro:{norm_demo.match_id}"
         persist_normalized_demo(
             conn,
             norm_demo,

@@ -15,7 +15,7 @@ def get_historical_performance(
                    m.played_at, mp.kills, mp.deaths, mp.assists, mp.adr, mp.hs_pct
             FROM match_players mp
             JOIN matches m ON mp.match_id = m.id
-            WHERE LOWER(mp.player_name) = LOWER(?)
+            WHERE LOWER(mp.player_name) = LOWER(?) AND m.demo_type = 'mine'
             ORDER BY m.id ASC
             LIMIT ?
             """,
@@ -33,6 +33,7 @@ def get_historical_performance(
                    ROUND(AVG(mp.hs_pct), 1) AS hs_pct
             FROM matches m
             LEFT JOIN match_players mp ON mp.match_id = m.id
+            WHERE m.demo_type = 'mine'
             GROUP BY m.id
             ORDER BY m.id ASC
             LIMIT ?
