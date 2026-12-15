@@ -50,5 +50,5 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIM-TASK-08:** Riscos & Efeitos Animados de Utilitários — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIM-TASK-09:** Forma de Entrar & Timing de Equipa — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIM-TASK-10:** Controlos de Reprodução & Modo Comparação — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
-- **SIM-TASK-11:** Ligações Clicáveis nas Melhorias do Coach IA — `PENDING`
-- **SIM-TASK-12:** Testes, Build & Documentação Final — `PENDING`
+- **SIM-TASK-11:** Ligações Clicáveis nas Melhorias do Coach IA — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
+- **SIM-TASK-12:** Testes, Build & Documentação Final — `COMPLETED` (`backend/tests/test_api.py`, `TASKS.md`)

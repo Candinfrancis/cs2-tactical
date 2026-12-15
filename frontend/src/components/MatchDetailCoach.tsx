@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { TacticalSimulatorModal } from './TacticalSimulatorModal';
 import type {
   DemoEventXY,
   DemoMistake,
@@ -51,6 +52,11 @@ export function MatchDetailCoach({
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
   const [chatLoading, setChatLoading] = useState(false);
+  const [simTarget, setSimTarget] = useState<{
+    roundNum: number;
+    callout: string;
+    improvementText: string;
+  } | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -563,9 +569,24 @@ export function MatchDetailCoach({
 
                   <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 space-y-1.5">
                     <p className="font-bold text-amber-300">O que os Pros fazem diferente</p>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                    <ul className="space-y-1.5 text-slate-200">
                       {analysis.pro_comparison_insights.map((item, idx) => (
-                        <li key={idx}>{item}</li>
+                        <li key={idx} className="flex items-start justify-between gap-2">
+                          <span>• {item}</span>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSimTarget({
+                                roundNum: 1,
+                                callout: '',
+                                improvementText: item,
+                              })
+                            }
+                            className="px-2 py-0.5 rounded bg-amber-500/20 hover:bg-amber-500/40 text-amber-200 text-[10px] font-bold shrink-0 transition"
+                          >
+                            ▶ Simular 2D
+                          </button>
+                        </li>
                       ))}
                     </ul>
                   </div>
@@ -578,13 +599,28 @@ export function MatchDetailCoach({
                       {analysis.top_critical_mistakes.map((m, idx) => (
                         <div
                           key={idx}
-                          className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5 text-xs space-y-0.5"
+                          className="rounded-lg bg-[#090d16] border border-slate-800 hover:border-sky-500/40 p-2.5 text-xs flex items-start justify-between gap-3 transition"
                         >
-                          <div className="font-bold text-white">
-                            Ronda {m.round} • {m.callout}
+                          <div className="space-y-0.5">
+                            <div className="font-bold text-white">
+                              Ronda {m.round} • {m.callout}
+                            </div>
+                            <p className="text-rose-300">{m.issue_pt}</p>
+                            <p className="text-emerald-300">Correção: {m.fix_pt}</p>
                           </div>
-                          <p className="text-rose-300">{m.issue_pt}</p>
-                          <p className="text-emerald-300">Correção: {m.fix_pt}</p>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setSimTarget({
+                                roundNum: m.round || 1,
+                                callout: m.callout || '',
+                                improvementText: `${m.issue_pt} → ${m.fix_pt}`,
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold shrink-0 transition"
+                          >
+                            ▶ Simular 2D
+                          </button>
                         </div>
                       ))}
                     </div>
@@ -660,17 +696,32 @@ export function MatchDetailCoach({
                         </div>
                         <p className="text-slate-300">{m.description_pt}</p>
                       </div>
-                      <span
-                        className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
-                          m.severity === 'HIGH'
-                            ? 'bg-rose-500/20 text-rose-300'
-                            : m.severity === 'MEDIUM'
-                              ? 'bg-amber-500/20 text-amber-300'
-                              : 'bg-slate-700 text-slate-300'
-                        }`}
-                      >
-                        {m.severity}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold ${
+                            m.severity === 'HIGH'
+                              ? 'bg-rose-500/20 text-rose-300'
+                              : m.severity === 'MEDIUM'
+                                ? 'bg-amber-500/20 text-amber-300'
+                                : 'bg-slate-700 text-slate-300'
+                          }`}
+                        >
+                          {m.severity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSimTarget({
+                              roundNum: m.round_num || 1,
+                              callout: m.callout || '',
+                              improvementText: m.description_pt,
+                            })
+                          }
+                          className="px-2 py-0.5 rounded bg-sky-600/80 hover:bg-sky-500 text-white text-[10px] font-bold transition"
+                        >
+                          ▶ Simular
+                        </button>
+                      </div>
                     </div>
                   ))}
                 </div>
@@ -740,6 +791,18 @@ export function MatchDetailCoach({
             </div>
           </div>
         </div>
+      )}
+
+      {simTarget && compare && (
+        <TacticalSimulatorModal
+          matchId={compare.match_id}
+          mapSlug={compare.map_slug}
+          playerName={compare.player_name}
+          roundNum={simTarget.roundNum}
+          callout={simTarget.callout}
+          improvementText={simTarget.improvementText}
+          onClose={() => setSimTarget(null)}
+        />
       )}
     </div>
   );
