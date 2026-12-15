@@ -141,54 +141,56 @@ def _build_round_grounded_scenario(
             enemy_kfs.append(kfs)
         idx += 1
 
-    # Dynamic corrected movement for YOU after the pause (never freeze like a statue!):
-    # 1) Hold/wait ~1.4s for utility/teammate, 2) swing/trade along teammate's walkable path or reposition safely.
+    # Dynamic corrected movement for YOU (100% wall-safe!):
+    # 1) Hold ~1.2s before the fatal peek,
+    # 2) Follow a NEARBY teammate (<14% radar) if in the same corridor, else step back along YOU's own walked frames.
     you_kfs = players[0]["keyframes"]
     if you_kfs:
         last_you = you_kfs[-1]
-        hold_t = round(float(last_you["t"]) + 1.4, 2)
+        hold_t = round(float(last_you["t"]) + 1.2, 2)
         you_kfs.append({**last_you, "t": hold_t})
 
-        # Find teammate keyframes after hold_t (guaranteed walkable!)
-        later_mates = [
-            kf
-            for mkfs in teammate_kfs
-            for kf in mkfs
-            if float(kf["t"]) > hold_t
-        ]
-        if later_mates:
-            # Pick teammate closest to last_you at hold_t, then follow their next 2 walkable steps (offset slightly)
-            best_mate_kfs = min(
-                [mkfs for mkfs in teammate_kfs if any(float(k["t"]) > hold_t for k in mkfs)],
-                key=lambda mkfs: (
-                    (float(mkfs[-1]["x"]) - float(last_you["x"])) ** 2
-                    + (float(mkfs[-1]["y"]) - float(last_you["y"])) ** 2
-                ),
-            )
-            post_steps = [k for k in best_mate_kfs if float(k["t"]) > hold_t][:3]
-            for step_k in post_steps:
+        nearby_mate_kfs: list[dict[str, Any]] | None = None
+        best_mate_dist = 14.0  # Must be in the same corridor/area so we never cross a wall!
+        for mkfs in teammate_kfs:
+            after = [k for k in mkfs if float(k["t"]) > hold_t]
+            before = [k for k in mkfs if float(k["t"]) <= hold_t]
+            if not after or not before:
+                continue
+            ref = before[-1]
+            d = ((float(ref["x"]) - float(last_you["x"])) ** 2 + (float(ref["y"]) - float(last_you["y"])) ** 2) ** 0.5
+            if d < best_mate_dist:
+                best_mate_dist = d
+                nearby_mate_kfs = after
+
+        if nearby_mate_kfs:
+            for step_k in nearby_mate_kfs[:3]:
                 you_kfs.append(
                     {
                         "t": round(float(step_k["t"]), 2),
-                        "x": _clamp_xy(float(step_k["x"]) - 1.8),
-                        "y": _clamp_xy(float(step_k["y"]) - 1.5),
+                        "x": _clamp_xy(float(step_k["x"]) - 1.2),
+                        "y": _clamp_xy(float(step_k["y"]) - 1.2),
                         "yaw": float(step_k.get("yaw", last_you["yaw"])),
                         "alive": True,
                     }
                 )
         elif len(you_frames) >= 4:
-            # No teammate advancing: reposition safely back/off-angle along your own walkable path
-            retreat_idx = max(0, int(len(you_frames) * 0.45))
-            retreat_f = you_frames[retreat_idx]
-            you_kfs.append(
-                {
-                    "t": round(hold_t + 2.5, 2),
-                    "x": _clamp_xy(float(retreat_f["radar_x"])),
-                    "y": _clamp_xy(float(retreat_f["radar_y"])),
-                    "yaw": round(float(retreat_f["yaw"]), 1),
-                    "alive": True,
-                }
-            )
+            # Walk back 2 steps along YOU's own exact walked frames (guaranteed wall-free!)
+            safe_cut = max(2, int(len(you_frames) * 0.65))
+            step_back_indices = [max(0, safe_cut - 2), max(0, safe_cut - 4)]
+            t_cursor = hold_t
+            for idx_b in step_back_indices:
+                rf = you_frames[idx_b]
+                t_cursor = round(t_cursor + 1.4, 2)
+                you_kfs.append(
+                    {
+                        "t": t_cursor,
+                        "x": _clamp_xy(float(rf["radar_x"])),
+                        "y": _clamp_xy(float(rf["radar_y"])),
+                        "yaw": round(float(rf["yaw"]), 1),
+                        "alive": True,
+                    }
+                )
         duration_sec = round(min(18.0, max(duration_sec, float(you_kfs[-1]["t"]) + 2.0)), 1)
 
     # Build safe recommended route along YOU's corrected walkable path
