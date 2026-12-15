@@ -11,6 +11,7 @@ from app.analytics.persistence import get_match_detail, list_match_history
 from app.analytics.player_stats import compute_player_summary, list_tracked_players
 from app.analytics.pro_benchmarks import list_pro_benchmarks
 from app.analytics.round_analysis import get_match_rounds_analysis
+from app.analytics.round_replay import get_round_replay_data
 from app.analytics.trades import get_trade_summary
 from app.analytics.utility import get_utility_summary
 from app.analytics.weapon_stats import get_weapon_analytics
@@ -45,6 +46,15 @@ def get_match_rounds_timeline(match_id: int) -> dict[str, Any]:
     if not analysis:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return analysis
+
+
+@router.get("/matches/{match_id}/rounds/{round_num}/replay")
+def get_match_round_replay(match_id: int, round_num: int) -> dict[str, Any]:
+    with get_db() as conn:
+        replay = get_round_replay_data(conn, match_id, round_num)
+    if not replay:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return replay
 
 
 @router.get("/matches/{match_id}/mistakes")

@@ -610,3 +610,7 @@ def test_persist_round_frames_for_replay(client: TestClient) -> None:
         assert replay is not None
         assert len(replay["frames"]) == 2
         assert replay["duration_sec"] == 0.5
+
+    resp = client.get(f"/api/analytics/matches/{match_id}/rounds/1/replay")
+    assert resp.status_code == 200
+    assert len(resp.json()["frames"]) == 2
