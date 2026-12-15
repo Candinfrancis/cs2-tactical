@@ -12,7 +12,7 @@ from app.coaching.engine import (
     tactical_coach_advice,
     team_coach_advice,
 )
-from app.coaching.match_coach import analyze_match_with_ai
+from app.coaching.match_coach import analyze_match_with_ai, answer_match_chat_question
 from app.db import get_db
 
 
@@ -111,3 +111,19 @@ async def coaching_match_analyze(
     if not analysis:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return analysis
+
+
+@router.post("/matches/{match_id}/chat")
+async def coaching_match_chat(
+    match_id: int,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    question = str(payload.get("question") or "").strip() or "Onde posso melhorar nesta partida?"
+    player_name = payload.get("player_name")
+    with get_db() as conn:
+        reply = await answer_match_chat_question(
+            conn, match_id, question=question, player_name=player_name
+        )
+    if not reply:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return reply

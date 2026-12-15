@@ -163,3 +163,101 @@ async def analyze_match_with_ai(
         }
 
     return _deterministic_match_analysis(dossier)
+
+
+CHAT_SYSTEM_PROMPT = """Tu és um Coach Profissional de CS2 (FACEIT Nível 10 / Pro) a responder a uma pergunta do jogador sobre uma partida específica.
+Usa APENAS os dados reais do dossiê JSON fornecido. Responde EXCLUSIVAMENTE em JSON válido em Português de Portugal (PT-PT):
+{
+  "answer_pt": "Resposta objetiva e prática baseada nos números e rondas do dossiê.",
+  "referenced_rounds": [1, 4],
+  "suggested_followups": ["Pergunta seguinte 1", "Pergunta seguinte 2"]
+}"""
+
+
+def _deterministic_chat_answer(dossier: dict[str, Any], question: str) -> dict[str, Any]:
+    q = question.lower()
+    match = dossier["match"]
+    deltas = dossier["vs_pro_deltas"]
+    mistakes = dossier["mistakes_by_round"]
+    hotspots = dossier["hotspot_deaths"]
+    rounds = dossier["rounds"]
+
+    referenced_rounds: list[int] = []
+    answer_parts: list[str] = []
+
+    if any(k in q for k in ("erro", "err", "mal", "mistake", "melhor")):
+        if mistakes:
+            top = mistakes[:3]
+            referenced_rounds = [m["round"] for m in top]
+            items = "; ".join(f"R{m['round']} ({m['callout'] or 'Mapa'}): {m['description_pt']}" for m in top)
+            answer_parts.append(f"Principais erros detetados em {match['map_slug'].title()}: {items}.")
+        else:
+            answer_parts.append("Não foram detetados erros críticos automáticos nesta partida.")
+    elif any(k in q for k in ("util", "flash", "smoke", "molo", "granad")):
+        u = deltas["util_per_round"]
+        f = deltas["flash_assists"]
+        answer_parts.append(
+            f"Lançaste {u['you']} utilitários/ronda (Pro: {u['pro']}, delta {u['delta']:+}) e fizeste {f['you']} flash assists (Pro: {f['pro']})."
+        )
+    elif any(k in q for k in ("morri", "morte", "zona", "posic", "spot", "callout")):
+        if hotspots:
+            spots = ", ".join(f"{h['callout']} ({h['deaths']}x)" for h in hotspots)
+            answer_parts.append(f"As zonas onde mais morreste foram: {spots}. Tenta variar o ângulo ou jogar com suporte.")
+        else:
+            answer_parts.append("Sem concentração anómala de mortes num único callout nesta demo.")
+    elif any(k in q for k in ("aim", "adr", "hs", "kd", "tiro")):
+        answer_parts.append(
+            f"O teu ADR foi {deltas['adr']['you']} (Pro: {deltas['adr']['pro']}), K/D {deltas['kd']['you']} (Pro: {deltas['kd']['pro']}) e HS% {deltas['hs_pct']['you']}% (Pro: {deltas['hs_pct']['pro']}%)."
+        )
+    else:
+        answer_parts.append(
+            f"Em {match['map_slug'].title()} ({match['score']}, {match['result']}), o teu Gap Score vs Pros foi {match['overall_gap_score']}/100 "
+            f"(ADR {deltas['adr']['you']} vs {deltas['adr']['pro']} Pro, K/D {deltas['kd']['you']} vs {deltas['kd']['pro']} Pro)."
+        )
+        if mistakes:
+            referenced_rounds = [mistakes[0]["round"]]
+            answer_parts.append(f"Destaque para a ronda {mistakes[0]['round']}: {mistakes[0]['description_pt']}")
+
+    if not referenced_rounds and rounds:
+        referenced_rounds = [rounds[0]["round"]]
+
+    return {
+        "match_id": match["match_id"],
+        "question": question,
+        "source": "deterministic_engine",
+        "answer_pt": " ".join(answer_parts),
+        "referenced_rounds": referenced_rounds,
+        "suggested_followups": [
+            "Quais foram os meus maiores erros nesta partida?",
+            "Como esteve o meu uso de utilitários comparado com os Pros?",
+            "Em que zona do mapa morri mais vezes?",
+        ],
+    }
+
+
+async def answer_match_chat_question(
+    conn: sqlite3.Connection,
+    match_id: int,
+    question: str,
+    player_name: str | None = None,
+) -> dict[str, Any] | None:
+    """Interactive Q&A about a specific parsed match using its compact AI dossier."""
+    dossier = build_match_ai_dossier(conn, match_id, player_name=player_name)
+    if not dossier:
+        return None
+
+    llm_result = await _call_llm_json(
+        CHAT_SYSTEM_PROMPT,
+        json.dumps({"dossier": dossier, "question": question}, ensure_ascii=False),
+    )
+    if llm_result and isinstance(llm_result, dict) and "answer_pt" in llm_result:
+        return {
+            "match_id": dossier["match"]["match_id"],
+            "question": question,
+            "source": "llm",
+            "answer_pt": str(llm_result.get("answer_pt", "")),
+            "referenced_rounds": list(llm_result.get("referenced_rounds", [])),
+            "suggested_followups": list(llm_result.get("suggested_followups", [])),
+        }
+
+    return _deterministic_chat_answer(dossier, question)

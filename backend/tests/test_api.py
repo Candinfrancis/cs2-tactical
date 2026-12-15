@@ -430,3 +430,13 @@ def test_match_pro_comparison_endpoint(client: TestClient) -> None:
     assert isinstance(analysis["what_you_did_well"], list)
     assert isinstance(analysis["pro_comparison_insights"], list)
     assert isinstance(analysis["training_plan"], list)
+
+    chat_resp = client.post(
+        f"/api/coaching/matches/{match_id}/chat",
+        json={"question": "Como esteve o meu aim e ADR comparado aos Pros?", "player_name": "Gundi"},
+    )
+    assert chat_resp.status_code == 200
+    chat = chat_resp.json()
+    assert chat["match_id"] == match_id
+    assert "answer_pt" in chat
+    assert isinstance(chat["suggested_followups"], list)
