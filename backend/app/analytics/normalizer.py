@@ -106,6 +106,29 @@ class NormalizedRound:
 
 
 @dataclass
+class NormalizedBlind:
+    tick: int
+    round_num: int
+    attacker_steamid: str
+    attacker_name: str
+    attacker_team: str
+    victim_steamid: str
+    victim_name: str
+    victim_team: str
+    blind_duration: float
+    is_team_flash: bool = False
+
+
+@dataclass
+class NormalizedPurchase:
+    tick: int
+    round_num: int
+    player_steamid: str
+    player_name: str
+    item_name: str
+
+
+@dataclass
 class NormalizedDemo:
     match_id: str
     map_slug: str
@@ -116,6 +139,8 @@ class NormalizedDemo:
     kills: list[NormalizedKill] = field(default_factory=list)
     damages: list[NormalizedDamage] = field(default_factory=list)
     grenades: list[NormalizedGrenade] = field(default_factory=list)
+    blinds: list[NormalizedBlind] = field(default_factory=list)
+    purchases: list[NormalizedPurchase] = field(default_factory=list)
 
 
 def _iter_rows(source: Any) -> Iterable[dict[str, Any]]:
@@ -134,6 +159,8 @@ def normalize_raw_events(
     raw_rounds: Any = None,
     raw_grenades: Any = None,
     raw_players: Any = None,
+    raw_blinds: Any = None,
+    raw_purchases: Any = None,
     demo_path: str = "",
     tickrate: int = 64,
 ) -> NormalizedDemo:
@@ -260,6 +287,54 @@ def normalize_raw_events(
         )
     rounds.sort(key=lambda r: r.round_num)
 
+    blinds: list[NormalizedBlind] = []
+    for row in _iter_rows(raw_blinds):
+        dur = _to_float(row.get("blind_duration"))
+        if dur <= 0.1:
+            continue
+        att_sid = str(row.get("attacker_steamid") or row.get("attacker_name") or "").strip()
+        vic_sid = str(row.get("user_steamid") or row.get("victim_steamid") or row.get("user_name") or "").strip()
+        att_team = normalize_side(row.get("attacker_team_name") or row.get("attacker_team"))
+        vic_team = normalize_side(row.get("user_team_name") or row.get("victim_team"))
+        is_tf = (att_team in ("CT", "TR")) and (att_team == vic_team) and (att_sid != vic_sid)
+        round_num = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
+            0 if "round_num" in row else 1
+        )
+        blinds.append(
+            NormalizedBlind(
+                tick=_to_int(row.get("tick")),
+                round_num=max(1, round_num),
+                attacker_steamid=att_sid,
+                attacker_name=str(row.get("attacker_name") or att_sid).strip(),
+                attacker_team=att_team,
+                victim_steamid=vic_sid,
+                victim_name=str(row.get("user_name") or row.get("victim_name") or vic_sid).strip(),
+                victim_team=vic_team,
+                blind_duration=round(dur, 2),
+                is_team_flash=is_tf,
+            )
+        )
+    blinds.sort(key=lambda b: (b.round_num, b.tick))
+
+    purchases: list[NormalizedPurchase] = []
+    for row in _iter_rows(raw_purchases):
+        item = _clean_weapon_name(str(row.get("weapon") or row.get("item_name") or ""))
+        if not item:
+            continue
+        round_num = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
+            0 if "round_num" in row else 1
+        )
+        purchases.append(
+            NormalizedPurchase(
+                tick=_to_int(row.get("tick")),
+                round_num=max(1, round_num),
+                player_steamid=str(row.get("user_steamid") or row.get("player_steamid") or "").strip(),
+                player_name=str(row.get("user_name") or row.get("player_name") or "").strip(),
+                item_name=item,
+            )
+        )
+    purchases.sort(key=lambda p: (p.round_num, p.tick))
+
     return NormalizedDemo(
         match_id=match_id,
         map_slug=clean_map,
@@ -270,6 +345,8 @@ def normalize_raw_events(
         kills=kills,
         damages=damages,
         grenades=grenades,
+        blinds=blinds,
+        purchases=purchases,
     )
 
 
@@ -292,6 +369,8 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
                 "flashbang_detonate",
                 "hegrenade_detonate",
                 "inferno_startburn",
+                "player_blind",
+                "item_purchase",
             ],
             player=["X", "Y", "team_name"],
             other=["total_rounds_played"],
@@ -324,5 +403,7 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
         raw_rounds=events.get("round_end"),
         raw_grenades=grenade_rows,
         raw_players=player_info,
+        raw_blinds=events.get("player_blind"),
+        raw_purchases=events.get("item_purchase"),
         demo_path=str(decompressed),
     )

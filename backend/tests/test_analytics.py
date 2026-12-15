@@ -124,6 +124,45 @@ def test_normalize_raw_events_sorts_and_cleans_data() -> None:
     assert demo.rounds[0].ct_score == 0
 
 
+def test_normalize_blinds_and_purchases() -> None:
+    demo = normalize_raw_events(
+        match_id="m_blinds",
+        map_slug="de_mirage",
+        raw_blinds=[
+            {
+                "tick": 100,
+                "round_num": 1,
+                "attacker_steamid": "s1",
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "user_steamid": "s2",
+                "user_name": "Teammate",
+                "victim_team": "TR",
+                "blind_duration": 2.4,
+            },
+            {
+                "tick": 120,
+                "round_num": 1,
+                "attacker_steamid": "s1",
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "user_steamid": "s3",
+                "user_name": "Enemy",
+                "victim_team": "CT",
+                "blind_duration": 3.1,
+            },
+        ],
+        raw_purchases=[
+            {"tick": 10, "round_num": 1, "user_steamid": "s1", "user_name": "XGundiX", "weapon": "weapon_smokegrenade"},
+        ],
+    )
+    assert len(demo.blinds) == 2
+    assert demo.blinds[0].is_team_flash is True
+    assert demo.blinds[1].is_team_flash is False
+    assert len(demo.purchases) == 1
+    assert demo.purchases[0].item_name == "SMOKEGRENADE"
+
+
 def test_persist_match_history_and_analytics_endpoints(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

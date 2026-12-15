@@ -12,7 +12,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **V2-TASK-03:** Migração SQLite v5 (`demo_analytics_v2`: `demo_type` mine/pro, `demo_mistakes`, `pro_benchmarks_v2`) — `COMPLETED` (`backend/app/migrations.py`, `backend/tests/test_api.py`)
 
 ## Phase B — Motor de Extração Profunda (`demoparser2` Rust)
-- **V2-TASK-04:** Extrator Profundo de Demo (kills com X/Y, `player_hurt` ADR/UtilDmg, `player_blind`, compras vs granadas, trades, clutches, vantagens numéricas) — `PENDING`
+- **V2-TASK-04:** Extrator Profundo de Demo (kills com X/Y, `player_hurt` ADR/UtilDmg, `player_blind`, compras vs granadas, trades, clutches, vantagens numéricas) — `COMPLETED` (`backend/app/analytics/normalizer.py`, `backend/tests/test_analytics.py`)
 - **V2-TASK-05:** Mapeador Coordenadas CS2 → Radar & Callout (conversão Source 2 X/Y → radar `0..100` e identificação de callout) — `PENDING`
 - **V2-TASK-06:** Detetor Automático de Erros por Ronda (utilitários desperdiçados, opening deaths isoladas, rondas perdidas em vantagem, team-flashes, mortes repetidas) — `PENDING`
 - **V2-TASK-07:** Ingestão Manual via Background Jobs (upload drag-and-drop `.dem`/`.dem.gz` para Minha Demo ou Demo Pro com progresso via WebSocket) — `PENDING`
