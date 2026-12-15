@@ -189,6 +189,31 @@ def test_background_job_processing(client: TestClient) -> None:
     assert missing_job.status_code == 404
 
 
+def test_demo_upload_queues_background_job(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import app.routers.intel as intel_router
+    import app.services.demo_parser as demo_parser_svc
+
+    monkeypatch.setattr(demo_parser_svc, "DEMOS_DIR", tmp_path)
+    monkeypatch.setattr(intel_router, "DEMOS_DIR", tmp_path)
+
+    res = client.post(
+        "/api/intel/demos/upload",
+        data={"mode": "pro_benchmark", "player_name": "pro1"},
+        files={"file": ("pro_match.dem", b"HL2DEMO_FAKE_BYTES", "application/octet-stream")},
+    )
+    assert res.status_code == 202
+    body = res.json()
+    assert body["job_type"] == "demo_upload_parse"
+    assert body["filename"] == "pro_match.dem"
+    assert (tmp_path / "pro" / "pro_match.dem").exists()
+
+    demos_res = client.get("/api/intel/demos")
+    assert demos_res.status_code == 200
+    assert any(d["filename"] == "pro_match.dem" and d["demo_type"] == "pro" for d in demos_res.json())
+
+
 def test_websocket_reliability_and_state_sync(client: TestClient) -> None:
     with client.websocket_connect("/ws/copilot") as ws1:
         hello1 = ws1.receive_json()

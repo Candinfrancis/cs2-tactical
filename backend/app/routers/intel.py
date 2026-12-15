@@ -117,21 +117,42 @@ def get_background_job(job_id: str) -> dict[str, Any]:
     return job
 
 
-@router.post("/demos/upload")
+@router.post("/demos/upload", status_code=202)
 async def upload_and_parse_demo(
     file: UploadFile = File(...),
-    mode: str = Form(default="pro_benchmark"),
+    mode: str = Form(default="player_profile"),
     player_name: str | None = Form(default=None),
 ) -> dict[str, Any]:
-    """Saves an uploaded `.dem` or `.dem.gz` file to data/demos/ and parses it immediately."""
-    DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    """Saves an uploaded `.dem`/`.dem.gz` to data/demos/ (or data/demos/pro/) and queues async parsing."""
+    target_dir = (DEMOS_DIR / "pro") if mode == "pro_benchmark" else DEMOS_DIR
+    target_dir.mkdir(parents=True, exist_ok=True)
     safe_name = (file.filename or "match.dem").replace("\\", "/").split("/")[-1]
-    dest = DEMOS_DIR / safe_name
+    dest = target_dir / safe_name
     content = await file.read()
+    if not content:
+        raise HTTPException(status_code=400, detail="Empty demo file")
     dest.write_bytes(content)
 
-    with get_db() as conn:
-        return parse_demo_file(conn, filename=safe_name, target_player_name=player_name, mode=mode)
+    def _runner() -> dict[str, Any]:
+        with get_db() as conn:
+            return parse_demo_file(
+                conn,
+                filename=safe_name,
+                target_player_name=player_name,
+                mode=mode,
+            )
+
+    job = enqueue_background_job(
+        job_type="demo_upload_parse",
+        payload={"filename": safe_name, "mode": mode, "player_name": player_name},
+        fn=_runner,
+    )
+    return {
+        **job,
+        "filename": safe_name,
+        "mode": mode,
+        "message_pt": f"Demo '{safe_name}' guardada e colocada em fila de análise ({job['id']}).",
+    }
 
 
 @router.post("/ai/catalog-screenshot")

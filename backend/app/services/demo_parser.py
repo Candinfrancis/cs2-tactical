@@ -35,16 +35,20 @@ def _clean_weapon_name(raw: str) -> str:
 
 def list_local_demos() -> list[dict[str, Any]]:
     DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    pro_dir = DEMOS_DIR / "pro"
+    pro_dir.mkdir(parents=True, exist_ok=True)
     demos = []
-    for pattern in ("*.dem", "*.dem.gz"):
-        for p in sorted(DEMOS_DIR.glob(pattern)):
-            demos.append(
-                {
-                    "filename": p.name,
-                    "size_mb": round(p.stat().st_size / (1024 * 1024), 2),
-                    "path": str(p),
-                }
-            )
+    for folder, demo_type in ((DEMOS_DIR, "mine"), (pro_dir, "pro")):
+        for pattern in ("*.dem", "*.dem.gz"):
+            for p in sorted(folder.glob(pattern)):
+                demos.append(
+                    {
+                        "filename": p.name,
+                        "demo_type": demo_type,
+                        "size_mb": round(p.stat().st_size / (1024 * 1024), 2),
+                        "path": str(p),
+                    }
+                )
     return demos
 
 
@@ -71,10 +75,14 @@ def parse_demo_file(
     """
     raw_path = (DEMOS_DIR / Path(filename).name).resolve()
     if not raw_path.exists():
-        return {
-            "status": "not_found",
-            "message_pt": f"Ficheiro '{filename}' não encontrado em data/demos/.",
-        }
+        pro_candidate = (DEMOS_DIR / "pro" / Path(filename).name).resolve()
+        if pro_candidate.exists():
+            raw_path = pro_candidate
+        else:
+            return {
+                "status": "not_found",
+                "message_pt": f"Ficheiro '{filename}' não encontrado em data/demos/.",
+            }
 
     try:
         from demoparser2 import DemoParser  # type: ignore[import-not-found]
