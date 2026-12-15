@@ -46,6 +46,7 @@ export function MatchDetailCoach({
   const [showKills, setShowKills] = useState(true);
   const [showDeaths, setShowDeaths] = useState(true);
   const [showUtility, setShowUtility] = useState(false);
+  const [onlySelectedPlayer, setOnlySelectedPlayer] = useState(true);
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState('');
@@ -149,12 +150,30 @@ export function MatchDetailCoach({
     }
   };
 
-  const filteredMistakes =
-    severityFilter === 'ALL'
-      ? mistakes
-      : mistakes.filter((m) => m.severity === severityFilter);
+  const activePlayerLower = (compare?.player_name || effectivePlayer || '').toLowerCase();
+
+  const filteredMistakes = mistakes.filter((m) => {
+    if (severityFilter !== 'ALL' && m.severity !== severityFilter) return false;
+    if (
+      onlySelectedPlayer &&
+      activePlayerLower &&
+      m.player_name &&
+      m.player_name.toLowerCase() !== activePlayerLower
+    ) {
+      return false;
+    }
+    return true;
+  });
 
   const visiblePoints = heatmapPoints.filter((pt) => {
+    if (
+      onlySelectedPlayer &&
+      activePlayerLower &&
+      pt.player_name &&
+      pt.player_name.toLowerCase() !== activePlayerLower
+    ) {
+      return false;
+    }
     if (pt.event_type === 'KILL') return showKills;
     if (pt.event_type === 'DEATH') return showDeaths;
     return showUtility;
@@ -280,7 +299,18 @@ export function MatchDetailCoach({
                 <h3 className="text-sm font-bold text-white">
                   Heatmap Real — {compare.map_slug.toUpperCase()}
                 </h3>
-                <div className="flex items-center gap-2 text-[11px]">
+                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setOnlySelectedPlayer((v) => !v)}
+                    className={`px-2 py-0.5 rounded border font-semibold ${
+                      onlySelectedPlayer
+                        ? 'bg-amber-500/20 border-amber-500/50 text-amber-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-400'
+                    }`}
+                  >
+                    {onlySelectedPlayer ? `Só ${compare.player_name}` : 'Todos'}
+                  </button>
                   <button
                     type="button"
                     onClick={() => setShowKills((v) => !v)}
