@@ -225,9 +225,11 @@ def _parse_decompressed_demo(
             pass
         try:
             from app.analytics.round_replay import extract_round_frames_from_demo, persist_round_frames
+            from app.analytics.team_spacing import compute_and_persist_team_spacing
 
             frames = extract_round_frames_from_demo(demo_path, norm_demo.map_slug)
             persist_round_frames(conn, match_id, frames)
+            compute_and_persist_team_spacing(conn, match_id)
         except Exception:
             pass
         try:

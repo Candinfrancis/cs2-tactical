@@ -636,3 +636,65 @@ def test_aim_mechanics_crosshair_ttd_and_counter_strafe(tmp_path: Path, monkeypa
         assert loaded["avg_ttd_ms"] == 245.5
         assert loaded["avg_crosshair_error_deg"] == 4.2
         assert loaded["counter_strafe_pct"] == 88.0
+
+
+def test_team_spacing_classification_and_persistence(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.analytics.aim_mechanics import get_player_aim_mechanics
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.analytics.round_replay import persist_round_frames
+    from app.analytics.team_spacing import (
+        classify_spacing,
+        compute_and_persist_team_spacing,
+        compute_spacing_stats,
+    )
+    from app.config import settings
+    from app.db import get_db, init_db
+    from app.seed import seed_database
+
+    assert classify_spacing(400.0) == "TRADABLE"
+    assert classify_spacing(750.0) == "MEDIUM"
+    assert classify_spacing(1100.0) == "ISOLATED"
+
+    stats = compute_spacing_stats([400.0, 500.0, 1200.0])
+    assert stats["tradable_deaths_count"] == 2
+    assert stats["isolated_peeks_count"] == 1
+    assert stats["avg_teammate_spacing_units"] == 700.0
+
+    db_path = tmp_path / "spacing.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    init_db(db_path)
+    seed_database(db_path)
+
+    demo = NormalizedDemo(
+        match_id="spacing-test",
+        map_slug="mirage",
+        demo_path="spacing.dem",
+        players=[
+            NormalizedPlayer(steamid="s1", name="XGundiX", team="TR"),
+            NormalizedPlayer(steamid="s2", name="Mate", team="TR"),
+        ],
+        rounds=[NormalizedRound(round_num=1, winner_side="CT")],
+    )
+    with get_db(db_path) as conn:
+        mid = persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        conn.execute(
+            """
+            INSERT INTO demo_events_xy (match_id, round_num, tick, event_type, player_name, side, radar_x, radar_y)
+            VALUES (?, 1, 500, 'DEATH', 'XGundiX', 'TR', 20.0, 20.0)
+            """,
+            (mid,),
+        )
+        persist_round_frames(
+            conn,
+            mid,
+            [
+                (1, 10.0, "XGundiX", "TR", 20.0, 20.0, 0.0, 1),
+                (1, 10.0, "Mate", "TR", 60.0, 20.0, 0.0, 1),  # 40% * 42 = 1680 units -> ISOLATED
+            ],
+        )
+        updated = compute_and_persist_team_spacing(conn, mid)
+        assert updated == 1
+        mech = get_player_aim_mechanics(conn, mid, "XGundiX")
+        assert mech["isolated_peeks_count"] == 1
+        assert mech["avg_teammate_spacing_units"] >= 1600.0

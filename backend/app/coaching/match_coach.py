@@ -64,7 +64,13 @@ def _build_categories(dossier: dict[str, Any]) -> list[dict[str, str]]:
     util_status = "BOM" if util_delta >= -0.2 else ("MELHORAR" if util_delta >= -0.8 else "CRÍTICO")
 
     trade_delta = float(deltas["trade_pct"]["delta"])
-    team_status = "BOM" if trade_delta >= -2.0 else ("MELHORAR" if trade_delta >= -8.0 else "CRÍTICO")
+    isolated_peeks = int(aim.get("isolated_peeks_count", 0))
+    avg_spacing = float(aim.get("avg_teammate_spacing_units", 0.0))
+    if isolated_peeks >= 5:
+        team_status = "CRÍTICO" if trade_delta < -3.0 else "MELHORAR"
+    else:
+        team_status = "BOM" if trade_delta >= -2.0 else ("MELHORAR" if trade_delta >= -8.0 else "CRÍTICO")
+    spacing_extra = f" | Spacing médio: {int(avg_spacing)}u ({isolated_peeks} peeks isolados)." if avg_spacing > 0 else ""
 
     return [
         {
@@ -94,8 +100,8 @@ def _build_categories(dossier: dict[str, Any]) -> list[dict[str, str]]:
         {
             "name": "Trades & Clutches",
             "status": team_status,
-            "summary_pt": f"Taxa de trades/impacto {deltas['trade_pct']['you']}% vs {deltas['trade_pct']['pro']}% Pro.",
-            "tip_pt": "Mantém distância de refrag (~1-2s) do entry fragger para garantir trocas.",
+            "summary_pt": f"Taxa de trades/impacto {deltas['trade_pct']['you']}% vs {deltas['trade_pct']['pro']}% Pro.{spacing_extra}",
+            "tip_pt": "Mantém distância de refrag (~1-2s, <650u) do entry fragger para garantir trocas.",
         },
     ]
 
