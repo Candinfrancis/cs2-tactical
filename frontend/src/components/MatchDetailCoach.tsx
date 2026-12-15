@@ -682,7 +682,47 @@ export function MatchDetailCoach({
 
                 {analysis.training_plan.length > 0 && (
                   <div className="space-y-1.5">
-                    <p className="text-xs font-bold text-sky-300">Plano de Treino Recomendado</p>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="text-xs font-bold text-sky-300">Plano de Treino Recomendado</p>
+                      {analysis.match_id && (
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const cfg = await api.getMatchPracticeCfg(analysis.match_id);
+                                await navigator.clipboard.writeText(cfg.console_one_liner);
+                              } catch {
+                                // ignore clipboard failure
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-sky-500/20 hover:bg-sky-500/35 text-sky-200 border border-sky-500/30 text-[10px] font-bold transition"
+                          >
+                            Copiar Comandos Consola
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              try {
+                                const cfg = await api.getMatchPracticeCfg(analysis.match_id);
+                                const blob = new Blob([cfg.cfg_text], { type: 'text/plain;charset=utf-8' });
+                                const url = URL.createObjectURL(blob);
+                                const a = document.createElement('a');
+                                a.href = url;
+                                a.download = cfg.filename;
+                                a.click();
+                                URL.revokeObjectURL(url);
+                              } catch {
+                                // ignore download failure
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/30 text-[10px] font-bold transition"
+                          >
+                            Descarregar .cfg
+                          </button>
+                        </div>
+                      )}
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
                       {analysis.training_plan.map((t, idx) => (
                         <div

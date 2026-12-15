@@ -388,6 +388,15 @@ export const api = {
   getRoundReplay: (matchId: number, roundNum: number) =>
     request<RoundReplayResponse>(`/api/analytics/matches/${matchId}/rounds/${roundNum}/replay`),
 
+  getMatchPracticeCfg: (matchId: number) =>
+    request<{
+      match_id: number;
+      map_slug: string;
+      filename: string;
+      cfg_text: string;
+      console_one_liner: string;
+    }>(`/api/coaching/matches/${matchId}/practice-cfg`),
+
   simulateMatchImprovement: (
     matchId: number,
     payload: {

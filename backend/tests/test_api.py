@@ -1004,3 +1004,26 @@ def test_auto_coach_categories_in_match_analysis(client: TestClient) -> None:
     names = {c["name"] for c in cats}
     assert "Mira & Spray" in names
     assert "Economia & Compras" in names
+
+
+def test_practice_cfg_endpoint(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="cfg-export-test",
+        map_slug="mirage",
+        demo_path="cfg_test.dem",
+        players=[NormalizedPlayer(steamid="76561198000000031", name="XGundiX", team="TR")],
+        rounds=[NormalizedRound(round_num=1, winner_side="TR")],
+    )
+    with get_db() as conn:
+        mid = persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
+
+    res = client.get(f"/api/coaching/matches/{mid}/practice-cfg")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["filename"] == "treino_mirage.cfg"
+    assert "sv_cheats 1" in data["cfg_text"]
+    assert "sv_rethrow_last_grenade" in data["console_one_liner"]
