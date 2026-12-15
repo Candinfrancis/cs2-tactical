@@ -70,7 +70,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase J — Espaço, Tiros/Sucesso, Eficiência API, Economia & Auto-Coach
 - **STOR-TASK-01:** Parse Temporário sem Duplicar `.dem` — `COMPLETED` (`backend/app/services/demo_parser.py`, `backend/tests/test_api.py`)
-- **STOR-TASK-02:** Compressor `.dem.zst` & Config `demo_storage_mode` — `PENDING`
+- **STOR-TASK-02:** Compressor `.dem.zst` & Config `demo_storage_mode` — `COMPLETED` (`backend/app/config.py`, `backend/app/services/demo_storage.py`, `backend/tests/test_api.py`)
 - **STOR-TASK-03:** Aplicar Política de Retenção Pós-Parse — `PENDING`
 - **STOR-TASK-04:** Endpoints de Auditoria & Limpeza em Lote — `PENDING`
 - **STOR-TASK-05:** Painel de Espaço em Disco na UI — `PENDING`

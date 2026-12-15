@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     player_nickname: str = "XGundiX"
     demos_watch_dir: str = ""
     demos_auto_watch_enabled: bool = False
+    demo_storage_mode: str = "compress_zst"  # compress_zst | db_only | keep_raw
 
     @property
     def resolved_db_path(self) -> Path:

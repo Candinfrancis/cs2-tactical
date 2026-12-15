@@ -828,3 +828,19 @@ def test_decompressed_demo_context_cleans_temp_file(tmp_path: Path) -> None:
 
     assert not captured_path.exists()
     assert not (tmp_path / "temp_test.dem").exists()
+
+
+def test_compress_demo_to_zst_and_policy(tmp_path: Path) -> None:
+    from app.services.demo_storage import apply_storage_policy, compress_demo_to_zst
+
+    raw = tmp_path / "sample.dem"
+    raw.write_bytes(b"CS2DEMO_REPEAT_PAYLOAD_" * 5000)
+    zst_path = compress_demo_to_zst(raw, delete_source=True)
+    assert zst_path.exists()
+    assert zst_path.name == "sample.dem.zst"
+    assert not raw.exists()
+    assert zst_path.stat().st_size < 10000
+
+    res = apply_storage_policy(zst_path, mode="db_only")
+    assert res["policy"] == "db_only"
+    assert not zst_path.exists()
