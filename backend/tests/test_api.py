@@ -1027,3 +1027,43 @@ def test_practice_cfg_endpoint(client: TestClient) -> None:
     assert data["filename"] == "treino_mirage.cfg"
     assert "sv_cheats 1" in data["cfg_text"]
     assert "sv_rethrow_last_grenade" in data["console_one_liner"]
+
+
+def test_analytics_trends_endpoint(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedKill, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    with get_db() as conn:
+        for idx in range(1, 5):
+            demo = NormalizedDemo(
+                match_id=f"trend-match-{idx}",
+                map_slug="mirage",
+                demo_path=f"trend_{idx}.dem",
+                players=[NormalizedPlayer(steamid="s1", name="XGundiX", team="TR")],
+                rounds=[NormalizedRound(round_num=1, winner_side="TR")],
+                kills=[
+                    NormalizedKill(
+                        tick=200 * k,
+                        round_num=1,
+                        attacker_steamid="s1",
+                        attacker_name="XGundiX",
+                        attacker_team="TR",
+                        victim_steamid=f"opp{k}",
+                        victim_name=f"Opp{k}",
+                        victim_team="CT",
+                        weapon="ak47",
+                        headshot=(k <= idx),
+                    )
+                    for k in range(1, idx + 1)
+                ],
+            )
+            persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
+
+    res = client.get("/api/analytics/trends", params={"player_name": "XGundiX", "limit": 10})
+    assert res.status_code == 200
+    data = res.json()
+    assert data["matches_count"] == 4
+    assert len(data["categories"]) == 5
+    mira = next(c for c in data["categories"] if c["key"] == "mira")
+    assert len(mira["points"]) == 4

@@ -13,6 +13,7 @@ from app.analytics.pro_benchmarks import list_pro_benchmarks
 from app.analytics.round_analysis import get_match_rounds_analysis
 from app.analytics.round_replay import get_round_replay_data
 from app.analytics.trades import get_trade_summary
+from app.analytics.trends import compute_player_trends
 from app.analytics.utility import get_utility_summary
 from app.analytics.weapon_stats import get_weapon_analytics
 from app.db import get_db
@@ -160,6 +161,15 @@ def get_clutches_analytics(map_slug: str | None = Query(default=None)) -> dict[s
 def get_utility_analytics(map_slug: str | None = Query(default=None)) -> dict[str, Any]:
     with get_db() as conn:
         return get_utility_summary(conn, map_slug=map_slug)
+
+
+@router.get("/trends")
+def get_player_trends_analytics(
+    player_name: str | None = Query(default=None),
+    limit: int = Query(default=20, ge=1, le=50),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        return compute_player_trends(conn, player_name=player_name, limit=limit)
 
 
 @router.get("/history")

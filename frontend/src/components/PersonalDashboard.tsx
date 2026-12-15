@@ -37,6 +37,17 @@ interface MatchRow {
   parsed_at: string;
 }
 
+interface TrendCategory {
+  key: string;
+  label_pt: string;
+  unit: string;
+  current_avg: number;
+  previous_avg: number;
+  delta: number;
+  direction: 'up' | 'down' | 'flat';
+  points: Array<{ match_id: number; map_slug: string; value: number }>;
+}
+
 export function PersonalDashboard({
   selectedMap,
   playerName,
@@ -46,6 +57,7 @@ export function PersonalDashboard({
   const [matches, setMatches] = useState<MatchRow[]>([]);
   const [history, setHistory] = useState<HistoryMatch[]>([]);
   const [benchmarks, setBenchmarks] = useState<ProBenchmarkV2[]>([]);
+  const [trends, setTrends] = useState<TrendCategory[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,13 +68,15 @@ export function PersonalDashboard({
       api.getAnalyticsMatches(undefined, 20),
       api.getAnalyticsHistory(playerName || undefined, 12),
       api.getProBenchmarks(selectedMap),
+      api.getAnalyticsTrends(playerName || undefined, 20).catch(() => ({ categories: [] })),
     ])
-      .then(([mRows, hist, proRows]) => {
+      .then(([mRows, hist, proRows, trendRes]) => {
         if (!active) return;
         setMatches(mRows);
         const rawHist = hist.timeline ?? hist.matches ?? [];
         setHistory(rawHist);
         setBenchmarks(proRows);
+        setTrends(trendRes.categories ?? []);
         setError(null);
       })
       .catch((err) => {
@@ -269,6 +283,69 @@ export function PersonalDashboard({
           </div>
         </div>
       </div>
+
+      {/* Category Trends */}
+      {trends.length > 0 && (
+        <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="text-sm font-bold text-white">
+                Tendência Multi-Partida por Categoria
+              </h2>
+              <p className="text-xs text-slate-400">
+                Evolução recente (últimas 5 demos vs anteriores) para {playerName || 'ti'}
+              </p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            {trends.map((cat) => {
+              const deltaCls =
+                cat.direction === 'up'
+                  ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/30'
+                  : cat.direction === 'down'
+                    ? 'text-rose-300 bg-rose-500/15 border-rose-500/30'
+                    : 'text-slate-300 bg-slate-800 border-slate-700';
+              const vals = cat.points.map((p) => p.value);
+              const minV = Math.min(...vals, 0);
+              const maxV = Math.max(...vals, 1);
+              const span = Math.max(0.01, maxV - minV);
+              const polyPts = cat.points
+                .map((p, idx) => {
+                  const x = cat.points.length <= 1 ? 50 : (idx / (cat.points.length - 1)) * 100;
+                  const y = 26 - ((p.value - minV) / span) * 22;
+                  return `${x.toFixed(1)},${y.toFixed(1)}`;
+                })
+                .join(' ');
+              return (
+                <div
+                  key={cat.key}
+                  className="rounded-lg bg-[#090d16] border border-slate-800 p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-bold text-slate-300">{cat.label_pt}</span>
+                    <span className={`px-1.5 py-0.5 rounded border text-[10px] font-mono font-bold ${deltaCls}`}>
+                      {cat.delta >= 0 ? `+${cat.delta}` : cat.delta}{cat.unit}
+                    </span>
+                  </div>
+                  <div className="text-lg font-black font-mono text-white">
+                    {cat.current_avg}{cat.unit}
+                  </div>
+                  {cat.points.length >= 2 && (
+                    <svg viewBox="0 0 100 30" className="w-full h-7 overflow-visible">
+                      <polyline
+                        fill="none"
+                        stroke={cat.direction === 'down' ? '#fb7185' : '#34d399'}
+                        strokeWidth="2"
+                        points={polyPts}
+                      />
+                    </svg>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Recent Matches List */}
       <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">

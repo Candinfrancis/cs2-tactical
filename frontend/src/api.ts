@@ -199,6 +199,25 @@ export const api = {
     }>>(`/api/analytics/matches?${params.toString()}`);
   },
 
+  getAnalyticsTrends: (playerName?: string, limit = 20) => {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    return request<{
+      player_name: string;
+      matches_count: number;
+      categories: Array<{
+        key: string;
+        label_pt: string;
+        unit: string;
+        current_avg: number;
+        previous_avg: number;
+        delta: number;
+        direction: 'up' | 'down' | 'flat';
+        points: Array<{ match_id: number; map_slug: string; value: number }>;
+      }>;
+    }>(`/api/analytics/trends?${params.toString()}`);
+  },
+
   getAnalyticsHistory: (playerName?: string, limit = 15) => {
     const params = new URLSearchParams({ limit: String(limit) });
     if (playerName?.trim()) params.set('player_name', playerName.trim());
