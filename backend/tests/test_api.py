@@ -453,3 +453,48 @@ def test_gemini_ai_provider_status_detection(monkeypatch: pytest.MonkeyPatch) ->
     assert st["ai_provider"] == "gemini"
     assert st["ai_configured"] is True
     assert st["offline_mode"] is False
+
+
+def test_utility_grenades_persisted_to_heatmap(client: TestClient) -> None:
+    from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
+    from app.analytics.normalizer import NormalizedDemo, NormalizedGrenade, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="util-heatmap-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/util_test.dem",
+        rounds=[NormalizedRound(round_num=1, winner_side="TR", ct_score=0, t_score=1)],
+        grenades=[
+            NormalizedGrenade(
+                round_num=1,
+                tick=200,
+                thrower_steamid="76561198000000099",
+                thrower_name="Gundi",
+                thrower_team="TR",
+                grenade_type="SMOKE",
+                x=-1000.0,
+                y=-500.0,
+            ),
+            NormalizedGrenade(
+                round_num=1,
+                tick=220,
+                thrower_steamid="76561198000000099",
+                thrower_name="Gundi",
+                thrower_team="TR",
+                grenade_type="FLASH",
+                x=-900.0,
+                y=-400.0,
+            ),
+        ],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, target_player_name="Gundi", demo_type="mine")
+        persist_demo_mistakes_and_xy(conn, match_id, demo, target_player_name="Gundi")
+
+    resp = client.get(f"/api/analytics/matches/{match_id}/heatmap")
+    assert resp.status_code == 200
+    types = {p["event_type"] for p in resp.json()}
+    assert "SMOKE" in types
+    assert "FLASH" in types

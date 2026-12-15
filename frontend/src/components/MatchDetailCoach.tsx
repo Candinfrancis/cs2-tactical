@@ -262,11 +262,17 @@ export function MatchDetailCoach({
                       ? 'bg-emerald-400 border-emerald-950'
                       : pt.event_type === 'DEATH'
                         ? 'bg-rose-500 border-rose-950'
-                        : 'bg-sky-400 border-sky-950';
+                        : pt.event_type === 'SMOKE'
+                          ? 'bg-slate-200 border-slate-900'
+                          : pt.event_type === 'MOLOTOV'
+                            ? 'bg-orange-400 border-orange-950'
+                            : pt.event_type === 'FLASH'
+                              ? 'bg-yellow-300 border-yellow-950'
+                              : 'bg-purple-400 border-purple-950';
                   return (
                     <div
                       key={pt.id}
-                      title={`R${pt.round_num} ${pt.event_type} • ${pt.callout || 'Mapa'} • ${pt.weapon}`}
+                      title={`R${pt.round_num} ${pt.event_type} • ${pt.callout || 'Mapa'} • ${pt.weapon || pt.player_name}`}
                       className={`absolute w-2.5 h-2.5 -ml-1.25 -mt-1.25 rounded-full border ${color} opacity-85 hover:scale-150 transition`}
                       style={{ left: `${pt.radar_x}%`, top: `${pt.radar_y}%` }}
                     />

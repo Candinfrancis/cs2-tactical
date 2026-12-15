@@ -259,4 +259,26 @@ def persist_demo_mistakes_and_xy(
             )
             xy_count += 1
 
+    valid_nade_types = {"SMOKE", "MOLOTOV", "FLASH", "HE"}
+    for g in demo.grenades:
+        ev_type = (g.grenade_type or "").upper()
+        if ev_type not in valid_nade_types:
+            continue
+        if (not target_player_name or g.thrower_name.lower() == target_player_name.lower()) and (
+            g.x != 0.0 or g.y != 0.0
+        ):
+            rx, ry = world_xy_to_radar_pct(demo.map_slug, g.x, g.y)
+            cname = nearest_callout(rx, ry, callout_coords)
+            conn.execute(
+                """
+                INSERT INTO demo_events_xy (
+                    match_id, round_num, tick, event_type, player_name, side,
+                    weapon, callout, radar_x, radar_y, is_headshot
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
+                """,
+                (match_id, g.round_num, g.tick, ev_type, g.thrower_name, g.thrower_team, ev_type.lower(), cname, rx, ry),
+            )
+            xy_count += 1
+
     return {"mistakes_count": len(mistakes), "xy_events_count": xy_count}

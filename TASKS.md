@@ -34,7 +34,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase F — V2.1 (Gemini IA, Utilitários no Heatmap, Missed Shots/Spray & Scoreboard)
 - **V2.1-TASK-01:** Integração Gemini (`gemini-flash-lite-latest`, baixo consumo de tokens + fallback gracioso) — `COMPLETED` (`backend/app/config.py`, `backend/app/services/ai_provider.py`, `backend/tests/test_api.py`)
-- **V2.1-TASK-02:** Utilitários (Smokes, Molotovs, Flashes, HE) no Heatmap — `PENDING`
+- **V2.1-TASK-02:** Utilitários (Smokes, Molotovs, Flashes, HE) no Heatmap — `COMPLETED` (`backend/app/analytics/mistake_detector.py`, `frontend/src/components/MatchDetailCoach.tsx`, `backend/tests/test_api.py`)
 - **V2.1-TASK-03:** Extração de Tiros, Missed Shots, Accuracy % & Spray Control (`weapon_fire` + migração v8) — `PENDING`
 - **V2.1-TASK-04:** Scoreboard Completo & Painel de Pontaria/Spray no Frontend — `PENDING`
 - **V2.1-TASK-05:** Cache da Análise IA na BD & Verificação Final — `PENDING`
