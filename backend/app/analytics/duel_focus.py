@@ -208,12 +208,21 @@ def get_duel_focus(
         was_traded=was_traded,
     )
 
-    # Compute exact t_sec for each window event (KILL, DEATH, SMOKE, FLASH, MOLOTOV, HE)
+    # Compute exact t_sec for each window event ONLY in this duel zone / tracked players
+    tracked_names = {str(t["player_name"]).lower() for t in tracks}
     enriched_events: list[dict[str, Any]] = []
     for e in window_events:
-        if e["event_type"] in ("KILL", "DEATH", "SMOKE", "FLASH", "MOLOTOV", "HE"):
-            ev_t = round(max(t_start, min(t_end, t_event + (int(e["tick"]) - ev_tick) / 64.0)), 2)
-            enriched_events.append({**e, "t_sec": ev_t})
+        if e["event_type"] not in ("KILL", "DEATH", "SMOKE", "FLASH", "MOLOTOV", "HE"):
+            continue
+        is_local = (
+            int(e["id"]) == event_id
+            or _dist(float(e["radar_x"]), float(e["radar_y"]), ev_x, ev_y) <= 28.0
+            or str(e["player_name"] or "").lower() in tracked_names
+        )
+        if not is_local:
+            continue
+        ev_t = round(max(t_start, min(t_end, t_event + (int(e["tick"]) - ev_tick) / 64.0)), 2)
+        enriched_events.append({**e, "t_sec": ev_t})
 
     return {
         "event": dict(ev),

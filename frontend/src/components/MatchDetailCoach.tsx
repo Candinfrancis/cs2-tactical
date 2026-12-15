@@ -610,6 +610,18 @@ export function MatchDetailCoach({
                             stroke="#ffffff"
                             strokeWidth="0.4"
                           />
+                          {isRecent && (
+                            <text
+                              x={ev.radar_x}
+                              y={Math.max(4, ev.radar_y - 4.0)}
+                              textAnchor="middle"
+                              fontSize="1.6"
+                              fill={ev.event_type === 'KILL' ? '#6ee7b7' : '#fda4af'}
+                              fontWeight="bold"
+                            >
+                              {ev.event_type === 'KILL' ? 'KILL' : 'MORTE'}
+                            </text>
+                          )}
                         </g>
                       );
                     })}
