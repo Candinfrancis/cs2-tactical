@@ -330,9 +330,11 @@ export interface DuelFocusResponse {
   event: DemoEventXY;
   round_num: number;
   window_sec: number;
+  t_start?: number;
+  t_end?: number;
   t_event: number;
   tracks: DuelFocusTrack[];
-  window_events: DemoEventXY[];
+  window_events: Array<DemoEventXY & { t_sec?: number }>;
   verdict_status: 'BOM' | 'MELHORAR' | 'ARRISCADO';
   verdict_pt: string;
   trade_tip_pt: string;
