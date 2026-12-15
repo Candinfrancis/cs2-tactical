@@ -32,9 +32,7 @@ def test_health_and_maps(client: TestClient) -> None:
     mirage = next(m for m in maps if m["slug"] == "mirage")
     inferno = next(m for m in maps if m["slug"] == "inferno")
     assert mirage["callouts_count"] >= 20
-    assert mirage["lineups_count"] >= 8
     assert inferno["callouts_count"] >= 20
-    assert inferno["lineups_count"] >= 8
 
 
 def test_callouts_search_and_create(client: TestClient) -> None:
@@ -59,50 +57,6 @@ def test_callouts_search_and_create(client: TestClient) -> None:
     )
     assert create_res.status_code == 201
     assert create_res.json()["name_en"] == "Chair"
-
-
-def test_lineups_crud_and_filters(client: TestClient) -> None:
-    res = client.get("/api/lineups", params={"map_slug": "mirage", "side": "TR", "utility_type": "SMOKE"})
-    assert res.status_code == 200
-    smokes = res.json()
-    assert len(smokes) >= 4
-    assert all(s["side"] == "TR" and s["utility_type"] == "SMOKE" for s in smokes)
-
-    created = client.post(
-        "/api/lineups",
-        json={
-            "map_slug": "mirage",
-            "title": "Flash Pop-Flash Rampa A",
-            "side": "TR",
-            "utility_type": "FLASH",
-            "from_callout": "A Ramp",
-            "to_callout": "Tetris",
-            "throw_type": "LEFT_CLICK",
-            "difficulty": "EASY",
-            "instructions_pt": "Tabela na parede superior da Rampa para cegar Stairs e Ticket.",
-            "tags": ["a-execute"],
-        },
-    )
-    assert created.status_code == 201
-    lineup_id = created.json()["id"]
-
-    patched = client.patch(f"/api/lineups/{lineup_id}", json={"difficulty": "MEDIUM"})
-    assert patched.status_code == 200
-    assert patched.json()["difficulty"] == "MEDIUM"
-
-    # Test screenshot upload for 'aim' slot and clean up created file
-    fake_png = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
-    upload_res = client.post(
-        f"/api/lineups/{lineup_id}/images/aim",
-        files={"file": ("aim_test.png", fake_png, "image/png")},
-    )
-    assert upload_res.status_code == 200
-    assert upload_res.json()["aim_image_url"].endswith(f"lineup_{lineup_id}_aim.png")
-    created_img = Path(__file__).resolve().parents[2] / "data" / "lineups" / "mirage" / f"lineup_{lineup_id}_aim.png"
-    created_img.unlink(missing_ok=True)
-
-    deleted = client.delete(f"/api/lineups/{lineup_id}")
-    assert deleted.status_code == 204
 
 
 def test_economy_recommendation_and_player_stats_personalization(client: TestClient) -> None:
@@ -152,63 +106,7 @@ def test_economy_recommendation_and_player_stats_personalization(client: TestCli
     assert "Defuse Kit" in rec["utility_loadout"]
 
 
-def test_quick_command_resolution(client: TestClient) -> None:
-    cmd1 = client.post("/api/command", json={"text": "smoke janela mirage da base tr"})
-    assert cmd1.status_code == 200
-    d1 = cmd1.json()
-    assert d1["intent"] == "SHOW_LINEUP"
-    assert d1["resolved_map_slug"] == "mirage"
-    assert any("Janela" in lu["title"] for lu in d1["lineups"])
-
-    cmd2 = client.post("/api/command", json={"text": "onde é firebox"})
-    assert cmd2.status_code == 200
-    d2 = cmd2.json()
-    assert d2["intent"] == "HIGHLIGHT_CALLOUT"
-    assert d2["callout"]["name_en"] == "Firebox"
-
-
-def test_gsi_webhook_and_websocket_broadcast(client: TestClient) -> None:
-    # Unauthorized token should fail
-    bad_res = client.post("/api/gsi", json={"auth": {"token": "wrong"}})
-    assert bad_res.status_code == 401
-
-    with client.websocket_connect("/ws/copilot") as ws:
-        hello = ws.receive_json()
-        assert hello["type"] == "CONNECTED"
-
-        ws.send_json({"type": "PING"})
-        assert ws.receive_json() == {"type": "PONG"}
-
-        gsi_res = client.post(
-            "/api/gsi",
-            json={
-                "auth": {"token": settings.cs2_gsi_auth_token},
-                "map": {
-                    "name": "de_inferno",
-                    "phase": "live",
-                    "team_ct": {"score": 5},
-                    "team_t": {"score": 4},
-                },
-                "round": {"phase": "freezetime"},
-                "player": {
-                    "team": "T",
-                    "state": {"money": 4300, "health": 100, "armor": 0, "helmet": False},
-                },
-            },
-        )
-        assert gsi_res.status_code == 200
-        state = gsi_res.json()
-        assert state["map_slug"] == "inferno"
-        assert state["side"] == "TR"
-        assert state["recommendation"]["buy_tier"] == "FULL_BUY"
-        assert state["recommendation"]["primary_weapon"] == "AK-47"
-
-        ws_event = ws.receive_json()
-        assert ws_event["type"] == "GSI_UPDATE"
-        assert ws_event["payload"]["map_slug"] == "inferno"
-
-
-def test_faceit_pro_meta_and_intel_endpoints(client: TestClient) -> None:
+def test_pro_meta_and_intel_endpoints(client: TestClient) -> None:
     meta_res = client.get("/api/intel/pro-meta/mirage", params={"side": "TR"})
     assert meta_res.status_code == 200
     items = meta_res.json()

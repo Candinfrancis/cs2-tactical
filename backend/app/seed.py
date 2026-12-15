@@ -90,47 +90,6 @@ def seed_database(db_path: Path | None = None) -> dict[str, int]:
                 )
                 callouts_seeded += 1
 
-            for lu in data.get("lineups", []):
-                conn.execute(
-                    """
-                    INSERT INTO lineups (
-                        map_id, title, side, utility_type, from_callout, to_callout,
-                        throw_type, difficulty, instructions_pt,
-                        position_image_url, aim_image_url, result_image_url, video_url, tags
-                    )
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    ON CONFLICT(map_id, title) DO UPDATE SET
-                        side = excluded.side,
-                        utility_type = excluded.utility_type,
-                        from_callout = excluded.from_callout,
-                        to_callout = excluded.to_callout,
-                        throw_type = excluded.throw_type,
-                        difficulty = excluded.difficulty,
-                        instructions_pt = excluded.instructions_pt,
-                        position_image_url = CASE WHEN excluded.position_image_url != '' THEN excluded.position_image_url ELSE lineups.position_image_url END,
-                        aim_image_url = CASE WHEN excluded.aim_image_url != '' THEN excluded.aim_image_url ELSE lineups.aim_image_url END,
-                        result_image_url = CASE WHEN excluded.result_image_url != '' THEN excluded.result_image_url ELSE lineups.result_image_url END,
-                        tags = excluded.tags
-                    """,
-                    (
-                        map_id,
-                        lu["title"],
-                        lu["side"],
-                        lu["utility_type"],
-                        lu["from_callout"],
-                        lu["to_callout"],
-                        lu.get("throw_type", "JUMPTHROW"),
-                        lu.get("difficulty", "EASY"),
-                        lu["instructions_pt"],
-                        lu.get("position_image_url", ""),
-                        lu.get("aim_image_url", ""),
-                        lu.get("result_image_url", ""),
-                        lu.get("video_url", ""),
-                        json.dumps(lu.get("tags", []), ensure_ascii=False),
-                    ),
-                )
-                lineups_seeded += 1
-
         # Seed FACEIT Challenger / Pro Meta benchmarks
         pro_meta_seeded = 0
         if PRO_META_FILE.exists():

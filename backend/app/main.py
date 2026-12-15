@@ -8,12 +8,11 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from fastapi.staticfiles import StaticFiles
 
-from app.config import BASE_DIR, settings
+from app.config import settings
 from app.db import get_db, init_db
 from app.logging_config import logger
-from app.routers import analytics, coaching, faceit, intel, lineups, live, maps, stats, tactical
+from app.routers import analytics, coaching, faceit, intel, maps, stats, tactical, ws_router
 from app.seed import seed_database
 from app.services.demo_watcher import demo_watcher_loop
 
@@ -38,9 +37,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 def create_app() -> FastAPI:
     app = FastAPI(
-        title="CS2 Tactical Copilot API",
-        description="External CS2 Tactical, Lineup, Callout & Economy Copilot for 2nd Monitor (FACEIT-safe).",
-        version="1.0.0",
+        title="CS2 Demo Coach AI",
+        description="Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching Platform (Offline-First).",
+        version="2.0.0",
         lifespan=lifespan,
     )
 
@@ -123,14 +122,9 @@ def create_app() -> FastAPI:
             headers={"X-Request-ID": req_id},
         )
 
-    lineups_media_dir = BASE_DIR / "data" / "lineups"
-    lineups_media_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/media/lineups", StaticFiles(directory=str(lineups_media_dir)), name="lineup_media")
-
     app.include_router(maps.router)
-    app.include_router(lineups.router)
     app.include_router(stats.router)
-    app.include_router(live.router)
+    app.include_router(ws_router.router)
     app.include_router(intel.router)
     app.include_router(analytics.router)
     app.include_router(tactical.router)
