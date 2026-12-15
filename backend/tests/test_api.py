@@ -752,3 +752,62 @@ def test_pro_real_utilities_clustering_and_listing() -> None:
         rows = list_pro_real_utilities(conn, "mirage", side="TR", utility_type="SMOKE")
         assert len(rows) >= 1
         assert rows[0]["usage_count"] >= 2
+
+
+def test_simulation_timing_sync_and_outcome(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.analytics.pro_utilities import upsert_pro_real_utility
+    from app.analytics.round_replay import persist_round_frames
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="sim-sync-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/sim_sync.dem",
+        rounds=[NormalizedRound(round_num=1, winner_side="TR", ct_score=0, t_score=1)],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, target_player_name="XGundiX", demo_type="mine")
+        persist_round_frames(
+            conn,
+            match_id,
+            [
+                (1, 0.0, "XGundiX", "TR", 86.0, 38.0, 180.0, 1),
+                (1, 3.0, "XGundiX", "TR", 75.0, 45.0, 180.0, 1),
+                (1, 6.0, "XGundiX", "TR", 65.0, 46.0, 180.0, 1),
+                (1, 9.0, "XGundiX", "TR", 55.0, 46.0, 180.0, 1),
+            ],
+        )
+        upsert_pro_real_utility(
+            conn,
+            map_slug="mirage",
+            side="TR",
+            utility_type="SMOKE",
+            from_x=75.0,
+            from_y=45.0,
+            to_x=40.0,
+            to_y=46.0,
+            callout_from="Top Mid",
+            callout_to="Window",
+            source_demo="pro_sync.dem",
+        )
+
+    resp = client.post(
+        f"/api/coaching/matches/{match_id}/simulate",
+        json={
+            "round_num": 1,
+            "callout": "Window",
+            "improvement_text": "Smokar Window antes de avançar no Meio.",
+            "player_name": "XGundiX",
+            "force_refresh": True,
+        },
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert data["outcome_pt"]
+    max_det = max(u["detonate_sec"] for u in data["utilities"])
+    assert data["duration_sec"] >= max_det + 3.5
+    # Verify every actor's keyframes extend to duration_sec
+    for actor in data["players"]:
+        assert actor["keyframes"][-1]["t"] == data["duration_sec"]

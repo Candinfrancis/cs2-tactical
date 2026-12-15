@@ -66,4 +66,4 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIMFIX-TASK-02:** Sincronizar Timing das Smokes/Flashes com a Posição dos Pontos — `COMPLETED` (`backend/app/coaching/simulator.py`)
 - **SIMFIX-TASK-03:** Pausa Automática no Final & Banner de Resultado no Frontend — `COMPLETED` (`frontend/src/types.ts`, `frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIMFIX-TASK-04:** Replay Real Completo da Ronda — `COMPLETED` (`backend/app/coaching/simulator.py`)
-- **SIMFIX-TASK-05:** Testes & Verificação Final — `PENDING`
+- **SIMFIX-TASK-05:** Testes & Verificação Final — `COMPLETED` (`backend/tests/test_api.py`, `TASKS.md`)
