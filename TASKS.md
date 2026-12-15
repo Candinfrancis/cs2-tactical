@@ -8,7 +8,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase A — Limpeza & Nova Base (Remover Smokes/Lineups)
 - **V2-TASK-01:** Limpeza do Backend (remover `lineups`, `command_resolver`, GSI live HUD e `data/lineups/`, mantendo `maps`/`callouts` para heatmaps e `/ws/copilot` para jobs) — `COMPLETED` (`backend/app/main.py`, `backend/app/routers/ws_router.py`, `backend/app/seed.py`, `backend/tests/test_api.py`)
-- **V2-TASK-02:** Limpeza do Frontend (remover `LineupViewer`, `EconomyPanel`, `MapFloorplanSvg` e criar navegação V2: Dashboard, Minhas Demos, Biblioteca Pro, Coach IA) — `PENDING`
+- **V2-TASK-02:** Limpeza do Frontend (remover `LineupViewer`, `EconomyPanel`, `MapFloorplanSvg` e criar navegação V2: Dashboard, Minhas Demos, Biblioteca Pro, Coach IA) — `COMPLETED` (`frontend/src/components/TopBar.tsx`, `frontend/src/components/TacticalRadar.tsx`, `frontend/src/App.tsx`)
 - **V2-TASK-03:** Migração SQLite v5 (`demo_analytics_v2`: `demo_type` mine/pro, `demo_mistakes`, `pro_benchmarks_v2`) — `PENDING`
 
 ## Phase B — Motor de Extração Profunda (`demoparser2` Rust)
