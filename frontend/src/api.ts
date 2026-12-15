@@ -17,7 +17,9 @@ import type {
   MatchCompareResponse,
   ProBenchmarkV2,
   ProMetaBenchmark,
+  RoundReplayResponse,
   SideType,
+  SimulationScenario,
   UtilityType,
 } from './types';
 
@@ -347,4 +349,23 @@ export const api = {
     }),
 
   getJobs: () => request<BackgroundJobInfo[]>('/api/intel/jobs'),
+
+  getRoundReplay: (matchId: number, roundNum: number) =>
+    request<RoundReplayResponse>(`/api/analytics/matches/${matchId}/rounds/${roundNum}/replay`),
+
+  simulateMatchImprovement: (
+    matchId: number,
+    payload: {
+      round_num: number;
+      callout: string;
+      improvement_text: string;
+      improvement_key?: string;
+      player_name?: string;
+      force_refresh?: boolean;
+    }
+  ) =>
+    request<SimulationScenario>(`/api/coaching/matches/${matchId}/simulate`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 };

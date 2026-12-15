@@ -46,9 +46,9 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIM-TASK-04:** Schema Estrito `SimulationScenario` — `COMPLETED` (`backend/app/coaching/simulation_schema.py`, `backend/tests/test_api.py`)
 - **SIM-TASK-05:** Base Tática por Mapa (`data/tactics/{map}.json`) — `COMPLETED` (`data/tactics/tactics_library.json`, `backend/app/coaching/tactics_library.py`, `backend/tests/test_api.py`)
 - **SIM-TASK-06:** Gerador de Simulação IA (`POST /api/coaching/matches/{match_id}/simulate`) — `COMPLETED` (`backend/app/coaching/simulator.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
-- **SIM-TASK-07:** Componente `TacticalSimulatorCanvas.tsx` (Players em Movimento) — `PENDING`
-- **SIM-TASK-08:** Riscos & Efeitos Animados de Utilitários — `PENDING`
-- **SIM-TASK-09:** Forma de Entrar & Timing de Equipa — `PENDING`
-- **SIM-TASK-10:** Controlos de Reprodução & Modo Comparação — `PENDING`
+- **SIM-TASK-07:** Componente `TacticalSimulatorCanvas.tsx` (Players em Movimento) — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`, `frontend/src/types.ts`, `frontend/src/api.ts`)
+- **SIM-TASK-08:** Riscos & Efeitos Animados de Utilitários — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
+- **SIM-TASK-09:** Forma de Entrar & Timing de Equipa — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
+- **SIM-TASK-10:** Controlos de Reprodução & Modo Comparação — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIM-TASK-11:** Ligações Clicáveis nas Melhorias do Coach IA — `PENDING`
 - **SIM-TASK-12:** Testes, Build & Documentação Final — `PENDING`

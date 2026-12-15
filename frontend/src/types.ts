@@ -349,3 +349,73 @@ export interface BackgroundJobInfo {
   error?: string | null;
   created_at?: string;
 }
+
+export interface SimKeyframe {
+  t: number;
+  x: number;
+  y: number;
+  yaw: number;
+  alive?: boolean;
+}
+
+export interface SimPlayerActor {
+  id: string;
+  label: string;
+  role: 'YOU' | 'TEAMMATE' | 'ENEMY';
+  keyframes: SimKeyframe[];
+}
+
+export interface SimRoute {
+  label_pt: string;
+  role: 'ENTRY' | 'SUPPORT' | 'LURK' | 'RETAKE';
+  points: Array<{ x: number; y: number }>;
+}
+
+export interface SimUtilityAction {
+  type: 'SMOKE' | 'FLASH' | 'MOLOTOV' | 'HE';
+  thrower_label: string;
+  from_x: number;
+  from_y: number;
+  to_x: number;
+  to_y: number;
+  throw_sec: number;
+  detonate_sec: number;
+  duration_sec: number;
+  note_pt: string;
+}
+
+export interface SimulationScenario {
+  match_id: number;
+  round_num: number;
+  map_slug: string;
+  side: 'CT' | 'TR';
+  title_pt: string;
+  summary_pt: string;
+  target_zone: string;
+  duration_sec: number;
+  source: string;
+  cached: boolean;
+  players: SimPlayerActor[];
+  routes: SimRoute[];
+  utilities: SimUtilityAction[];
+  captions: Array<{ t: number; text_pt: string }>;
+}
+
+export interface RoundReplayResponse {
+  match_id: number;
+  map_slug: string;
+  round_num: number;
+  duration_sec: number;
+  frames: Array<{
+    t_sec: number;
+    players: Array<{
+      player_name: string;
+      side: 'CT' | 'TR';
+      x: number;
+      y: number;
+      yaw: number;
+      is_alive: boolean;
+    }>;
+  }>;
+  events: DemoEventXY[];
+}
