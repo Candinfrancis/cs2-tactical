@@ -844,3 +844,12 @@ def test_compress_demo_to_zst_and_policy(tmp_path: Path) -> None:
     res = apply_storage_policy(zst_path, mode="db_only")
     assert res["policy"] == "db_only"
     assert not zst_path.exists()
+
+
+def test_demos_storage_endpoint(client: TestClient) -> None:
+    resp = client.get("/api/intel/demos/storage")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "total_mb" in data
+    assert "raw_dem_count" in data
+    assert "compressed_count" in data

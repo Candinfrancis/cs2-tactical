@@ -12,6 +12,7 @@ from app.services.ai_provider import (
     set_active_ai_model,
 )
 from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
+from app.services.demo_storage import get_demos_storage_summary, optimize_demos_storage
 from app.services.jobs import enqueue_background_job, get_job, list_jobs
 from app.services.post_match import build_coaching_report
 
@@ -87,6 +88,19 @@ def get_pro_meta_for_map(
 @router.get("/demos")
 def get_available_demos() -> list[dict[str, Any]]:
     return list_local_demos()
+
+
+@router.get("/demos/storage")
+def get_demos_storage() -> dict[str, Any]:
+    return get_demos_storage_summary()
+
+
+@router.post("/demos/optimize")
+def optimize_demos_disk_space(
+    action: str = Query(default="compress_zst"),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        return optimize_demos_storage(conn, action=action)
 
 
 @router.post("/demos/parse")
