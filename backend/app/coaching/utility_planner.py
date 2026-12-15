@@ -151,16 +151,16 @@ def _load_feedback_suppressions(
         txt = str(r["comment_pt"] or "").lower()
         ref = str(r["target_ref"] or "").upper()
         same_round = (r["match_id"] == match_id and ref == round_tag)
-        if "flash" in txt:
-            suppressed.add("FLASH")
-        if "smoke" in txt:
-            suppressed.add("SMOKE")
-        if "molo" in txt:
-            suppressed.add("MOLOTOV")
-        if any(k in txt for k in ("sem util", "sem granada", "nenhuma", "parede", "wall")):
+        if any(k in txt for k in ("sem util", "sem granada", "nenhuma")):
             suppressed.update({"FLASH", "SMOKE", "MOLOTOV"})
-        elif same_round and not txt:
-            # User clicked 👎 on this exact round without typing -> suppress flash/smoke clutter
+        else:
+            if "sem flash" in txt or ("parar" in txt and "flash" in txt):
+                suppressed.add("FLASH")
+            if "sem smoke" in txt or ("parar" in txt and "smoke" in txt):
+                suppressed.add("SMOKE")
+            if "sem molo" in txt:
+                suppressed.add("MOLOTOV")
+        if same_round and not txt:
             suppressed.update({"FLASH", "SMOKE", "MOLOTOV"})
     return suppressed
 
@@ -236,7 +236,11 @@ def plan_tactical_utilities(
         "MOLOTOV": 20.0,
         "FLASH": 14.0,
     }
-    max_origin_snap_dist = 4.5  # Actor MUST stand right at the real Pro throw spot (never across a wall!)
+    max_origin_snap_by_type = {
+        "SMOKE": 10.0,  # Smokes can be adjusted from nearby cover before peeking
+        "MOLOTOV": 6.0,
+        "FLASH": 4.5,   # Flashes stay strict + radar collision checked
+    }
 
     callout_lower = callout.lower().strip()
     you_at_contact = _pos_at_time(you_kfs, contact_sec)
@@ -248,7 +252,7 @@ def plan_tactical_utilities(
         if not candidates:
             continue
 
-        # Match ONLY Pro utilities where a friendly actor ACTUALLY stands near the real Pro throw origin!
+        # Match Pro utilities near YOU's real position
         valid_matches: list[tuple[float, dict[str, Any], dict[str, Any], dict[str, Any]]] = []
         for cand in candidates:
             px, py = float(cand["from_x"]), float(cand["from_y"])
@@ -260,7 +264,7 @@ def plan_tactical_utilities(
             # ONLY plan utilities thrown by YOU (never alter teammates' smokes/flashes!)
             best_actor: dict[str, Any] | None = None
             best_kf: dict[str, Any] | None = None
-            best_d = max_origin_snap_dist
+            best_d = max_origin_snap_by_type[utype]
             for actor in you_only_actors:
                 for kf in actor.get("keyframes", []):
                     t_kf = float(kf.get("t", 0.0))
