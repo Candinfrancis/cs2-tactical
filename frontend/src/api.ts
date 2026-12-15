@@ -53,6 +53,22 @@ export const api = {
     return request<Lineup[]>(`/api/lineups${qs ? `?${qs}` : ''}`);
   },
 
+  createLineup: (payload: {
+    map_slug: string;
+    title: string;
+    side: SideType;
+    utility_type: UtilityType;
+    from_callout: string;
+    to_callout: string;
+    throw_type: Lineup['throw_type'];
+    difficulty: Lineup['difficulty'];
+    instructions_pt: string;
+  }) =>
+    request<Lineup>('/api/lineups', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
   recommendEconomy: (payload: EconomyRequest, useAi = false) =>
     request<EconomyRecommendation>(`/api/economy/recommend?use_ai=${useAi ? 'true' : 'false'}`, {
       method: 'POST',
