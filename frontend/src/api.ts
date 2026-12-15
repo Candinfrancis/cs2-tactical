@@ -363,6 +363,28 @@ export const api = {
 
   getJobs: () => request<BackgroundJobInfo[]>('/api/intel/jobs'),
 
+  getDemosStorage: () =>
+    request<{
+      storage_mode: string;
+      total_mb: number;
+      mine_mb: number;
+      pro_mb: number;
+      raw_dem_count: number;
+      raw_dem_mb: number;
+      compressed_count: number;
+      compressed_mb: number;
+      estimated_reclaimable_mb: number;
+    }>('/api/intel/demos/storage'),
+
+  optimizeDemosStorage: (action: 'compress_zst' | 'db_only' = 'compress_zst') =>
+    request<{
+      action: string;
+      processed_files: number;
+      freed_mb: number;
+    }>(`/api/intel/demos/optimize?action=${encodeURIComponent(action)}`, {
+      method: 'POST',
+    }),
+
   getRoundReplay: (matchId: number, roundNum: number) =>
     request<RoundReplayResponse>(`/api/analytics/matches/${matchId}/rounds/${roundNum}/replay`),
 

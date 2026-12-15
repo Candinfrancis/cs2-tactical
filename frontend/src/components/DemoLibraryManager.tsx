@@ -33,19 +33,29 @@ export function DemoLibraryManager({
   >([]);
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [optimizing, setOptimizing] = useState(false);
+  const [storageInfo, setStorageInfo] = useState<{
+    total_mb: number;
+    raw_dem_count: number;
+    raw_dem_mb: number;
+    compressed_count: number;
+    estimated_reclaimable_mb: number;
+  } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const [demosRes, jobsRes, matchesRes] = await Promise.all([
+      const [demosRes, jobsRes, matchesRes, storRes] = await Promise.all([
         api.listLocalDemos(),
         api.getJobs(),
         api.getAnalyticsMatches(undefined, 30),
+        api.getDemosStorage().catch(() => null),
       ]);
       setLocalDemos(demosRes);
       setJobs(jobsRes.slice(0, 8));
       setMatches(matchesRes.filter((m) => (m.demo_type ?? 'mine') === mode));
+      if (storRes) setStorageInfo(storRes);
 
       if (mode === 'pro') {
         const proRows = await api.getProBenchmarks(selectedMap);
@@ -125,6 +135,22 @@ export function DemoLibraryManager({
     }
   };
 
+  const handleOptimizeStorage = async (action: 'compress_zst' | 'db_only') => {
+    setOptimizing(true);
+    setError(null);
+    try {
+      const res = await api.optimizeDemosStorage(action);
+      setStatusMsg(
+        `Otimização concluída (${res.processed_files} ficheiro(s)): ${res.freed_mb} MB libertados!`
+      );
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao otimizar espaço');
+    } finally {
+      setOptimizing(false);
+    }
+  };
+
   const folderDemos = localDemos.filter((d) => {
     const normPath = d.path.replace(/\\/g, '/').toLowerCase();
     const isProFolder = normPath.includes('/pro/') || d.filename.toLowerCase().startsWith('pro/');
@@ -195,6 +221,38 @@ export function DemoLibraryManager({
         )}
         {error && <p className="mt-3 text-xs text-rose-300 font-mono">{error}</p>}
       </div>
+
+      {/* Disk Space & Compression Panel */}
+      {storageInfo && (
+        <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-bold text-white">Espaço em Disco:</span>
+            <span className="font-mono text-sky-300">{storageInfo.total_mb} MB</span>
+            <span className="text-slate-400">
+              ({storageInfo.raw_dem_count} .dem brutos = {storageInfo.raw_dem_mb} MB ·{' '}
+              {storageInfo.compressed_count} comprimidos .zst)
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={optimizing || storageInfo.raw_dem_count === 0}
+              onClick={() => handleOptimizeStorage('compress_zst')}
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-bold transition"
+            >
+              {optimizing ? 'A otimizar...' : 'Comprimir .dem → .zst (~70% menor)'}
+            </button>
+            <button
+              type="button"
+              disabled={optimizing || storageInfo.raw_dem_count === 0}
+              onClick={() => handleOptimizeStorage('db_only')}
+              className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-600/80 disabled:opacity-40 text-slate-200 hover:text-white font-semibold transition"
+            >
+              Limpar .dem já analisados
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
         {/* Background Jobs Status */}
