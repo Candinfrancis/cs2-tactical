@@ -30,4 +30,4 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **V2-TASK-13:** Dashboard Pessoal & Evolução (KPIs, gráfico de evolução e barras `Tu vs. Pros`) — `COMPLETED` (`frontend/src/components/PersonalDashboard.tsx`, `frontend/src/App.tsx`, `frontend/src/api.ts`, `frontend/src/types.ts`)
 - **V2-TASK-14:** Página de Detalhe da Demo (Heatmap real kills/mortes no radar, lista de erros por ronda, Coach IA e Chat) — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`, `frontend/src/App.tsx`)
 - **V2-TASK-15:** Gestor de Demos (Minhas & Biblioteca Pro com upload drag-and-drop e estado dos jobs) — `COMPLETED` (`frontend/src/components/DemoLibraryManager.tsx`, `frontend/src/App.tsx`)
-- **V2-TASK-16:** Testes de Regressão, Documentação Final e Release V2 — `PENDING`
+- **V2-TASK-16:** Testes de Regressão, Documentação Final e Release V2 — `COMPLETED` (`README.md`, `TASKS.md`)

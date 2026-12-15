@@ -1,61 +1,35 @@
-# CS2 Tactical Copilot
+# CS2 Demo Coach AI (V2)
 
-External CS2 Tactical, Lineup, Callout & Demo Stats Copilot designed for a **2nd monitor** (FACEIT-focused).
+Assistente pessoal e offline-first para **Counter-Strike 2 (FACEIT / Premier)** focado exclusivamente em **análise pós-jogo de demos (`.dem` / `.dem.gz`), deteção automática de erros por ronda, comparação contra benchmarks de jogadores Pro e Coaching IA**.
 
-> **External-Only Architecture:**
-> This application is 100% external and runs standalone on a 2nd monitor. It **never** reads `cs2.exe` process memory, **never** injects DLLs, **never** draws in-game overlays, and **never** automates inputs. Live round/economy integration uses only Valve's official **CS2 Game State Integration (GSI)** HTTP webhook and offline post-match `.dem` replay files.
+## Segurança Anti-Cheat (FACEIT AC / VAC)
+- **100% externo:** nunca lê memória do processo `cs2.exe`, nunca injeta DLLs, nunca cria overlays dentro do jogo e nunca automatiza inputs.
+- Toda a análise é feita pós-jogo a partir de ficheiros `.dem` / `.dem.gz` locais.
 
-## Documentation
+## Stack & Portas
+- **Backend:** Python 3.11+ (`FastAPI`, `WebSockets`, `demoparser2`, `sqlite3` WAL) — `http://127.0.0.1:18420`
+- **Frontend:** React 18 + TypeScript + Vite + Tailwind CSS (via `yarn`) — `http://127.0.0.1:15173`
+- **IA (Opcional / Agnóstica):** Suporta OpenAI / Anthropic / OpenRouter / Ollama via `.env`, com motor determinístico offline sempre ativo quando sem API key.
 
-- [System Architecture](docs/ARCHITECTURE.md)
-- [Initial Project Audit](docs/AUDIT.md)
-- [Development Roadmap & Task Tracker](TASKS.md)
+## Fluxo Principal
+1. **Minhas Demos (`data/demos/`):** Faz drag-and-drop de uma demo `.dem` / `.dem.gz` ou coloca na pasta. O backend extrai kills, mortes, danos, utilitários, blinds e coordenadas X/Y em background.
+2. **Biblioteca Pro (`data/demos/pro/`):** Importa demos de jogadores de alto nível para atualizar automaticamente os benchmarks por mapa e lado (`pro_benchmarks_v2`).
+3. **Dashboard Pessoal:** KPIs, evolução de ADR por partida e barras comparativas **Tu vs. Pros**.
+4. **Coach IA & Detalhe da Demo:** Heatmap real de kills/mortes/utilitários no radar, lista de erros detetados por ronda (`WASTED_UTILITY`, `TEAM_FLASH`, `OPENING_DEATH`, `REPEATED_DEATH`, `ROUND_THROWN`), Gap Score em 5 pilares, análise estruturada em PT-PT e chat interativo sobre a partida.
 
-## Architecture & Stack
-
-- **Backend:** Python 3.11+ (`FastAPI`, `WebSockets`, `Pydantic v2`, `SQLite` in WAL mode)
-  - Future Phase 3: `demoparser2` (Rust-powered CS2 demo parser) & provider-agnostic AI (OpenAI / Anthropic / OpenRouter / Ollama).
-- **Frontend (Phase 2):** React + TypeScript + Vite + Tailwind CSS (`yarn`), high-contrast dark mode for 2nd monitor.
-- **Data:** Local SQLite database (`data/copilot.db`) + JSON map/callout seeds (`data/maps/`).
-
-## Directory Structure
-
-```text
-cs2-tactical/
-├── backend/          # FastAPI REST + WebSocket + GSI + Economy Engine
-├── frontend/         # React + Tailwind 2nd-monitor UI (Phase 2)
-├── data/
-│   ├── maps/         # Seed JSONs for competitive maps, callouts (EN/PT), and lineups
-│   ├── lineups/      # Reference screenshots (position, aim, result)
-│   └── demos/        # Local FACEIT .dem files (gitignored)
-└── scripts/          # Helper & seed scripts
-```
-
-## Quick Start
-
-### 1. Backend (FastAPI + SQLite + WebSockets)
-
+## Arranque Rápido (Windows)
 ```powershell
+# Backend
 cd backend
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 18420
 
-# Seed SQLite database with competitive maps + Mirage & Inferno callouts/lineups
-python -m app.seed
-
-# Run FastAPI server
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 18420
+# Frontend
+yarn --cwd frontend dev
 ```
 
-Interactive API docs: `http://127.0.0.1:18420/docs`.
-
-### 2. Frontend (2nd Monitor UI — React + Tailwind via Yarn)
-
+## Testes & Build
 ```powershell
-cd frontend
-yarn install --cache-folder .\.yarn-cache
-yarn dev
+backend\.venv\Scripts\python.exe -m pytest backend\tests -v
+.\frontend\node_modules\.bin\tsc.cmd -b frontend
+.\frontend\node_modules\.bin\vite.cmd build frontend
 ```
-
-Open `http://127.0.0.1:15173` on your 2nd monitor (Vite proxies `/api`, `/ws`, and `/media` to `127.0.0.1:18420`).
