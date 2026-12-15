@@ -150,7 +150,14 @@ def get_duel_focus(
         for e in window_events
     )
 
-    # Build paths for YOU + involved enemies (up to 2 closest in zone/window) + closest teammate if near
+    # Build paths for YOU + ALL enemies & teammates in this local zone (<= 26%) or involved in local events
+    local_ev_players = {
+        str(e["player_name"] or "").lower()
+        for e in window_events
+        if e["event_type"] in ("KILL", "DEATH")
+        and _dist(float(e["radar_x"]), float(e["radar_y"]), ev_x, ev_y) <= 28.0
+    }
+
     tracks: list[dict[str, Any]] = []
     if you_key:
         pts = [
@@ -175,28 +182,24 @@ def get_duel_focus(
         if not pts:
             continue
         min_d = min(_dist(p["x"], p["y"], ev_x, ev_y) for p in pts)
+        in_local_ev = pname.lower() in local_ev_players
         if pside != player_side:
-            # Prioritize enemies close to the duel or involved in events in the same window
-            involved_in_ev = any(
-                str(e["player_name"]).lower() == pname.lower() and e["event_type"] in ("KILL", "DEATH")
-                for e in window_events
-            )
-            if min_d <= 24.0 or (involved_in_ev and min_d <= 35.0):
+            if min_d <= 26.0 or in_local_ev:
                 enemy_candidates.append((min_d, pname, pside, pts))
         else:
-            if min_d <= 28.0:
+            if min_d <= 26.0 or in_local_ev:
                 mate_candidates.append((min_d, pname, pside, pts))
 
     enemy_candidates.sort(key=lambda item: item[0])
-    for idx, (_d, pname, pside, pts) in enumerate(enemy_candidates[:2]):
+    for _d, pname, pside, pts in enemy_candidates:
         tracks.append({"player_name": pname, "role": "ENEMY", "side": pside, "points": pts})
 
     nearest_mate_units: float | None = None
     mate_candidates.sort(key=lambda item: item[0])
     if mate_candidates:
         nearest_mate_units = round(mate_candidates[0][0] * RADAR_PCT_TO_UNITS, 1)
-        _d, pname, pside, pts = mate_candidates[0]
-        tracks.append({"player_name": pname, "role": "TEAMMATE", "side": pside, "points": pts})
+        for _d, pname, pside, pts in mate_candidates:
+            tracks.append({"player_name": pname, "role": "TEAMMATE", "side": pside, "points": pts})
 
     evaluation = _evaluate_duel(
         event_type=ev_type,
