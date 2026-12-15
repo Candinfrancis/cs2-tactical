@@ -212,6 +212,28 @@ export interface PillarScore {
   pro_target: number;
 }
 
+export interface ScoreboardPlayerRow {
+  player_name: string;
+  team: string;
+  kills: number;
+  deaths: number;
+  assists: number;
+  headshots: number;
+  adr: number;
+  hs_pct: number;
+  kd_ratio: number;
+  opening_kills: number;
+  opening_deaths: number;
+  flash_assists: number;
+  utility_thrown: number;
+  shots_fired: number;
+  shots_hit: number;
+  missed_shots: number;
+  accuracy_pct: number;
+  spray_shots: number;
+  spray_accuracy_pct: number;
+}
+
 export interface MatchCompareResponse {
   match_id: number;
   map_slug: string;
@@ -231,6 +253,16 @@ export interface MatchCompareResponse {
     kills: number;
     deaths: number;
     assists: number;
+    headshots?: number;
+    opening_kills?: number;
+    opening_deaths?: number;
+    utility_thrown?: number;
+    shots_fired?: number;
+    shots_hit?: number;
+    missed_shots?: number;
+    accuracy_pct?: number;
+    spray_shots?: number;
+    spray_accuracy_pct?: number;
   };
   pro_metrics: {
     avg_adr: number;
@@ -246,6 +278,7 @@ export interface MatchCompareResponse {
   pillars: PillarScore[];
   mistake_counts: Record<string, number>;
   benchmarks_by_side: ProBenchmarkV2[];
+  scoreboard?: ScoreboardPlayerRow[];
 }
 
 export interface DemoMistake {

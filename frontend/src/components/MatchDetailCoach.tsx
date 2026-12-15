@@ -317,8 +317,133 @@ export function MatchDetailCoach({
             </div>
           </div>
 
-          {/* Right Column: AI Coach + Mistakes + Interactive Chat */}
+          {/* Right Column: Stats & Aim Panel + AI Coach + Mistakes + Interactive Chat */}
           <div className="xl:col-span-7 space-y-4">
+            {/* Personal Final Stats & Aim/Spray Cards */}
+            <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">
+                  Estatísticas Finais &amp; Pontaria — {compare.player_name}
+                </h3>
+                <span className="text-xs font-mono text-slate-400">
+                  {compare.score} ({compare.result})
+                </span>
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs">
+                {[
+                  {
+                    label: 'K / D / A',
+                    value: `${compare.player_metrics.kills}/${compare.player_metrics.deaths}/${compare.player_metrics.assists}`,
+                    sub: `K/D ${compare.player_metrics.kd} (Pro ${compare.pro_metrics.avg_kd})`,
+                    accent: 'text-white',
+                  },
+                  {
+                    label: 'ADR',
+                    value: String(compare.player_metrics.adr),
+                    sub: `Pro: ${compare.pro_metrics.avg_adr}`,
+                    accent: 'text-sky-300',
+                  },
+                  {
+                    label: 'Headshot %',
+                    value: `${compare.player_metrics.hs_pct}%`,
+                    sub: `${compare.player_metrics.headshots ?? 0} HS (Pro ${compare.pro_metrics.avg_hs_pct}%)`,
+                    accent: 'text-purple-300',
+                  },
+                  {
+                    label: 'Openings / Util',
+                    value: `${compare.player_metrics.opening_kills ?? 0}K / ${compare.player_metrics.opening_deaths ?? 0}D`,
+                    sub: `${compare.player_metrics.utility_thrown ?? 0} nades (${compare.player_metrics.util_per_round}/r)`,
+                    accent: 'text-amber-300',
+                  },
+                  {
+                    label: 'Accuracy %',
+                    value: `${compare.player_metrics.accuracy_pct ?? 0}%`,
+                    sub: `${compare.player_metrics.shots_hit ?? 0} / ${compare.player_metrics.shots_fired ?? 0} tiros`,
+                    accent: 'text-emerald-300',
+                  },
+                  {
+                    label: 'Missed Shots',
+                    value: String(compare.player_metrics.missed_shots ?? 0),
+                    sub: 'Tiros falhados (armas)',
+                    accent: 'text-rose-300',
+                  },
+                  {
+                    label: 'Spray Accuracy',
+                    value: `${compare.player_metrics.spray_accuracy_pct ?? 0}%`,
+                    sub: `${compare.player_metrics.spray_shots ?? 0} tiros em rajada`,
+                    accent: 'text-cyan-300',
+                  },
+                  {
+                    label: 'Flash Assists',
+                    value: String(compare.player_metrics.flash_assists),
+                    sub: `Pro: ${compare.pro_metrics.avg_flash_assists}`,
+                    accent: 'text-yellow-300',
+                  },
+                ].map((stat) => (
+                  <div
+                    key={stat.label}
+                    className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5"
+                  >
+                    <p className="text-[10px] uppercase text-slate-400">{stat.label}</p>
+                    <p className={`text-base font-black font-mono mt-0.5 ${stat.accent}`}>
+                      {stat.value}
+                    </p>
+                    <p className="text-[10px] text-slate-500 mt-0.5">{stat.sub}</p>
+                  </div>
+                ))}
+              </div>
+
+              {compare.scoreboard && compare.scoreboard.length > 0 && (
+                <details className="pt-1">
+                  <summary className="cursor-pointer text-xs font-semibold text-sky-400 hover:text-sky-300 select-none">
+                    Ver Scoreboard Completo ({compare.scoreboard.length} jogadores)
+                  </summary>
+                  <div className="overflow-x-auto mt-2">
+                    <table className="w-full text-[11px] text-left font-mono">
+                      <thead className="text-[10px] uppercase text-slate-400 border-b border-slate-800">
+                        <tr>
+                          <th className="py-1.5 pr-2">Jogador</th>
+                          <th className="py-1.5 px-1.5">K/D/A</th>
+                          <th className="py-1.5 px-1.5">ADR</th>
+                          <th className="py-1.5 px-1.5">HS%</th>
+                          <th className="py-1.5 px-1.5">Acc%</th>
+                          <th className="py-1.5 px-1.5">Missed</th>
+                          <th className="py-1.5 px-1.5">Spray%</th>
+                          <th className="py-1.5 px-1.5">Util</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-800/60">
+                        {compare.scoreboard.map((row) => {
+                          const isMe =
+                            row.player_name.toLowerCase() === compare.player_name.toLowerCase();
+                          return (
+                            <tr
+                              key={row.player_name}
+                              className={isMe ? 'bg-sky-500/10 text-white font-bold' : 'text-slate-300'}
+                            >
+                              <td className="py-1.5 pr-2 truncate max-w-[130px]">
+                                {row.player_name}
+                              </td>
+                              <td className="py-1.5 px-1.5">
+                                {row.kills}/{row.deaths}/{row.assists}
+                              </td>
+                              <td className="py-1.5 px-1.5">{row.adr}</td>
+                              <td className="py-1.5 px-1.5">{row.hs_pct}%</td>
+                              <td className="py-1.5 px-1.5">{row.accuracy_pct}%</td>
+                              <td className="py-1.5 px-1.5 text-rose-300">{row.missed_shots}</td>
+                              <td className="py-1.5 px-1.5 text-cyan-300">{row.spray_accuracy_pct}%</td>
+                              <td className="py-1.5 px-1.5">{row.utility_thrown}</td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+                </details>
+              )}
+            </div>
+
             {/* AI Coach Analysis Panel */}
             {analysis && (
               <div className="rounded-xl bg-[#0e131e] border border-emerald-500/30 p-4 space-y-4">
