@@ -45,6 +45,60 @@ def get_match_rounds_timeline(match_id: int) -> dict[str, Any]:
     return analysis
 
 
+@router.get("/matches/{match_id}/mistakes")
+def get_match_mistakes(
+    match_id: int,
+    severity: str | None = Query(default=None),
+) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        if severity:
+            rows = conn.execute(
+                """
+                SELECT * FROM demo_mistakes
+                WHERE match_id = ? AND severity = ?
+                ORDER BY round_num ASC, tick ASC
+                """,
+                (match_id, severity.upper()),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT * FROM demo_mistakes
+                WHERE match_id = ?
+                ORDER BY round_num ASC, tick ASC
+                """,
+                (match_id,),
+            ).fetchall()
+    return [dict(r) for r in rows]
+
+
+@router.get("/matches/{match_id}/heatmap")
+def get_match_heatmap_points(
+    match_id: int,
+    event_type: str | None = Query(default=None),
+) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        if event_type:
+            rows = conn.execute(
+                """
+                SELECT * FROM demo_events_xy
+                WHERE match_id = ? AND event_type = ?
+                ORDER BY round_num ASC, tick ASC
+                """,
+                (match_id, event_type.upper()),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                """
+                SELECT * FROM demo_events_xy
+                WHERE match_id = ?
+                ORDER BY round_num ASC, tick ASC
+                """,
+                (match_id,),
+            ).fetchall()
+    return [dict(r) for r in rows]
+
+
 @router.get("/players")
 def get_tracked_players(limit: int = Query(default=30, ge=1, le=100)) -> list[dict[str, Any]]:
     with get_db() as conn:

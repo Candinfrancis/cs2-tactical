@@ -132,13 +132,17 @@ def parse_demo_file(
     top_performers = sorted(player_kills.items(), key=lambda x: x[1], reverse=True)[:5]
 
     if mode == "player_profile":
+        from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
         from app.analytics.normalizer import extract_normalized_demo
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.weapon_stats import upsert_demo_weapon_stats
 
         norm_demo = extract_normalized_demo(demo_path)
-        persist_normalized_demo(conn, norm_demo, target_player_name=target_player_name, source="local_demo")
+        match_id = persist_normalized_demo(
+            conn, norm_demo, target_player_name=target_player_name, source="local_demo"
+        )
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
+        persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=target_player_name)
 
         # Also update utility_efficiency for the map
         conn.execute(

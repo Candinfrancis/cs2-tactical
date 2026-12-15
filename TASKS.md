@@ -14,7 +14,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 ## Phase B — Motor de Extração Profunda (`demoparser2` Rust)
 - **V2-TASK-04:** Extrator Profundo de Demo (kills com X/Y, `player_hurt` ADR/UtilDmg, `player_blind`, compras vs granadas, trades, clutches, vantagens numéricas) — `COMPLETED` (`backend/app/analytics/normalizer.py`, `backend/tests/test_analytics.py`)
 - **V2-TASK-05:** Mapeador Coordenadas CS2 → Radar & Callout (conversão Source 2 X/Y → radar `0..100` e identificação de callout) — `COMPLETED` (`backend/app/analytics/coord_mapper.py`, `backend/app/tactical/radar.py`, `backend/tests/test_analytics.py`)
-- **V2-TASK-06:** Detetor Automático de Erros por Ronda (utilitários desperdiçados, opening deaths isoladas, rondas perdidas em vantagem, team-flashes, mortes repetidas) — `PENDING`
+- **V2-TASK-06:** Detetor Automático de Erros por Ronda (utilitários desperdiçados, opening deaths isoladas, rondas perdidas em vantagem, team-flashes, mortes repetidas) — `COMPLETED` (`backend/app/analytics/mistake_detector.py`, `backend/app/routers/analytics.py`, `backend/tests/test_analytics.py`)
 - **V2-TASK-07:** Ingestão Manual via Background Jobs (upload drag-and-drop `.dem`/`.dem.gz` para Minha Demo ou Demo Pro com progresso via WebSocket) — `PENDING`
 
 ## Phase C — Motor de Comparação (`Tu vs. Jogadores de Alto Nível`)

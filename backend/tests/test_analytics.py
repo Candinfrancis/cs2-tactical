@@ -5,6 +5,7 @@ import pytest
 from app.analytics.clutches import analyze_clutches_from_demo
 from app.analytics.history import get_historical_performance
 from app.analytics.coord_mapper import map_world_point, nearest_callout, world_xy_to_radar_pct
+from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
 from app.analytics.normalizer import normalize_raw_events, normalize_side
 from app.analytics.openings import analyze_openings_from_demo
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
@@ -184,6 +185,88 @@ def test_coord_mapper_world_to_radar_and_callout(
         assert 0.0 <= my <= 100.0
 
     assert nearest_callout(99.0, 99.0, [("Window", 40.0, 46.0)], max_dist=15.0) == "Unknown"
+
+
+def test_mistake_detector_and_xy_heatmap_endpoints(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    db_path = tmp_path / "mistakes_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    demo = normalize_raw_events(
+        match_id="mistakes_m1",
+        map_slug="de_mirage",
+        raw_kills=[
+            # Round 1: XGundiX dies first untraded with grenades bought
+            {
+                "tick": 1000,
+                "round_num": 1,
+                "attacker_name": "Enemy1",
+                "attacker_team": "CT",
+                "user_name": "XGundiX",
+                "user_team_name": "TR",
+                "weapon": "m4a1_silencer",
+                "user_X": -1180.0,
+                "user_Y": -640.0,
+            },
+            # Round 2: XGundiX gets first kill (5v4) but TR still loses round -> MAN_ADVANTAGE_LOST
+            {
+                "tick": 2000,
+                "round_num": 2,
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "user_name": "Enemy1",
+                "user_team_name": "CT",
+                "weapon": "ak47",
+                "attacker_X": -1180.0,
+                "attacker_Y": -640.0,
+            },
+        ],
+        raw_purchases=[
+            {"tick": 900, "round_num": 1, "user_name": "XGundiX", "weapon": "weapon_smokegrenade"},
+        ],
+        raw_blinds=[
+            {
+                "tick": 1950,
+                "round_num": 2,
+                "attacker_steamid": "s1",
+                "attacker_name": "XGundiX",
+                "attacker_team": "TR",
+                "user_steamid": "s2",
+                "user_name": "Mate1",
+                "victim_team": "TR",
+                "blind_duration": 2.2,
+            }
+        ],
+        raw_rounds=[
+            {"round_num": 1, "winner": "CT"},
+            {"round_num": 2, "winner": "CT"},
+        ],
+    )
+
+    with get_db(db_path) as conn:
+        mid = persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        summary = persist_demo_mistakes_and_xy(conn, mid, demo, target_player_name="XGundiX")
+        assert summary["mistakes_count"] >= 4
+        assert summary["xy_events_count"] == 2
+
+    app = create_app()
+    with TestClient(app) as client:
+        m_res = client.get(f"/api/analytics/matches/{mid}/mistakes")
+        assert m_res.status_code == 200
+        m_types = {m["mistake_type"] for m in m_res.json()}
+        assert {
+            "UNTRADED_OPENING_DEATH",
+            "UTILITY_WASTED",
+            "MAN_ADVANTAGE_LOST",
+            "TEAM_FLASH",
+        }.issubset(m_types)
+
+        h_res = client.get(f"/api/analytics/matches/{mid}/heatmap")
+        assert h_res.status_code == 200
+        assert len(h_res.json()) == 2
 
 
 def test_persist_match_history_and_analytics_endpoints(
