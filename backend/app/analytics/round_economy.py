@@ -202,25 +202,45 @@ def get_round_economy_context(
     round_num: int | None = None,
 ) -> dict[str, Any]:
     """Returns player's per-round economy rows (or specific round) and Pro pattern comparison."""
+    match_row = conn.execute("SELECT map_slug FROM matches WHERE id = ?", (match_id,)).fetchone()
+    map_slug = str(match_row["map_slug"]) if match_row else ""
+
     if round_num is not None:
-        row = conn.execute(
+        rows = conn.execute(
             """
-            SELECT * FROM round_player_economy
+            SELECT round_num, side, primary_weapon, budget_tier, estimated_spend, utility_bought, won_round
+            FROM round_player_economy
             WHERE match_id = ? AND round_num = ? AND LOWER(player_name) = LOWER(?)
             LIMIT 1
             """,
             (match_id, round_num, player_name),
-        ).fetchone()
-        return dict(row) if row else {}
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            """
+            SELECT round_num, side, primary_weapon, budget_tier, estimated_spend, utility_bought, won_round
+            FROM round_player_economy
+            WHERE match_id = ? AND LOWER(player_name) = LOWER(?)
+            ORDER BY round_num ASC
+            LIMIT 30
+            """,
+            (match_id, player_name),
+        ).fetchall()
 
-    rows = conn.execute(
-        """
-        SELECT round_num, side, primary_weapon, budget_tier, estimated_spend, utility_bought, won_round
-        FROM round_player_economy
-        WHERE match_id = ? AND LOWER(player_name) = LOWER(?)
-        ORDER BY round_num ASC
-        LIMIT 30
-        """,
-        (match_id, player_name),
-    ).fetchall()
-    return {"rounds": [dict(r) for r in rows]}
+    pro_rows = []
+    if map_slug:
+        pro_rows = conn.execute(
+            """
+            SELECT side, budget_tier, top_weapon, avg_spend, avg_utility, win_rate_pct, sample_rounds
+            FROM pro_economy_patterns
+            WHERE map_slug = ?
+            ORDER BY sample_rounds DESC
+            LIMIT 12
+            """,
+            (map_slug,),
+        ).fetchall()
+
+    return {
+        "rounds": [dict(r) for r in rows],
+        "pro_patterns": [dict(r) for r in pro_rows],
+    }

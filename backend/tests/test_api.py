@@ -853,3 +853,128 @@ def test_demos_storage_endpoint(client: TestClient) -> None:
     assert "total_mb" in data
     assert "raw_dem_count" in data
     assert "compressed_count" in data
+
+
+def test_round_economy_classification_and_pro_patterns(client: TestClient) -> None:
+    from app.analytics.normalizer import (
+        NormalizedDemo,
+        NormalizedKill,
+        NormalizedPlayer,
+        NormalizedPurchase,
+        NormalizedRound,
+    )
+    from app.analytics.round_economy import (
+        aggregate_pro_economy_patterns,
+        classify_budget_tier,
+        get_round_economy_context,
+        persist_round_economy,
+    )
+    from app.db import get_db
+
+    assert classify_budget_tier(300, "") == "ECO"
+    assert classify_budget_tier(2100, "MP9") == "FORCE_BUY"
+    assert classify_budget_tier(3200, "FAMAS") == "HALF_BUY"
+    assert classify_budget_tier(4500, "AK-47") == "FULL_BUY"
+
+    demo = NormalizedDemo(
+        match_id="econ_test",
+        map_slug="mirage",
+        demo_path="econ_test.dem",
+        players=[NormalizedPlayer(steamid="76561198000000001", name="donk", team="TR")],
+        rounds=[
+            NormalizedRound(round_num=1, winner_side="TR"),
+            NormalizedRound(round_num=2, winner_side="TR"),
+        ],
+        purchases=[
+            NormalizedPurchase(tick=100, round_num=1, player_steamid="76561198000000001", player_name="donk", item_name="Glock-18"),
+            NormalizedPurchase(tick=200, round_num=2, player_steamid="76561198000000001", player_name="donk", item_name="AK-47"),
+            NormalizedPurchase(tick=210, round_num=2, player_steamid="76561198000000001", player_name="donk", item_name="ASSAULTSUIT"),
+            NormalizedPurchase(tick=220, round_num=2, player_steamid="76561198000000001", player_name="donk", item_name="SMOKEGRENADE"),
+        ],
+        kills=[
+            NormalizedKill(
+                tick=500,
+                round_num=2,
+                attacker_steamid="76561198000000001",
+                attacker_name="donk",
+                attacker_team="TR",
+                victim_steamid="76561198000000002",
+                victim_name="opp",
+                victim_team="CT",
+                weapon="ak47",
+                headshot=True,
+            )
+        ],
+    )
+
+    from app.analytics.persistence import persist_normalized_demo
+
+    with get_db() as conn:
+        match_id = persist_normalized_demo(
+            conn,
+            demo,
+            source="pro_demo",
+            analyzed_player="donk",
+        )
+        inserted = persist_round_economy(conn, match_id, demo)
+        assert inserted >= 2
+        pro_rows = aggregate_pro_economy_patterns(conn, demo)
+        assert pro_rows >= 1
+        ctx = get_round_economy_context(conn, match_id, "donk")
+        assert len(ctx["rounds"]) >= 2
+        assert any(r["budget_tier"] == "FULL_BUY" for r in ctx["rounds"])
+        assert len(ctx["pro_patterns"]) >= 1
+
+
+def test_simulation_weapon_and_budget_override(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="sim-econ-override-test",
+        map_slug="mirage",
+        demo_path="sim_econ.dem",
+        players=[NormalizedPlayer(steamid="76561198000000011", name="XGundiX", team="CT")],
+        rounds=[NormalizedRound(round_num=3, winner_side="CT")],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(
+            conn,
+            demo,
+            source="demo_upload",
+            analyzed_player="XGundiX",
+        )
+
+    eco_resp = client.post(
+        f"/api/coaching/matches/{match_id}/simulate",
+        json={
+            "round_num": 3,
+            "callout": "Mid",
+            "improvement_text": "Evitar duelo longo de pistola",
+            "player_name": "XGundiX",
+            "budget_override": "ECO",
+            "force_refresh": True,
+        },
+    )
+    assert eco_resp.status_code == 200
+    eco_data = eco_resp.json()
+    assert eco_data["win_prediction"]["budget_tier"] == "ECO"
+
+    full_resp = client.post(
+        f"/api/coaching/matches/{match_id}/simulate",
+        json={
+            "round_num": 3,
+            "callout": "Mid",
+            "improvement_text": "Evitar duelo longo de pistola",
+            "player_name": "XGundiX",
+            "budget_override": "FULL_BUY",
+            "weapon_override": "AWP",
+            "force_refresh": True,
+        },
+    )
+    assert full_resp.status_code == 200
+    full_data = full_resp.json()
+    assert full_data["win_prediction"]["budget_tier"] == "FULL_BUY"
+    assert full_data["win_prediction"]["weapon_used"] == "AWP"
+    assert full_data["win_prediction"]["simulated_win_pct"] > eco_data["win_prediction"]["simulated_win_pct"]
