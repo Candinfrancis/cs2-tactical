@@ -13,12 +13,14 @@ interface HistoryMatch {
   match_id: number;
   map_slug: string;
   result: string;
-  score_us: number;
-  score_them: number;
+  score?: string;
+  score_us?: number;
+  score_them?: number;
   kd: number;
   adr: number;
   hs_pct: number;
-  parsed_at: string;
+  played_at?: string;
+  parsed_at?: string;
 }
 
 interface MatchRow {
@@ -58,7 +60,8 @@ export function PersonalDashboard({
       .then(([mRows, hist, proRows]) => {
         if (!active) return;
         setMatches(mRows);
-        setHistory((hist.matches ?? []).slice().reverse());
+        const rawHist = hist.timeline ?? hist.matches ?? [];
+        setHistory(rawHist);
         setBenchmarks(proRows);
         setError(null);
       })
@@ -227,7 +230,7 @@ export function PersonalDashboard({
                     key={m.match_id}
                     type="button"
                     onClick={() => onOpenMatch(m.match_id)}
-                    title={`${m.map_slug.toUpperCase()} (${m.score_us}-${m.score_them}) | ADR ${m.adr} | K/D ${m.kd}`}
+                    title={`${m.map_slug.toUpperCase()} (${m.score ?? `${m.score_us ?? 0}-${m.score_them ?? 0}`}) | ADR ${m.adr} | K/D ${m.kd}`}
                     className="flex-1 flex flex-col items-center gap-1 group h-full justify-end"
                   >
                     <span className="text-[10px] font-mono text-slate-400 group-hover:text-white">

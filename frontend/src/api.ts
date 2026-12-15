@@ -189,16 +189,33 @@ export const api = {
     if (playerName?.trim()) params.set('player_name', playerName.trim());
     return request<{
       player_name: string | null;
-      matches: Array<{
+      matches_count?: number;
+      win_rate_pct?: number;
+      avg_kd?: number;
+      avg_adr?: number;
+      timeline?: Array<{
         match_id: number;
         map_slug: string;
         result: string;
-        score_us: number;
-        score_them: number;
+        score?: string;
+        score_us?: number;
+        score_them?: number;
         kd: number;
         adr: number;
         hs_pct: number;
-        parsed_at: string;
+        played_at?: string;
+      }>;
+      matches?: Array<{
+        match_id: number;
+        map_slug: string;
+        result: string;
+        score?: string;
+        score_us?: number;
+        score_them?: number;
+        kd: number;
+        adr: number;
+        hs_pct: number;
+        parsed_at?: string;
       }>;
     }>(`/api/analytics/history?${params.toString()}`);
   },
