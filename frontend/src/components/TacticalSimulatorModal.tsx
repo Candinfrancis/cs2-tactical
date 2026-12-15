@@ -390,20 +390,38 @@ export function TacticalSimulatorModal({
                               ? '#fb923c'
                               : '#f87171';
 
+                      const dist = Math.hypot(u.to_x - u.from_x, u.to_y - u.from_y);
+                      const useSkyboxArc = u.type === 'SMOKE' && dist > 16;
+                      const midX = (u.from_x + u.to_x) / 2;
+                      const midY = (u.from_y + u.to_y) / 2 - Math.min(10, dist * 0.25);
+                      const arcPath = `M ${u.from_x} ${u.from_y} Q ${midX} ${midY} ${u.to_x} ${u.to_y}`;
+
                       return (
                         <g key={idx}>
-                          {/* Preview trajectory line ("risco") */}
-                          <line
-                            x1={u.from_x}
-                            y1={u.from_y}
-                            x2={u.to_x}
-                            y2={u.to_y}
-                            stroke={lineStroke}
-                            strokeWidth={inFlight ? '0.65' : '0.35'}
-                            strokeDasharray="1.4 1"
-                            strokeOpacity={inFlight ? 0.95 : 0.4}
-                            markerEnd="url(#utilArrow)"
-                          />
+                          {/* Preview trajectory line ("risco" — curved arc for skybox smokes over roofs) */}
+                          {useSkyboxArc ? (
+                            <path
+                              d={arcPath}
+                              fill="none"
+                              stroke={lineStroke}
+                              strokeWidth={inFlight ? '0.65' : '0.35'}
+                              strokeDasharray="1.4 1"
+                              strokeOpacity={inFlight ? 0.95 : 0.45}
+                              markerEnd="url(#utilArrow)"
+                            />
+                          ) : (
+                            <line
+                              x1={u.from_x}
+                              y1={u.from_y}
+                              x2={u.to_x}
+                              y2={u.to_y}
+                              stroke={lineStroke}
+                              strokeWidth={inFlight ? '0.65' : '0.35'}
+                              strokeDasharray="1.4 1"
+                              strokeOpacity={inFlight ? 0.95 : 0.4}
+                              markerEnd="url(#utilArrow)"
+                            />
+                          )}
 
                           {/* Moving projectile */}
                           {inFlight && (

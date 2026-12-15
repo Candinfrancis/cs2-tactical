@@ -5,6 +5,7 @@ import sqlite3
 from typing import Any
 
 from app.analytics.pro_utilities import list_pro_real_utilities
+from app.tactical.radar_collision import is_line_clear_of_solids
 
 
 def _dist(ax: float, ay: float, bx: float, by: float) -> float:
@@ -280,6 +281,10 @@ def plan_tactical_utilities(
             enemy_at_det = [_pos_at_time(e.get("keyframes", []), t_det) for e in enemy_actors]
 
             if utype == "FLASH" and not is_flash_safe_for_team(tx, ty, friendly_at_det, enemy_at_det):
+                continue
+            if utype in ("FLASH", "MOLOTOV") and not is_line_clear_of_solids(
+                map_slug, float(best_kf["x"]), float(best_kf["y"]), tx, ty, max_solid_ratio=0.08
+            ):
                 continue
             if utype == "SMOKE" and not is_smoke_blocking_enemy(tx, ty, you_at_contact, enemy_at_det):
                 continue

@@ -1129,7 +1129,7 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
             mid,
             [
                 (1, 0.0, "XGundiX", "TR", 80.0, 75.0, 0.0, 1),
-                (1, 6.0, "XGundiX", "TR", 55.0, 55.0, 0.0, 1),
+                (1, 6.0, "XGundiX", "TR", 52.0, 50.0, 0.0, 1),
                 (1, 6.0, "EnemyCT", "CT", 40.0, 40.0, 0.0, 1),
             ],
         )
@@ -1138,7 +1138,7 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
                 "id": "you",
                 "label": "XGundiX (Tu)",
                 "role": "YOU",
-                "keyframes": [{"t": 0.0, "x": 80.0, "y": 75.0}, {"t": 6.0, "x": 55.0, "y": 55.0}],
+                "keyframes": [{"t": 0.0, "x": 80.0, "y": 75.0}, {"t": 6.0, "x": 52.0, "y": 50.0}],
             },
             {
                 "id": "en",
@@ -1161,7 +1161,7 @@ def test_utility_planner_eco_team_flash_and_timing(client: TestClient) -> None:
             INSERT INTO pro_real_utilities (map_slug, side, utility_type, callout_from, callout_to, from_x, from_y, to_x, to_y, usage_count)
             VALUES
               ('mirage', 'TR', 'SMOKE', 'T Spawn', 'Window', 78.0, 74.0, 43.0, 43.0, 5),
-              ('mirage', 'TR', 'FLASH', 'Mid', 'Mid', 56.0, 56.0, 48.0, 48.0, 4)
+              ('mirage', 'TR', 'FLASH', 'Mid', 'Mid', 51.0, 50.0, 44.0, 42.0, 4)
             """
         )
         full_plan = plan_tactical_utilities(
@@ -1240,3 +1240,12 @@ def test_coaching_feedback_tuning_and_export(client: TestClient) -> None:
     d = client.delete(f"/api/coaching/feedback/{fid}")
     assert d.status_code == 200
     assert d.json()["deleted"] is True
+
+
+def test_radar_collision_blocks_flash_through_solids() -> None:
+    from app.tactical.radar_collision import is_line_clear_of_solids
+
+    # Open Mid corridor on Mirage -> allowed
+    assert is_line_clear_of_solids("mirage", 50.0, 50.0, 44.0, 42.0) is True
+    # Across solid buildings/walls from A Main to B Apps -> blocked
+    assert is_line_clear_of_solids("mirage", 60.0, 75.0, 30.0, 20.0) is False
