@@ -200,13 +200,14 @@ def parse_demo_file(
         )
     else:
         # Pro / Top Performer Benchmark Mode -> update pro_benchmarks_v2 & pro_meta_benchmarks
+        from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
         from app.analytics.normalizer import extract_normalized_demo
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
 
         norm_demo = extract_normalized_demo(demo_path)
         norm_demo.match_id = f"pro:{norm_demo.match_id}"
-        persist_normalized_demo(
+        pro_match_id = persist_normalized_demo(
             conn,
             norm_demo,
             target_player_name=target_player_name,
@@ -214,6 +215,7 @@ def parse_demo_file(
             demo_type="pro",
             analyzed_player=target_player_name,
         )
+        persist_demo_mistakes_and_xy(conn, pro_match_id, norm_demo, target_player_name=None)
         aggregate_pro_demo_to_benchmarks(conn, norm_demo)
 
         top_w = [w for w, _ in sorted(weapon_kills.items(), key=lambda x: x[1], reverse=True)[:4]]
