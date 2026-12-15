@@ -9,6 +9,8 @@ def persist_normalized_demo(
     demo: NormalizedDemo,
     target_player_name: str | None = None,
     source: str = "local",
+    demo_type: str = "mine",
+    analyzed_player: str | None = None,
 ) -> int:
     """Idempotently persists a NormalizedDemo into matches, match_rounds, and match_players."""
     total_rounds = len(demo.rounds) if demo.rounds else max((k.round_num for k in demo.kills), default=0)
@@ -35,9 +37,9 @@ def persist_normalized_demo(
         """
         INSERT INTO matches (
             match_id_external, map_slug, demo_path, result, score_us, score_them,
-            total_rounds, source, parsed_at
+            total_rounds, source, demo_type, analyzed_player, parsed_at
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
         ON CONFLICT(match_id_external) DO UPDATE SET
             map_slug = excluded.map_slug,
             demo_path = excluded.demo_path,
@@ -46,6 +48,8 @@ def persist_normalized_demo(
             score_them = excluded.score_them,
             total_rounds = excluded.total_rounds,
             source = excluded.source,
+            demo_type = excluded.demo_type,
+            analyzed_player = COALESCE(excluded.analyzed_player, matches.analyzed_player),
             parsed_at = datetime('now')
         """,
         (
@@ -57,6 +61,8 @@ def persist_normalized_demo(
             score_them,
             total_rounds,
             source,
+            demo_type,
+            analyzed_player or target_player_name or "",
         ),
     )
     match_row = conn.execute(

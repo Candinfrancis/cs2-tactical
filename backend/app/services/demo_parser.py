@@ -147,7 +147,12 @@ def parse_demo_file(
 
         norm_demo = extract_normalized_demo(demo_path)
         match_id = persist_normalized_demo(
-            conn, norm_demo, target_player_name=target_player_name, source="local_demo"
+            conn,
+            norm_demo,
+            target_player_name=target_player_name,
+            source="local_demo",
+            demo_type="mine",
+            analyzed_player=target_player_name,
         )
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
         persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=target_player_name)
@@ -173,7 +178,22 @@ def parse_demo_file(
             ),
         )
     else:
-        # Pro / Top Performer Benchmark Mode -> update pro_meta_benchmarks
+        # Pro / Top Performer Benchmark Mode -> update pro_benchmarks_v2 & pro_meta_benchmarks
+        from app.analytics.normalizer import extract_normalized_demo
+        from app.analytics.persistence import persist_normalized_demo
+        from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
+
+        norm_demo = extract_normalized_demo(demo_path)
+        persist_normalized_demo(
+            conn,
+            norm_demo,
+            target_player_name=target_player_name,
+            source="pro_demo_parsed",
+            demo_type="pro",
+            analyzed_player=target_player_name,
+        )
+        aggregate_pro_demo_to_benchmarks(conn, norm_demo)
+
         top_w = [w for w, _ in sorted(weapon_kills.items(), key=lambda x: x[1], reverse=True)[:4]]
         top_names = ", ".join(f"{name} ({k}K)" for name, k in top_performers[:3])
         note = (

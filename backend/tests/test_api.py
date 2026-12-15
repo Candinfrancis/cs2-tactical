@@ -256,3 +256,92 @@ def test_demoparser2_availability_and_capabilities() -> None:
     }
     available = set(dir(DemoParser))
     assert required_methods.issubset(available)
+
+
+def test_pro_benchmarks_endpoint_and_aggregation(client: TestClient) -> None:
+    from app.analytics.normalizer import (
+        NormalizedDamage,
+        NormalizedDemo,
+        NormalizedGrenade,
+        NormalizedKill,
+        NormalizedRound,
+    )
+    from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
+    from app.db import get_db
+
+    # Endpoint should auto-seed default benchmarks and filter by map/side
+    resp = client.get("/api/analytics/pro-benchmarks?map_slug=mirage&side=CT")
+    assert resp.status_code == 200
+    rows = resp.json()
+    assert len(rows) == 1
+    assert rows[0]["map_slug"] == "mirage"
+    assert rows[0]["side"] == "CT"
+    assert rows[0]["avg_adr"] > 0
+
+    # Aggregating a parsed pro demo should update sample_demos and metrics
+    demo = NormalizedDemo(
+        match_id="pro-mirage-unit-test",
+        map_slug="mirage",
+        demo_path="data/demos/pro/test_pro.dem",
+        rounds=[
+            NormalizedRound(round_num=1, winner_side="CT", ct_score=1, t_score=0),
+            NormalizedRound(round_num=2, winner_side="TR", ct_score=1, t_score=1),
+        ],
+        kills=[
+            NormalizedKill(
+                round_num=1,
+                tick=100,
+                attacker_steamid="76561198000000001",
+                attacker_name="s1mple",
+                attacker_team="CT",
+                victim_steamid="76561198000000002",
+                victim_name="t1",
+                victim_team="TR",
+                weapon="awp",
+                headshot=True,
+                assisted_flash=True,
+            ),
+            NormalizedKill(
+                round_num=2,
+                tick=500,
+                attacker_steamid="76561198000000002",
+                attacker_name="t1",
+                attacker_team="TR",
+                victim_steamid="76561198000000001",
+                victim_name="s1mple",
+                victim_team="CT",
+                weapon="ak47",
+                headshot=False,
+            ),
+        ],
+        damages=[
+            NormalizedDamage(
+                round_num=1,
+                tick=100,
+                attacker_steamid="76561198000000001",
+                attacker_name="s1mple",
+                victim_steamid="76561198000000002",
+                weapon="awp",
+                dmg_health=100,
+            ),
+        ],
+        grenades=[
+            NormalizedGrenade(
+                round_num=1,
+                tick=50,
+                thrower_steamid="76561198000000001",
+                thrower_name="s1mple",
+                thrower_team="CT",
+                grenade_type="FLASH",
+            ),
+        ],
+    )
+    with get_db() as conn:
+        result = aggregate_pro_demo_to_benchmarks(conn, demo)
+        assert "CT" in result["updated_sides"]
+        assert "TR" in result["updated_sides"]
+
+    resp_after = client.get("/api/analytics/pro-benchmarks?map_slug=mirage&side=CT")
+    assert resp_after.status_code == 200
+    updated = resp_after.json()[0]
+    assert updated["sample_demos"] >= 1

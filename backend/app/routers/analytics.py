@@ -8,6 +8,7 @@ from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.openings import get_opening_duels_summary
 from app.analytics.persistence import get_match_detail, list_match_history
 from app.analytics.player_stats import compute_player_summary, list_tracked_players
+from app.analytics.pro_benchmarks import list_pro_benchmarks
 from app.analytics.round_analysis import get_match_rounds_analysis
 from app.analytics.trades import get_trade_summary
 from app.analytics.utility import get_utility_summary
@@ -166,3 +167,12 @@ def get_dashboard_analytics(
 ) -> dict[str, Any]:
     with get_db() as conn:
         return get_performance_dashboard(conn, player_name=player_name, map_slug=map_slug)
+
+
+@router.get("/pro-benchmarks")
+def get_pro_benchmarks(
+    map_slug: str | None = Query(default=None),
+    side: str | None = Query(default=None),
+) -> list[dict[str, Any]]:
+    with get_db() as conn:
+        return list_pro_benchmarks(conn, map_slug=map_slug, side=side)
