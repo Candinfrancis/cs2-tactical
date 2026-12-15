@@ -27,7 +27,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **V2-TASK-12:** Chat Interativo sobre a Demo (perguntas específicas sobre qualquer partida analisada) — `COMPLETED` (`backend/app/coaching/match_coach.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
 
 ## Phase E — Nova Interface Focada em Análise Pessoal & Release
-- **V2-TASK-13:** Dashboard Pessoal & Evolução (KPIs, gráfico de evolução e barras `Tu vs. Pros`) — `PENDING`
+- **V2-TASK-13:** Dashboard Pessoal & Evolução (KPIs, gráfico de evolução e barras `Tu vs. Pros`) — `COMPLETED` (`frontend/src/components/PersonalDashboard.tsx`, `frontend/src/App.tsx`, `frontend/src/api.ts`, `frontend/src/types.ts`)
 - **V2-TASK-14:** Página de Detalhe da Demo (Heatmap real kills/mortes no radar, lista de erros por ronda, Coach IA e Chat) — `PENDING`
 - **V2-TASK-15:** Gestor de Demos (Minhas & Biblioteca Pro com upload drag-and-drop e estado dos jobs) — `PENDING`
 - **V2-TASK-16:** Testes de Regressão, Documentação Final e Release V2 — `PENDING`

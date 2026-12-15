@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { PersonalDashboard } from './components/PersonalDashboard';
 import { PostMatchCoach } from './components/PostMatchCoach';
 import { TacticalRadar } from './components/TacticalRadar';
 import { type ActiveView, TopBar } from './components/TopBar';
@@ -18,6 +19,7 @@ export default function App() {
     }
   });
   const [callouts, setCallouts] = useState<Callout[]>([]);
+  const [selectedMatchId, setSelectedMatchId] = useState<number | null>(null);
   const [lastJobNotice, setLastJobNotice] = useState<string | null>(null);
   const [apiError, setApiError] = useState<string | null>(null);
 
@@ -113,11 +115,19 @@ export default function App() {
 
       {activeView === 'dashboard' && (
         <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-          <div className="lg:col-span-5">
+          <div className="lg:col-span-4">
             <TacticalRadar mapSlug={selectedMap} mapName={currentMapName} callouts={callouts} />
           </div>
-          <div className="lg:col-span-7">
-            <PostMatchCoach selectedMap={selectedMap} />
+          <div className="lg:col-span-8">
+            <PersonalDashboard
+              selectedMap={selectedMap}
+              playerName={playerName}
+              onOpenMatch={(matchId) => {
+                setSelectedMatchId(matchId);
+                setActiveView('coach');
+              }}
+              onNavigateDemos={() => setActiveView('my-demos')}
+            />
           </div>
         </main>
       )}
@@ -125,6 +135,11 @@ export default function App() {
       {(activeView === 'my-demos' || activeView === 'pro-library' || activeView === 'coach') && (
         <main className="flex-1">
           <PostMatchCoach selectedMap={selectedMap} />
+          {selectedMatchId !== null && (
+            <div className="max-w-[1920px] mx-auto px-4 pb-2 text-xs text-slate-500">
+              Partida selecionada: #{selectedMatchId}
+            </div>
+          )}
         </main>
       )}
     </div>

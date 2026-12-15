@@ -190,3 +190,129 @@ export interface CoachingReport {
   weaknesses_pt: string[];
   action_plan_pt: string[];
 }
+
+export interface ProBenchmarkV2 {
+  id: number;
+  map_slug: string;
+  side: 'CT' | 'TR';
+  avg_adr: number;
+  avg_kd: number;
+  avg_hs_pct: number;
+  avg_opening_success_pct: number;
+  avg_trade_pct: number;
+  avg_util_per_round: number;
+  avg_flash_assists: number;
+  sample_demos: number;
+  updated_at: string;
+}
+
+export interface PillarScore {
+  pillar: string;
+  score: number;
+  pro_target: number;
+}
+
+export interface MatchCompareResponse {
+  match_id: number;
+  map_slug: string;
+  result: string;
+  score: string;
+  total_rounds: number;
+  player_name: string;
+  overall_gap_score: number;
+  player_metrics: {
+    adr: number;
+    kd: number;
+    hs_pct: number;
+    opening_success_pct: number;
+    trade_pct: number;
+    util_per_round: number;
+    flash_assists: number;
+    kills: number;
+    deaths: number;
+    assists: number;
+  };
+  pro_metrics: {
+    avg_adr: number;
+    avg_kd: number;
+    avg_hs_pct: number;
+    avg_opening_success_pct: number;
+    avg_trade_pct: number;
+    avg_util_per_round: number;
+    avg_flash_assists: number;
+    sample_demos: number;
+  };
+  deltas: Record<string, number>;
+  pillars: PillarScore[];
+  mistake_counts: Record<string, number>;
+  benchmarks_by_side: ProBenchmarkV2[];
+}
+
+export interface DemoMistake {
+  id: number;
+  match_id: number;
+  round_num: number;
+  tick: number;
+  player_name: string;
+  side: string;
+  callout: string;
+  mistake_type: string;
+  severity: 'LOW' | 'MEDIUM' | 'HIGH';
+  description_pt: string;
+}
+
+export interface DemoEventXY {
+  id: number;
+  match_id: number;
+  round_num: number;
+  tick: number;
+  event_type: 'KILL' | 'DEATH' | 'SMOKE' | 'MOLOTOV' | 'FLASH' | 'HE';
+  player_name: string;
+  side: string;
+  weapon: string;
+  callout: string;
+  radar_x: number;
+  radar_y: number;
+  is_headshot: number;
+}
+
+export interface MatchAnalysisResponse {
+  match_id: number;
+  player_name: string;
+  map_slug: string;
+  overall_gap_score: number;
+  source: string;
+  summary_pt: string;
+  what_you_did_well: string[];
+  top_critical_mistakes: Array<{
+    round: number;
+    callout: string;
+    issue_pt: string;
+    fix_pt: string;
+  }>;
+  pro_comparison_insights: string[];
+  training_plan: Array<{
+    focus: string;
+    drill: string;
+    duration_min: number;
+  }>;
+}
+
+export interface MatchChatResponse {
+  match_id: number;
+  question: string;
+  source: string;
+  answer_pt: string;
+  referenced_rounds: number[];
+  suggested_followups: string[];
+}
+
+export interface BackgroundJobInfo {
+  id: string;
+  job_type: string;
+  status: 'PENDING' | 'RUNNING' | 'COMPLETED' | 'FAILED';
+  progress_pct: number;
+  message_pt?: string;
+  error?: string | null;
+  created_at?: string;
+}

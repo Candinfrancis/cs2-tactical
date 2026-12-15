@@ -1,14 +1,21 @@
 import type {
   AiStatus,
+  BackgroundJobInfo,
   Callout,
   CoachingReport,
   CommandResponse,
+  DemoEventXY,
+  DemoMistake,
   EconomyRecommendation,
   EconomyRequest,
   GsiState,
   Lineup,
   LocalDemoFile,
   MapSummary,
+  MatchAnalysisResponse,
+  MatchChatResponse,
+  MatchCompareResponse,
+  ProBenchmarkV2,
   ProMetaBenchmark,
   SideType,
   UtilityType,
@@ -104,7 +111,7 @@ export const api = {
     file: File,
     mode: 'player_profile' | 'pro_benchmark',
     playerName?: string
-  ): Promise<{ status: string; message_pt: string }> => {
+  ): Promise<{ status: string; message_pt: string; job_id?: string; filename?: string }> => {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('mode', mode);
@@ -157,6 +164,43 @@ export const api = {
     if (mapSlug?.trim()) params.set('map_slug', mapSlug.trim());
     const qs = params.toString();
     return request<Record<string, unknown>>(`/api/analytics/dashboard${qs ? `?${qs}` : ''}`);
+  },
+
+  getAnalyticsMatches: (mapSlug?: string, limit = 20) => {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (mapSlug?.trim()) params.set('map_slug', mapSlug.trim());
+    return request<Array<{
+      id: number;
+      match_id_external: string;
+      map_slug: string;
+      result: string;
+      score_us: number;
+      score_them: number;
+      total_rounds: number;
+      source: string;
+      demo_type?: string;
+      analyzed_player?: string;
+      parsed_at: string;
+    }>>(`/api/analytics/matches?${params.toString()}`);
+  },
+
+  getAnalyticsHistory: (playerName?: string, limit = 15) => {
+    const params = new URLSearchParams({ limit: String(limit) });
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    return request<{
+      player_name: string | null;
+      matches: Array<{
+        match_id: number;
+        map_slug: string;
+        result: string;
+        score_us: number;
+        score_them: number;
+        kd: number;
+        adr: number;
+        hs_pct: number;
+        parsed_at: string;
+      }>;
+    }>(`/api/analytics/history?${params.toString()}`);
   },
 
   // Phase 2 — Tactical Engine
@@ -232,4 +276,58 @@ export const api = {
       '/api/coaching/chat',
       { method: 'POST', body: JSON.stringify({ question, player_name: playerName || null }) }
     ),
+
+  // V2 — Personal Demo Comparison, Mistakes, Heatmaps & AI Match Coach
+  getProBenchmarks: (mapSlug?: string, side?: SideType) => {
+    const params = new URLSearchParams();
+    if (mapSlug) params.set('map_slug', mapSlug);
+    if (side) params.set('side', side);
+    const qs = params.toString();
+    return request<ProBenchmarkV2[]>(`/api/analytics/pro-benchmarks${qs ? `?${qs}` : ''}`);
+  },
+
+  getMatchCompare: (matchId: number, playerName?: string) => {
+    const params = new URLSearchParams();
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    const qs = params.toString();
+    return request<MatchCompareResponse>(
+      `/api/analytics/matches/${matchId}/compare${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  getMatchMistakes: (matchId: number, severity?: string) => {
+    const params = new URLSearchParams();
+    if (severity) params.set('severity', severity);
+    const qs = params.toString();
+    return request<DemoMistake[]>(
+      `/api/analytics/matches/${matchId}/mistakes${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  getMatchHeatmap: (matchId: number, eventType?: string) => {
+    const params = new URLSearchParams();
+    if (eventType) params.set('event_type', eventType);
+    const qs = params.toString();
+    return request<DemoEventXY[]>(
+      `/api/analytics/matches/${matchId}/heatmap${qs ? `?${qs}` : ''}`
+    );
+  },
+
+  analyzeMatchAi: (matchId: number, playerName?: string) => {
+    const params = new URLSearchParams();
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    const qs = params.toString();
+    return request<MatchAnalysisResponse>(
+      `/api/coaching/matches/${matchId}/analyze${qs ? `?${qs}` : ''}`,
+      { method: 'POST' }
+    );
+  },
+
+  chatMatchAi: (matchId: number, question: string, playerName?: string) =>
+    request<MatchChatResponse>(`/api/coaching/matches/${matchId}/chat`, {
+      method: 'POST',
+      body: JSON.stringify({ question, player_name: playerName?.trim() || null }),
+    }),
+
+  getJobs: () => request<BackgroundJobInfo[]>('/api/intel/jobs'),
 };
