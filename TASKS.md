@@ -77,7 +77,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **STOR-TASK-06:** Schema `SimShotExchange` & `WinPrediction` — `COMPLETED` (`backend/app/coaching/simulation_schema.py`, `frontend/src/types.ts`)
 - **STOR-TASK-07:** Cálculo de Previsão de Sucesso (%) — `COMPLETED` (`backend/app/coaching/duel_predictor.py`, `backend/app/coaching/simulator.py`)
 - **STOR-TASK-08:** Gerador de Trocas de Tiros (`shot_exchanges`) — `COMPLETED` (`backend/app/coaching/duel_predictor.py`, `backend/app/coaching/simulator.py`)
-- **STOR-TASK-09:** Visualização de Tiros & Previsão na UI — `PENDING`
+- **STOR-TASK-09:** Visualização de Tiros & Previsão na UI — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
 - **STOR-TASK-10:** Connection Pooling & Retry/Backoff no `ai_provider.py` — `PENDING`
 - **STOR-TASK-11:** Cache TTL em `/api/intel/ai/models` — `PENDING`
 - **STOR-TASK-12:** Auditoria de Chamadas Duplicadas no Frontend — `PENDING`

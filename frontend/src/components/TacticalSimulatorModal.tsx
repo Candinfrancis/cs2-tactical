@@ -476,6 +476,41 @@ export function TacticalSimulatorModal({
                       );
                     })}
 
+                  {/* Simulated Shot Exchanges (Bullet Tracers) */}
+                  {mode === 'ai' &&
+                    scenario?.shot_exchanges?.map((shot, idx) => {
+                      if (currentTime < shot.t || currentTime > shot.t + 0.7) return null;
+                      const stroke =
+                        shot.shooter_role === 'ENEMY'
+                          ? '#f43f5e'
+                          : shot.hit
+                            ? '#fde047'
+                            : '#94a3b8';
+                      return (
+                        <g key={`shot-${idx}`}>
+                          <line
+                            x1={shot.from_x}
+                            y1={shot.from_y}
+                            x2={shot.to_x}
+                            y2={shot.to_y}
+                            stroke={stroke}
+                            strokeWidth={shot.hit ? '0.55' : '0.35'}
+                            strokeDasharray={shot.hit ? undefined : '0.8 0.6'}
+                            strokeOpacity="0.9"
+                          />
+                          {shot.hit && (
+                            <circle
+                              cx={shot.to_x}
+                              cy={shot.to_y}
+                              r={shot.headshot ? '1.3' : '0.9'}
+                              fill={shot.headshot ? '#ef4444' : '#fde047'}
+                              fillOpacity="0.85"
+                            />
+                          )}
+                        </g>
+                      );
+                    })}
+
                   {/* Animated Player Dots (AI Mode) */}
                   {mode === 'ai' &&
                     scenario?.players.map((actor) => {
@@ -674,6 +709,36 @@ export function TacticalSimulatorModal({
               <p className="font-bold text-white">Resumo da Correção</p>
               <p className="text-slate-300 leading-relaxed">{scenario?.summary_pt}</p>
             </div>
+
+            {scenario?.win_prediction && (
+              <div className="rounded-xl bg-[#090d16] border border-emerald-500/30 p-3.5 space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="font-bold text-emerald-300">Previsão de Sucesso da Jogada</p>
+                  <span className="font-mono text-xs font-black text-emerald-400">
+                    +{scenario.win_prediction.delta_pct}%
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-[11px] font-mono">
+                  <div className="rounded-lg bg-[#0e131e] border border-slate-800 p-2">
+                    <span className="text-slate-400 block text-[10px]">Cenário Real</span>
+                    <span className="text-rose-300 font-bold text-sm">
+                      {scenario.win_prediction.real_win_pct}%
+                    </span>
+                  </div>
+                  <div className="rounded-lg bg-[#0e131e] border border-emerald-500/30 p-2">
+                    <span className="text-slate-400 block text-[10px]">Com Simulação</span>
+                    <span className="text-emerald-300 font-bold text-sm">
+                      {scenario.win_prediction.simulated_win_pct}%
+                    </span>
+                  </div>
+                </div>
+                <ul className="space-y-0.5 text-[11px] text-slate-300">
+                  {scenario.win_prediction.factors_pt.map((f, i) => (
+                    <li key={i}>• {f}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {scenario && scenario.routes.length > 0 && (
               <div className="rounded-xl bg-[#090d16] border border-slate-800 p-3.5 space-y-2">
