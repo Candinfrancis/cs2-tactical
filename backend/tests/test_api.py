@@ -149,7 +149,7 @@ def test_database_migrations_and_integrity(client: TestClient) -> None:
     assert body["status"] == "ok"
     assert body["db"]["ok"] is True
     assert body["db"]["foreign_key_violations"] == 0
-    assert body["db"]["schema_version"] >= 3
+    assert body["db"]["schema_version"] >= 7
     assert body["db"]["journal_mode"] == "wal"
 
 

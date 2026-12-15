@@ -150,6 +150,72 @@ def _m006_map_tactical_notes(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE maps ADD COLUMN meta_note TEXT NOT NULL DEFAULT ''")
 
 
+def _m007_demo_analytics_v2(conn: sqlite3.Connection) -> None:
+    """Adds V2 personal demo vs high-level pro analytics tables (V2-TASK-03)."""
+    if not _has_column(conn, "matches", "demo_type"):
+        conn.execute("ALTER TABLE matches ADD COLUMN demo_type TEXT NOT NULL DEFAULT 'mine'")
+    if not _has_column(conn, "matches", "analyzed_player"):
+        conn.execute("ALTER TABLE matches ADD COLUMN analyzed_player TEXT NOT NULL DEFAULT ''")
+
+    conn.executescript(
+        """
+        CREATE INDEX IF NOT EXISTS idx_matches_demo_type
+            ON matches(demo_type, map_slug, parsed_at DESC);
+
+        CREATE TABLE IF NOT EXISTS demo_mistakes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            tick INTEGER NOT NULL DEFAULT 0,
+            player_name TEXT NOT NULL DEFAULT '',
+            side TEXT NOT NULL DEFAULT 'UNKNOWN',
+            callout TEXT NOT NULL DEFAULT '',
+            mistake_type TEXT NOT NULL,
+            severity TEXT NOT NULL DEFAULT 'MEDIUM' CHECK (severity IN ('LOW', 'MEDIUM', 'HIGH')),
+            description_pt TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_demo_mistakes_match_round
+            ON demo_mistakes(match_id, round_num);
+
+        CREATE TABLE IF NOT EXISTS demo_events_xy (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            tick INTEGER NOT NULL DEFAULT 0,
+            event_type TEXT NOT NULL CHECK (event_type IN ('KILL', 'DEATH', 'SMOKE', 'MOLOTOV', 'FLASH', 'HE')),
+            player_name TEXT NOT NULL DEFAULT '',
+            side TEXT NOT NULL DEFAULT 'UNKNOWN',
+            weapon TEXT NOT NULL DEFAULT '',
+            callout TEXT NOT NULL DEFAULT '',
+            radar_x REAL NOT NULL DEFAULT 50.0,
+            radar_y REAL NOT NULL DEFAULT 50.0,
+            is_headshot INTEGER NOT NULL DEFAULT 0,
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_demo_events_xy_match
+            ON demo_events_xy(match_id, event_type);
+
+        CREATE TABLE IF NOT EXISTS pro_benchmarks_v2 (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            map_slug TEXT NOT NULL,
+            side TEXT NOT NULL CHECK (side IN ('CT', 'TR')),
+            avg_adr REAL NOT NULL DEFAULT 82.0,
+            avg_kd REAL NOT NULL DEFAULT 1.15,
+            avg_hs_pct REAL NOT NULL DEFAULT 48.0,
+            avg_opening_success_pct REAL NOT NULL DEFAULT 54.0,
+            avg_trade_pct REAL NOT NULL DEFAULT 26.0,
+            avg_util_per_round REAL NOT NULL DEFAULT 2.4,
+            avg_flash_assists REAL NOT NULL DEFAULT 0.25,
+            sample_demos INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(map_slug, side)
+        );
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -157,6 +223,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (4, "004_match_history_tables", _m004_match_history_tables),
     (5, "005_tactical_setups_table", _m005_tactical_setups_table),
     (6, "006_map_tactical_notes", _m006_map_tactical_notes),
+    (7, "007_demo_analytics_v2", _m007_demo_analytics_v2),
 ]
 
 
