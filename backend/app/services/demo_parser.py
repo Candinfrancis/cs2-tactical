@@ -176,7 +176,7 @@ def parse_demo_file(
             analyzed_player=target_player_name,
         )
         upsert_demo_weapon_stats(conn, norm_demo, player_name=target_player_name)
-        persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=target_player_name)
+        persist_demo_mistakes_and_xy(conn, match_id, norm_demo, target_player_name=None)
 
         # Also update utility_efficiency for the map
         conn.execute(
