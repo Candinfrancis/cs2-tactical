@@ -163,7 +163,9 @@ def _build_round_grounded_scenario(
                 best_mate_dist = d
                 nearby_mate_kfs = after
 
+        correction_mode = "hold"
         if nearby_mate_kfs:
+            correction_mode = "trade"
             for step_k in nearby_mate_kfs[:3]:
                 you_kfs.append(
                     {
@@ -175,6 +177,7 @@ def _build_round_grounded_scenario(
                     }
                 )
         elif len(you_frames) >= 4:
+            correction_mode = "reposition"
             # Walk back 2 steps along YOU's own exact walked frames (guaranteed wall-free!)
             safe_cut = max(2, int(len(you_frames) * 0.65))
             step_back_indices = [max(0, safe_cut - 2), max(0, safe_cut - 4)]
@@ -191,7 +194,11 @@ def _build_round_grounded_scenario(
                         "alive": True,
                     }
                 )
-        duration_sec = round(min(18.0, max(duration_sec, float(you_kfs[-1]["t"]) + 2.0)), 1)
+        # End right when YOU's corrected action finishes (no idle standing around!)
+        duration_sec = round(min(18.0, max(5.0, float(you_kfs[-1]["t"]) + 0.3)), 1)
+    else:
+        hold_t = 2.0
+        correction_mode = "reposition"
 
     # Build safe recommended route along YOU's corrected walkable path
     route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs[:6]]
@@ -214,6 +221,8 @@ def _build_round_grounded_scenario(
     return {
         "side": you_side,
         "zone": callout or "Mapa",
+        "hold_t": hold_t,
+        "correction_mode": correction_mode,
         "title_pt": f"Ronda {round_num} ({you_side}) — Correção em {callout or map_slug.title()}",
         "summary_pt": improvement_text,
         "duration_sec": duration_sec,
@@ -221,9 +230,7 @@ def _build_round_grounded_scenario(
         "routes": routes,
         "utilities": [],
         "captions": [
-            {"t": 0.0, "text_pt": f"Ronda {round_num} ({you_side}): mantém posição segura sem peek seco."},
-            {"t": max(2.0, round(mid_you["t"] * 0.5, 1)), "text_pt": "Prepara o ângulo/utilitário antes de avançar para o duelo."},
-            {"t": max(3.5, round(mid_you["t"] * 0.85, 1)), "text_pt": "Abre coordenado com a equipa para garantir trade."},
+            {"t": 0.0, "text_pt": f"Ronda {round_num} ({you_side}): leitura inicial sem exposição precipitada."},
         ],
     }
 
@@ -369,22 +376,64 @@ async def generate_match_simulation(
 
     radii = get_utility_radii_pct(map_slug)
 
-    max_det = max((float(u.get("detonate_sec", 0.0)) for u in utilities_list), default=4.0)
-    max_kf = max(
-        (float(k.get("t", 0.0)) for p in players_list for k in p.get("keyframes", [])),
-        default=8.0,
+    you_actor = next((p for p in players_list if p.get("role") == "YOU"), None)
+    you_end_t = max(
+        (float(k.get("t", 0.0)) for k in (you_actor.get("keyframes", []) if you_actor else [])),
+        default=6.0,
     )
-    final_duration = round(min(45.0, max(float(base_sim.get("duration_sec", 12.0)), max_kf, max_det + 4.0, 10.0)), 1)
+    max_det = max((float(u.get("detonate_sec", 0.0)) for u in utilities_list), default=0.0)
+    # End simulation right when YOU's corrected play finishes — never leave YOU frozen idle!
+    final_duration = round(min(30.0, max(you_end_t + 0.3, max_det + 0.4, 5.0)), 1)
 
     for p in players_list:
         kfs = p.get("keyframes", [])
-        if kfs and float(kfs[-1].get("t", 0.0)) < final_duration:
+        if p.get("role") != "YOU" and kfs and float(kfs[-1].get("t", 0.0)) < final_duration:
             kfs.append({**kfs[-1], "t": final_duration})
+
+    # Build exact moment-by-moment correction captions so user sees WHAT changed at each second
+    hold_t = float(base_sim.get("hold_t") or max(1.5, you_end_t * 0.5))
+    corr_mode = str(base_sim.get("correction_mode") or "reposition")
+    moment_captions: list[dict[str, Any]] = [
+        {
+            "t": 0.0,
+            "text_pt": f"Início ({base_sim.get('side', 'CT')}): aproximação controlada em {req.callout or base_sim.get('zone', 'Mapa')} ({resolved_gear['budget_tier']} • {resolved_gear['weapon_used']}).",
+        }
+    ]
+    for u in sorted(utilities_list, key=lambda item: float(item.get("throw_sec", 0.0))):
+        t_u = float(u.get("throw_sec", 1.0))
+        moment_captions.append(
+            {
+                "t": t_u,
+                "text_pt": f"Correção ({t_u:.1f}s): {u.get('type')} para {u.get('callout_to', 'zona')} antes do contacto.",
+            }
+        )
+    moment_captions.append(
+        {
+            "t": round(min(final_duration - 0.8, hold_t), 1),
+            "text_pt": f"Erro evitado ({hold_t:.1f}s): travámos o peek seco antes da morte real para esperar suporte.",
+        }
+    )
+    move_label = (
+        "Melhoria executada: avanço coordenado em distância de trade com o colega."
+        if corr_mode == "trade"
+        else "Melhoria executada: recuo para cover/off-angle seguro em vez de forçar duelo isolado."
+    )
+    moment_captions.append(
+        {
+            "t": round(min(final_duration - 0.3, hold_t + 1.3), 1),
+            "text_pt": move_label,
+        }
+    )
+    if source != "llm" or not captions:
+        captions = sorted(moment_captions, key=lambda c: float(c["t"]))
+    else:
+        # Ensure at least the exact correction milestones are preserved alongside LLM summary
+        captions = sorted(moment_captions, key=lambda c: float(c["t"]))
 
     outcome_pt = (
         f"Desfecho ({base_sim.get('side', 'CT')}): "
         + (f"{len(utilities_list)} utilitário(s) coordenados + " if utilities_list else "")
-        + "posicionamento seguro garantido sem over-peek."
+        + ("trade com colega concluído." if corr_mode == "trade" else "reposicionamento seguro concluído.")
     )
 
     aim_profile = load_player_aim_profile(conn, match_id, resolved_player)

@@ -712,8 +712,11 @@ export function TacticalSimulatorModal({
               />
 
               {activeCaption && (
-                <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-200">
-                  {activeCaption}
+                <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-100 space-y-0.5">
+                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                    O que foi corrigido agora ({currentTime.toFixed(1)}s)
+                  </div>
+                  <div>{activeCaption}</div>
                 </div>
               )}
 
