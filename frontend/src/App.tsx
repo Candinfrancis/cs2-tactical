@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
+import { MatchDetailCoach } from './components/MatchDetailCoach';
 import { PersonalDashboard } from './components/PersonalDashboard';
 import { PostMatchCoach } from './components/PostMatchCoach';
 import { TacticalRadar } from './components/TacticalRadar';
@@ -132,14 +133,19 @@ export default function App() {
         </main>
       )}
 
-      {(activeView === 'my-demos' || activeView === 'pro-library' || activeView === 'coach') && (
+      {activeView === 'coach' && (
+        <main className="flex-1">
+          <MatchDetailCoach
+            matchId={selectedMatchId}
+            playerName={playerName}
+            onSelectMatch={setSelectedMatchId}
+          />
+        </main>
+      )}
+
+      {(activeView === 'my-demos' || activeView === 'pro-library') && (
         <main className="flex-1">
           <PostMatchCoach selectedMap={selectedMap} />
-          {selectedMatchId !== null && (
-            <div className="max-w-[1920px] mx-auto px-4 pb-2 text-xs text-slate-500">
-              Partida selecionada: #{selectedMatchId}
-            </div>
-          )}
         </main>
       )}
     </div>

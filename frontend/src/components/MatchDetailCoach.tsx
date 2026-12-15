@@ -1,0 +1,518 @@
+import { useEffect, useState } from 'react';
+import { api } from '../api';
+import type {
+  DemoEventXY,
+  DemoMistake,
+  MatchAnalysisResponse,
+  MatchCompareResponse,
+} from '../types';
+
+interface MatchDetailCoachProps {
+  matchId: number | null;
+  playerName: string;
+  onSelectMatch: (matchId: number) => void;
+}
+
+interface MatchOption {
+  id: number;
+  map_slug: string;
+  score_us: number;
+  score_them: number;
+  result: string;
+  demo_type?: string;
+}
+
+interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
+  rounds?: number[];
+}
+
+export function MatchDetailCoach({
+  matchId,
+  playerName,
+  onSelectMatch,
+}: MatchDetailCoachProps) {
+  const [matches, setMatches] = useState<MatchOption[]>([]);
+  const [compare, setCompare] = useState<MatchCompareResponse | null>(null);
+  const [mistakes, setMistakes] = useState<DemoMistake[]>([]);
+  const [heatmapPoints, setHeatmapPoints] = useState<DemoEventXY[]>([]);
+  const [analysis, setAnalysis] = useState<MatchAnalysisResponse | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [analyzing, setAnalyzing] = useState(false);
+  const [severityFilter, setSeverityFilter] = useState<string>('ALL');
+  const [showKills, setShowKills] = useState(true);
+  const [showDeaths, setShowDeaths] = useState(true);
+  const [showUtility, setShowUtility] = useState(false);
+
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [chatInput, setChatInput] = useState('');
+  const [chatLoading, setChatLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .getAnalyticsMatches(undefined, 30)
+      .then((rows) => {
+        setMatches(rows);
+        if (matchId === null && rows.length > 0) {
+          const preferred = rows.find((r) => (r.demo_type ?? 'mine') === 'mine') ?? rows[0];
+          onSelectMatch(preferred.id);
+        }
+      })
+      .catch(() => {});
+  }, [matchId, onSelectMatch]);
+
+  useEffect(() => {
+    if (matchId === null) return;
+    let active = true;
+    setLoading(true);
+    setAnalysis(null);
+    setChatMessages([]);
+    setError(null);
+
+    Promise.all([
+      api.getMatchCompare(matchId, playerName || undefined),
+      api.getMatchMistakes(matchId),
+      api.getMatchHeatmap(matchId),
+    ])
+      .then(([comp, mList, xyList]) => {
+        if (!active) return;
+        setCompare(comp);
+        setMistakes(mList);
+        setHeatmapPoints(xyList);
+      })
+      .catch((err) => {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes da demo');
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [matchId, playerName]);
+
+  const handleRunAnalysis = async () => {
+    if (matchId === null) return;
+    setAnalyzing(true);
+    setError(null);
+    try {
+      const res = await api.analyzeMatchAi(matchId, playerName || undefined);
+      setAnalysis(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao gerar análise IA');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  const handleSendChat = async (questionText?: string) => {
+    if (matchId === null) return;
+    const q = (questionText ?? chatInput).trim();
+    if (!q) return;
+    setChatInput('');
+    setChatMessages((prev) => [...prev, { role: 'user', text: q }]);
+    setChatLoading(true);
+    try {
+      const reply = await api.chatMatchAi(matchId, q, playerName || undefined);
+      setChatMessages((prev) => [
+        ...prev,
+        { role: 'assistant', text: reply.answer_pt, rounds: reply.referenced_rounds },
+      ]);
+    } catch (err) {
+      setChatMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: err instanceof Error ? err.message : 'Erro no chat da demo.',
+        },
+      ]);
+    } finally {
+      setChatLoading(false);
+    }
+  };
+
+  const filteredMistakes =
+    severityFilter === 'ALL'
+      ? mistakes
+      : mistakes.filter((m) => m.severity === severityFilter);
+
+  const visiblePoints = heatmapPoints.filter((pt) => {
+    if (pt.event_type === 'KILL') return showKills;
+    if (pt.event_type === 'DEATH') return showDeaths;
+    return showUtility;
+  });
+
+  if (matches.length === 0 && matchId === null) {
+    return (
+      <div className="max-w-4xl mx-auto p-6">
+        <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-8 text-center space-y-2">
+          <h2 className="text-base font-bold text-white">Nenhuma Demo Analisada</h2>
+          <p className="text-xs text-slate-400">
+            Importa uma demo em &quot;Minhas Demos&quot; para veres o heatmap, os erros por ronda e o Coach IA.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-[1920px] mx-auto p-4 space-y-4">
+      {/* Match Selector & Header */}
+      <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <label className="text-xs font-semibold text-slate-400">Partida:</label>
+          <select
+            value={matchId ?? ''}
+            onChange={(e) => onSelectMatch(Number(e.target.value))}
+            className="bg-[#090d16] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white font-semibold"
+          >
+            {matches.map((m) => (
+              <option key={m.id} value={m.id}>
+                #{m.id} — {m.map_slug.toUpperCase()} ({m.score_us}-{m.score_them} {m.result})
+              </option>
+            ))}
+          </select>
+          {compare && (
+            <span className="text-xs text-slate-400">
+              Jogador: <strong className="text-sky-300">{compare.player_name}</strong>
+            </span>
+          )}
+        </div>
+
+        <button
+          type="button"
+          disabled={analyzing || matchId === null}
+          onClick={handleRunAnalysis}
+          className="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-xs font-bold text-white transition"
+        >
+          {analyzing ? 'A analisar com Coach IA...' : '✨ Gerar Análise Coach IA'}
+        </button>
+      </div>
+
+      {error && (
+        <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-mono">
+          {error}
+        </div>
+      )}
+
+      {loading && (
+        <div className="text-xs text-slate-400 font-mono p-4">A carregar dados da partida...</div>
+      )}
+
+      {compare && (
+        <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
+          {/* Left Column: Radar Heatmap + Gap Score Pillars */}
+          <div className="xl:col-span-5 space-y-4">
+            {/* Heatmap */}
+            <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">
+                  Heatmap Real — {compare.map_slug.toUpperCase()}
+                </h3>
+                <div className="flex items-center gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setShowKills((v) => !v)}
+                    className={`px-2 py-0.5 rounded border ${
+                      showKills
+                        ? 'bg-emerald-500/20 border-emerald-500/50 text-emerald-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    Kills
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowDeaths((v) => !v)}
+                    className={`px-2 py-0.5 rounded border ${
+                      showDeaths
+                        ? 'bg-rose-500/20 border-rose-500/50 text-rose-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    Mortes
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowUtility((v) => !v)}
+                    className={`px-2 py-0.5 rounded border ${
+                      showUtility
+                        ? 'bg-sky-500/20 border-sky-500/50 text-sky-300'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    Utilitários
+                  </button>
+                </div>
+              </div>
+
+              <div className="relative aspect-square w-full rounded-lg overflow-hidden bg-[#07090e] border border-slate-800">
+                <img
+                  src={`/maps/${compare.map_slug}_radar.png`}
+                  alt={`Radar ${compare.map_slug}`}
+                  className="w-full h-full object-contain opacity-85"
+                />
+                {visiblePoints.map((pt) => {
+                  const color =
+                    pt.event_type === 'KILL'
+                      ? 'bg-emerald-400 border-emerald-950'
+                      : pt.event_type === 'DEATH'
+                        ? 'bg-rose-500 border-rose-950'
+                        : 'bg-sky-400 border-sky-950';
+                  return (
+                    <div
+                      key={pt.id}
+                      title={`R${pt.round_num} ${pt.event_type} • ${pt.callout || 'Mapa'} • ${pt.weapon}`}
+                      className={`absolute w-2.5 h-2.5 -ml-1.25 -mt-1.25 rounded-full border ${color} opacity-85 hover:scale-150 transition`}
+                      style={{ left: `${pt.radar_x}%`, top: `${pt.radar_y}%` }}
+                    />
+                  );
+                })}
+              </div>
+              <p className="text-[11px] text-slate-500">
+                {visiblePoints.length} eventos X/Y visíveis no radar (passa o rato para ver ronda e callout).
+              </p>
+            </div>
+
+            {/* 5 Pillars Gap Score */}
+            <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <h3 className="text-sm font-bold text-white">Gap Score vs. Pros</h3>
+                <span className="text-xl font-black font-mono text-sky-400">
+                  {compare.overall_gap_score}/100
+                </span>
+              </div>
+              <div className="space-y-2.5">
+                {compare.pillars.map((pil) => (
+                  <div key={pil.pillar} className="space-y-1">
+                    <div className="flex justify-between text-xs">
+                      <span className="text-slate-300 font-medium">{pil.pillar}</span>
+                      <span className="font-mono text-slate-200">{pil.score}/100</span>
+                    </div>
+                    <div className="h-2 rounded-full bg-slate-800 overflow-hidden">
+                      <div
+                        className={`h-full rounded-full ${
+                          pil.score >= 70
+                            ? 'bg-emerald-500'
+                            : pil.score >= 50
+                              ? 'bg-amber-400'
+                              : 'bg-rose-500'
+                        }`}
+                        style={{ width: `${pil.score}%` }}
+                      />
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Right Column: AI Coach + Mistakes + Interactive Chat */}
+          <div className="xl:col-span-7 space-y-4">
+            {/* AI Coach Analysis Panel */}
+            {analysis && (
+              <div className="rounded-xl bg-[#0e131e] border border-emerald-500/30 p-4 space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-bold text-emerald-300">
+                    Relatório Coach IA ({analysis.source})
+                  </h3>
+                </div>
+                <p className="text-xs text-slate-200 leading-relaxed">{analysis.summary_pt}</p>
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+                  <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 space-y-1.5">
+                    <p className="font-bold text-emerald-300">O que fizeste bem</p>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                      {analysis.what_you_did_well.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <div className="rounded-lg bg-amber-500/10 border border-amber-500/20 p-3 space-y-1.5">
+                    <p className="font-bold text-amber-300">O que os Pros fazem diferente</p>
+                    <ul className="list-disc pl-4 space-y-1 text-slate-200">
+                      {analysis.pro_comparison_insights.map((item, idx) => (
+                        <li key={idx}>{item}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                {analysis.top_critical_mistakes.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-bold text-rose-300">Top Erros Críticos</p>
+                    <div className="space-y-1.5">
+                      {analysis.top_critical_mistakes.map((m, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5 text-xs space-y-0.5"
+                        >
+                          <div className="font-bold text-white">
+                            Ronda {m.round} • {m.callout}
+                          </div>
+                          <p className="text-rose-300">{m.issue_pt}</p>
+                          <p className="text-emerald-300">Correção: {m.fix_pt}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {analysis.training_plan.length > 0 && (
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-bold text-sky-300">Plano de Treino Recomendado</p>
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+                      {analysis.training_plan.map((t, idx) => (
+                        <div
+                          key={idx}
+                          className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5 text-xs"
+                        >
+                          <div className="font-bold text-sky-300">
+                            {t.focus} ({t.duration_min}m)
+                          </div>
+                          <p className="text-slate-300 mt-1">{t.drill}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Round-by-Round Mistakes */}
+            <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-bold text-white">
+                  Erros Detetados Ronda a Ronda ({filteredMistakes.length})
+                </h3>
+                <div className="flex gap-1 text-[11px]">
+                  {(['ALL', 'HIGH', 'MEDIUM', 'LOW'] as const).map((sev) => (
+                    <button
+                      key={sev}
+                      type="button"
+                      onClick={() => setSeverityFilter(sev)}
+                      className={`px-2 py-0.5 rounded font-semibold border ${
+                        severityFilter === sev
+                          ? 'bg-sky-600 text-white border-sky-500'
+                          : 'bg-slate-900 text-slate-400 border-slate-700'
+                      }`}
+                    >
+                      {sev}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {filteredMistakes.length === 0 ? (
+                <p className="text-xs text-slate-500 py-3">
+                  Nenhum erro registado para este filtro nesta demo.
+                </p>
+              ) : (
+                <div className="max-h-64 overflow-y-auto space-y-2 pr-1">
+                  {filteredMistakes.map((m) => (
+                    <div
+                      key={m.id}
+                      className="rounded-lg bg-[#090d16] border border-slate-800 p-2.5 text-xs flex items-start justify-between gap-3"
+                    >
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-white">R{m.round_num}</span>
+                          <span className="text-slate-400">{m.side}</span>
+                          {m.callout && (
+                            <span className="text-sky-300 font-semibold">{m.callout}</span>
+                          )}
+                          <span className="text-[10px] font-mono text-slate-500">
+                            {m.mistake_type}
+                          </span>
+                        </div>
+                        <p className="text-slate-300">{m.description_pt}</p>
+                      </div>
+                      <span
+                        className={`px-2 py-0.5 rounded text-[10px] font-bold shrink-0 ${
+                          m.severity === 'HIGH'
+                            ? 'bg-rose-500/20 text-rose-300'
+                            : m.severity === 'MEDIUM'
+                              ? 'bg-amber-500/20 text-amber-300'
+                              : 'bg-slate-700 text-slate-300'
+                        }`}
+                      >
+                        {m.severity}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Interactive Demo Chat */}
+            <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
+              <h3 className="text-sm font-bold text-white">Chat Interativo sobre esta Demo</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'Quais foram os meus maiores erros?',
+                  'Como esteve o meu uso de utilitários vs Pros?',
+                  'Em que zona morri mais vezes?',
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    onClick={() => handleSendChat(q)}
+                    className="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700 text-[11px] text-slate-300 transition"
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+
+              {chatMessages.length > 0 && (
+                <div className="max-h-56 overflow-y-auto space-y-2 rounded-lg bg-[#090d16] border border-slate-800 p-3">
+                  {chatMessages.map((msg, idx) => (
+                    <div
+                      key={idx}
+                      className={`text-xs ${
+                        msg.role === 'user' ? 'text-sky-300 font-semibold' : 'text-slate-200'
+                      }`}
+                    >
+                      <span className="uppercase text-[10px] text-slate-500 mr-1.5">
+                        {msg.role === 'user' ? 'Tu:' : 'Coach IA:'}
+                      </span>
+                      {msg.text}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  handleSendChat();
+                }}
+                className="flex gap-2"
+              >
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  placeholder="Pergunta algo sobre esta partida (ex: Por que perdi o round 7?)"
+                  className="flex-1 bg-[#090d16] border border-slate-700 rounded-lg px-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+                />
+                <button
+                  type="submit"
+                  disabled={chatLoading}
+                  className="px-4 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-xs font-bold text-white transition"
+                >
+                  {chatLoading ? '...' : 'Perguntar'}
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
