@@ -3,6 +3,7 @@ import json
 import sqlite3
 from typing import Any
 
+from app.analytics.pro_utilities import list_pro_real_utilities
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
 from app.services.ai_provider import _call_llm_json
@@ -145,52 +146,48 @@ def _build_round_grounded_scenario(
         }
     ]
 
-    # Pick realistic utility targets from YOU's position toward nearest enemy in that round
+    # Select REAL Pro utilities from pro_real_utilities (or curated anchor) near YOU's position/callout
     mid_you = you_kfs[min(len(you_kfs) - 1, max(0, len(you_kfs) // 2))]
-    target_enemy = None
-    if enemy_kfs:
-        best_dist = 999999.0
-        for ek in enemy_kfs:
-            ep = ek[min(len(ek) - 1, max(0, len(ek) // 2))]
-            d2 = (ep["x"] - mid_you["x"]) ** 2 + (ep["y"] - mid_you["y"]) ** 2
-            if d2 < best_dist:
-                best_dist = d2
-                target_enemy = ep
+    callout_lower = callout.lower().strip()
+    utilities: list[dict[str, Any]] = []
 
-    tx = target_enemy["x"] if target_enemy else _clamp_xy(mid_you["x"] + 8.0)
-    ty = target_enemy["y"] if target_enemy else _clamp_xy(mid_you["y"] - 8.0)
-    smoke_x = _clamp_xy((mid_you["x"] + tx) * 0.52)
-    smoke_y = _clamp_xy((mid_you["y"] + ty) * 0.52)
-    flash_x = _clamp_xy(mid_you["x"] + (tx - mid_you["x"]) * 0.68)
-    flash_y = _clamp_xy(mid_you["y"] + (ty - mid_you["y"]) * 0.68)
+    for utype, throw_t, dur_t in (("SMOKE", 1.2, 13.0), ("FLASH", 2.8, 2.0), ("MOLOTOV", 4.0, 7.0)):
+        candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=25)
+        if not candidates:
+            continue
+        def _score_util(u: dict[str, Any]) -> float:
+            d_from = ((float(u["from_x"]) - mid_you["x"]) ** 2 + (float(u["from_y"]) - mid_you["y"]) ** 2) ** 0.5
+            callout_bonus = -25.0 if (callout_lower and callout_lower in str(u.get("callout_to", "")).lower()) else 0.0
+            usage_bonus = -min(12.0, float(u.get("usage_count", 1)) * 2.0)
+            return d_from + callout_bonus + usage_bonus
 
-    sup_kf = teammate_kfs[0][min(len(teammate_kfs[0]) - 1, 1)] if teammate_kfs else mid_you
-    utilities = [
-        {
-            "type": "SMOKE",
-            "thrower_label": "Tu" if you_side == "CT" else "Suporte",
-            "from_x": mid_you["x"],
-            "from_y": mid_you["y"],
-            "to_x": smoke_x,
-            "to_y": smoke_y,
-            "throw_sec": 1.2,
-            "detonate_sec": 2.8,
-            "duration_sec": 12.0,
-            "note_pt": f"Smoke para cortar linha de visão ({callout or 'zona de contacto'})",
-        },
-        {
-            "type": "FLASH",
-            "thrower_label": "Suporte",
-            "from_x": sup_kf["x"],
-            "from_y": sup_kf["y"],
-            "to_x": flash_x,
-            "to_y": flash_y,
-            "throw_sec": max(1.5, round(mid_you["t"] * 0.7, 1)),
-            "detonate_sec": max(2.7, round(mid_you["t"] * 0.7 + 1.2, 1)),
-            "duration_sec": 2.0,
-            "note_pt": "Pop-flash de suporte antes do duelo",
-        },
-    ]
+        best = min(candidates, key=_score_util)
+        c_from = best.get("callout_from") or "Posição Pro"
+        c_to = best.get("callout_to") or callout or "Choke Point"
+        uses = int(best.get("usage_count") or 1)
+        utilities.append(
+            {
+                "type": utype,
+                "thrower_label": "Tu" if utype != "FLASH" else "Suporte",
+                "throw_type": best.get("throw_type") or "Pro Demo",
+                "callout_from": c_from,
+                "callout_to": c_to,
+                "from_x": _clamp_xy(float(best["from_x"])),
+                "from_y": _clamp_xy(float(best["from_y"])),
+                "to_x": _clamp_xy(float(best["to_x"])),
+                "to_y": _clamp_xy(float(best["to_y"])),
+                "throw_sec": throw_t,
+                "detonate_sec": round(throw_t + 1.6, 1),
+                "duration_sec": dur_t,
+                "note_pt": f"{utype.title()} Pro: {c_from} → {c_to} ({uses}x em demos Pro)",
+            }
+        )
+
+    # Fallback to curated real tactical anchor utilities if no Pro utilities extracted yet for this map/side
+    if not utilities:
+        anchor = find_best_tactic_anchor(map_slug, callout=callout, hint_text=improvement_text)
+        if anchor and anchor.get("utilities"):
+            utilities = list(anchor["utilities"])
 
     return {
         "side": you_side,
