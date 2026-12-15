@@ -81,24 +81,28 @@ def _build_round_grounded_scenario(
         (p for p in by_player if p.lower() == resolved_player.lower()),
         next(iter(by_player)),
     )
-    you_frames = [f for f in by_player[you_key] if f["is_alive"]] or by_player[you_key]
-    you_side = str(you_frames[0]["side"]) if you_frames else "CT"
+    you_frames_all = [f for f in by_player[you_key] if f["is_alive"]] or by_player[you_key]
+    you_side = str(you_frames_all[0]["side"]) if you_frames_all else "CT"
     if you_side not in ("CT", "TR"):
         you_side = "CT"
 
-    duration_sec = round(min(18.0, max(8.0, float(you_frames[-1]["t_sec"]))), 1)
+    # Keep the window up to YOU's real survival (max 24s) so keyframes stay dense and 100% on the floor
+    max_window_t = min(24.0, max(8.0, float(you_frames_all[-1]["t_sec"])))
+    you_frames = [f for f in you_frames_all if float(f["t_sec"]) <= max_window_t] or you_frames_all[:2]
 
-    # Sample ~8 keyframes per player from real walkable positions
+    # Sample DENSELY (every 0.5s-1.0s, NEVER // 8!) so players follow every corner and NEVER clip walls!
     def _sample_kf(flist: list[dict[str, Any]], is_you: bool = False) -> list[dict[str, Any]]:
-        alive_only = [f for f in flist if f["is_alive"]] or flist
-        if is_you and len(alive_only) >= 4:
-            # Keep approach up to ~65% before fatal dry-peek; corrected post-utility movement is appended below
-            safe_cut = max(2, int(len(alive_only) * 0.65))
-            alive_only = alive_only[:safe_cut]
-        step = max(1, len(alive_only) // 8)
-        sampled = alive_only[::step]
-        if alive_only[-1] not in sampled:
-            sampled.append(alive_only[-1])
+        windowed = [f for f in flist if f["is_alive"] and float(f["t_sec"]) <= max_window_t]
+        if not windowed:
+            windowed = [f for f in flist if float(f["t_sec"]) <= max_window_t] or flist[:2]
+        if is_you and len(windowed) >= 5:
+            # Stop right before the fatal dry-peek (~75% of walked frames)
+            safe_cut = max(3, int(len(windowed) * 0.75))
+            windowed = windowed[:safe_cut]
+        step = 1 if len(windowed) <= 36 else 2
+        sampled = windowed[::step]
+        if windowed[-1] not in sampled:
+            sampled.append(windowed[-1])
         return [
             {
                 "t": round(float(f["t_sec"]), 2),
@@ -119,8 +123,6 @@ def _build_round_grounded_scenario(
         }
     ]
 
-    teammate_kfs: list[list[dict[str, Any]]] = []
-    enemy_kfs: list[list[dict[str, Any]]] = []
     idx = 0
     for pname, flist in by_player.items():
         if pname == you_key:
@@ -136,73 +138,39 @@ def _build_round_grounded_scenario(
                 "keyframes": kfs,
             }
         )
-        if role == "TEAMMATE":
-            teammate_kfs.append(kfs)
-        else:
-            enemy_kfs.append(kfs)
         idx += 1
 
-    # Dynamic corrected movement for YOU (100% wall-safe!):
-    # 1) Hold ~1.2s before the fatal peek,
-    # 2) Follow a NEARBY teammate (<14% radar) if in the same corridor, else step back along YOU's own walked frames.
+    # 100% Wall-Safe corrected movement for YOU:
+    # Step back strictly along YOU's OWN recorded walkable frames (never teleport/offset to another player!).
     you_kfs = players[0]["keyframes"]
     if you_kfs:
         last_you = you_kfs[-1]
-        hold_t = round(float(last_you["t"]) + 1.2, 2)
+        hold_t = round(float(last_you["t"]) + 0.8, 2)
         you_kfs.append({**last_you, "t": hold_t})
+        correction_mode = "reposition"
 
-        nearby_mate_kfs: list[dict[str, Any]] | None = None
-        best_mate_dist = 14.0  # Must be in the same corridor/area so we never cross a wall!
-        for mkfs in teammate_kfs:
-            after = [k for k in mkfs if float(k["t"]) > hold_t]
-            before = [k for k in mkfs if float(k["t"]) <= hold_t]
-            if not after or not before:
-                continue
-            ref = before[-1]
-            d = ((float(ref["x"]) - float(last_you["x"])) ** 2 + (float(ref["y"]) - float(last_you["y"])) ** 2) ** 0.5
-            if d < best_mate_dist:
-                best_mate_dist = d
-                nearby_mate_kfs = after
-
-        correction_mode = "hold"
-        if nearby_mate_kfs:
-            correction_mode = "trade"
-            for step_k in nearby_mate_kfs[:3]:
-                you_kfs.append(
-                    {
-                        "t": round(float(step_k["t"]), 2),
-                        "x": _clamp_xy(float(step_k["x"]) - 1.2),
-                        "y": _clamp_xy(float(step_k["y"]) - 1.2),
-                        "yaw": float(step_k.get("yaw", last_you["yaw"])),
-                        "alive": True,
-                    }
-                )
-        elif len(you_frames) >= 4:
-            correction_mode = "reposition"
-            # Walk back 2 steps along YOU's own exact walked frames (guaranteed wall-free!)
-            safe_cut = max(2, int(len(you_frames) * 0.65))
-            step_back_indices = [max(0, safe_cut - 2), max(0, safe_cut - 4)]
-            t_cursor = hold_t
-            for idx_b in step_back_indices:
-                rf = you_frames[idx_b]
-                t_cursor = round(t_cursor + 1.4, 2)
-                you_kfs.append(
-                    {
-                        "t": t_cursor,
-                        "x": _clamp_xy(float(rf["radar_x"])),
-                        "y": _clamp_xy(float(rf["radar_y"])),
-                        "yaw": round(float(rf["yaw"]), 1),
-                        "alive": True,
-                    }
-                )
-        # End right when YOU's corrected action finishes (no idle standing around!)
-        duration_sec = round(min(18.0, max(5.0, float(you_kfs[-1]["t"]) + 0.3)), 1)
+        # Walk back smoothly frame-by-frame along YOU's own exact recorded frames (mathematically impossible to cross a wall!)
+        back_frames = list(reversed(you_kfs[:-2]))[:4]
+        t_cursor = hold_t
+        for bf in back_frames:
+            t_cursor = round(t_cursor + 0.6, 2)
+            you_kfs.append(
+                {
+                    "t": t_cursor,
+                    "x": bf["x"],
+                    "y": bf["y"],
+                    "yaw": bf["yaw"],
+                    "alive": True,
+                }
+            )
+        duration_sec = round(min(26.0, max(5.0, float(you_kfs[-1]["t"]))), 1)
     else:
         hold_t = 2.0
         correction_mode = "reposition"
+        duration_sec = 8.0
 
-    # Build safe recommended route along YOU's corrected walkable path
-    route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs[:6]]
+    # Build safe recommended route along YOU's dense walkable path
+    route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs]
     if len(route_pts) < 2:
         route_pts.append({"x": _clamp_xy(route_pts[0]["x"] + 2.0), "y": route_pts[0]["y"]})
 
@@ -281,6 +249,7 @@ async def generate_match_simulation(
     )
 
     # 2. Fallback to curated tactical anchor if no round_player_frames exist for that round
+    has_real_frames = base_sim is not None
     if base_sim is None:
         anchor = find_best_tactic_anchor(map_slug, callout=req.callout, hint_text=req.improvement_text)
         base_sim = anchor or {
@@ -329,8 +298,8 @@ async def generate_match_simulation(
         duration_sec=float(base_sim.get("duration_sec", 12.0)),
     )
     utilities_list = list(util_plan["utilities"])
-    # Fallback to curated anchor utilities ONLY if not ECO and no Pro utilities were available
-    if not utilities_list and resolved_gear["budget_tier"] != "ECO" and not util_plan["audit"].get("had_smoke"):
+    # Fallback to curated anchor utilities ONLY when NO real round frames exist (synthetic anchor mode) and not ECO
+    if not utilities_list and not has_real_frames and resolved_gear["budget_tier"] != "ECO" and not util_plan["audit"].get("had_smoke"):
         anchor = find_best_tactic_anchor(map_slug, callout=req.callout, hint_text=req.improvement_text)
         if anchor and anchor.get("utilities"):
             utilities_list = list(anchor["utilities"])

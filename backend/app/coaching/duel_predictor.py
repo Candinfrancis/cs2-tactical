@@ -127,6 +127,9 @@ def generate_shot_exchanges(
         key=lambda e: ((_pos_at(e, t_contact)[0] - yx) ** 2 + (_pos_at(e, t_contact)[1] - yy) ** 2),
     )
     ex, ey = _pos_at(nearest_enemy, t_contact)
+    # Never draw bullet tracers across the entire map through walls!
+    if ((ex - yx) ** 2 + (ey - yy) ** 2) ** 0.5 > 24.0:
+        return []
 
     acc = aim_profile["accuracy_pct"]
     hs = aim_profile["hs_pct"]

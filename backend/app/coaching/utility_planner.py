@@ -182,63 +182,77 @@ def plan_tactical_utilities(
         "FLASH": (-1.5, 1.1, 2.0),
     }
 
+    max_throw_dist = {
+        "SMOKE": 48.0,
+        "MOLOTOV": 24.0,
+        "FLASH": 22.0,
+    }
+    max_origin_snap_dist = 9.0  # Actor MUST actually pass within 9% of the real Pro throw spot!
+
     callout_lower = callout.lower().strip()
     you_at_contact = _pos_at_time(you_kfs, contact_sec)
     planned: list[dict[str, Any]] = []
 
     for utype in desired_types:
         offset, flight_sec, active_dur = timing_offsets[utype]
-        throw_sec = round(max(1.0, contact_sec + offset), 1)
-        detonate_sec = round(throw_sec + flight_sec, 1)
-
-        friendly_at_det = [_pos_at_time(a.get("keyframes", []), detonate_sec) for a in friendly_actors]
-        enemy_at_det = [_pos_at_time(e.get("keyframes", []), detonate_sec) for e in enemy_actors]
-
-        candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=25)
+        candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=30)
         if not candidates:
             continue
 
-        def _score(u: dict[str, Any]) -> float:
-            ux, uy = float(u["from_x"]), float(u["from_y"])
-            tx, ty = float(u["to_x"]), float(u["to_y"])
-            best_actor_dist = min(
-                _dist(ux, uy, *_pos_at_time(a.get("keyframes", []), throw_sec))
-                for a in friendly_actors
-            )
-            callout_bonus = -25.0 if (callout_lower and callout_lower in str(u.get("callout_to", "")).lower()) else 0.0
-            usage_bonus = -min(12.0, float(u.get("usage_count", 1)) * 2.0)
-            enemy_bonus = 0.0
-            if enemy_at_det:
-                min_en = min(_dist(tx, ty, ex, ey) for ex, ey in enemy_at_det)
-                enemy_bonus = min_en * 0.25
-            return best_actor_dist + callout_bonus + usage_bonus + enemy_bonus
-
-        ranked = sorted(candidates, key=_score)
-        chosen: dict[str, Any] | None = None
-        for cand in ranked:
+        # Match ONLY Pro utilities where a friendly actor ACTUALLY stands near the real Pro throw origin!
+        valid_matches: list[tuple[float, dict[str, Any], dict[str, Any], dict[str, Any]]] = []
+        for cand in candidates:
+            px, py = float(cand["from_x"]), float(cand["from_y"])
             tx, ty = float(cand["to_x"]), float(cand["to_y"])
+            throw_dist = _dist(px, py, tx, ty)
+            if throw_dist < 3.0 or throw_dist > max_throw_dist[utype]:
+                continue
+
+            # Find closest friendly actor keyframe to the REAL Pro throw position (px, py)
+            best_actor: dict[str, Any] | None = None
+            best_kf: dict[str, Any] | None = None
+            best_d = max_origin_snap_dist
+            for actor in friendly_actors:
+                for kf in actor.get("keyframes", []):
+                    t_kf = float(kf.get("t", 0.0))
+                    if t_kf > max(contact_sec, duration_sec - 1.5):
+                        continue
+                    d = _dist(float(kf["x"]), float(kf["y"]), px, py)
+                    if d < best_d:
+                        best_d = d
+                        best_actor = actor
+                        best_kf = kf
+
+            if best_actor is None or best_kf is None:
+                continue
+
+            t_throw = round(max(1.0, float(best_kf["t"])), 1)
+            t_det = round(t_throw + flight_sec, 1)
+            friendly_at_det = [_pos_at_time(a.get("keyframes", []), t_det) for a in friendly_actors]
+            enemy_at_det = [_pos_at_time(e.get("keyframes", []), t_det) for e in enemy_actors]
+
             if utype == "FLASH" and not is_flash_safe_for_team(tx, ty, friendly_at_det, enemy_at_det):
                 continue
             if utype == "SMOKE" and not is_smoke_blocking_enemy(tx, ty, you_at_contact, enemy_at_det):
                 continue
-            chosen = cand
-            break
 
-        if chosen is None:
+            callout_bonus = -20.0 if (callout_lower and callout_lower in str(cand.get("callout_to", "")).lower()) else 0.0
+            usage_bonus = -min(10.0, float(cand.get("usage_count", 1)) * 2.0)
+            score = best_d + callout_bonus + usage_bonus
+            valid_matches.append((score, cand, best_actor, best_kf))
+
+        if not valid_matches:
             continue
 
-        # Pick the friendly actor closest to the Pro throw spot at throw_sec
-        bx, by = float(chosen["from_x"]), float(chosen["from_y"])
-        best_actor = you_actor
-        best_pos = _pos_at_time(you_kfs, throw_sec)
-        best_d = 999999.0
-        for actor in friendly_actors:
-            ax, ay = _pos_at_time(actor.get("keyframes", []), throw_sec)
-            d = _dist(ax, ay, bx, by)
-            if d < best_d:
-                best_d = d
-                best_actor = actor
-                best_pos = (ax, ay)
+        valid_matches.sort(key=lambda item: item[0])
+        _, chosen, best_actor, best_kf = valid_matches[0]
+        # Ensure Smoke throws before Flash if both exist
+        throw_sec = round(max(1.0, float(best_kf["t"])), 1)
+        if utype == "FLASH" and planned:
+            prev_smoke_t = max((float(u["throw_sec"]) for u in planned if u["type"] == "SMOKE"), default=0.0)
+            if prev_smoke_t > 0.0 and throw_sec <= prev_smoke_t:
+                throw_sec = round(prev_smoke_t + 0.8, 1)
+        detonate_sec = round(throw_sec + flight_sec, 1)
 
         c_from = chosen.get("callout_from") or "Posição Tática"
         c_to = chosen.get("callout_to") or callout or "Choke Point"
@@ -250,8 +264,8 @@ def plan_tactical_utilities(
                 "throw_type": chosen.get("throw_type") or "Pro Demo",
                 "callout_from": c_from,
                 "callout_to": c_to,
-                "from_x": round(max(4.0, min(96.0, best_pos[0])), 2),
-                "from_y": round(max(4.0, min(96.0, best_pos[1])), 2),
+                "from_x": round(max(4.0, min(96.0, float(best_kf["x"]))), 2),
+                "from_y": round(max(4.0, min(96.0, float(best_kf["y"]))), 2),
                 "to_x": round(max(4.0, min(96.0, float(chosen["to_x"]))), 2),
                 "to_y": round(max(4.0, min(96.0, float(chosen["to_y"]))), 2),
                 "throw_sec": throw_sec,
@@ -260,6 +274,9 @@ def plan_tactical_utilities(
                 "note_pt": f"{utype.title()} ({throw_sec}s): {c_from} → {c_to} ({uses}x Pro)",
             }
         )
+
+    if not planned and tier != "ECO":
+        verdict_pt = "Sem lineup Pro válido a partir da tua posição real — foca-te no posicionamento/reposition sem lançar granadas através de paredes."
 
     return {
         "utilities": planned,
