@@ -56,6 +56,7 @@ export function TacticalSimulatorModal({
   onClose,
 }: TacticalSimulatorModalProps) {
   const [mode, setMode] = useState<'ai' | 'real'>('ai');
+  const [budgetMode, setBudgetMode] = useState<'REAL' | 'ECO' | 'FORCE_BUY' | 'HALF_BUY' | 'FULL_BUY' | 'PRO'>('REAL');
   const [scenario, setScenario] = useState<SimulationScenario | null>(null);
   const [replay, setReplay] = useState<RoundReplayResponse | null>(null);
   const [loading, setLoading] = useState(true);
@@ -75,12 +76,18 @@ export function TacticalSimulatorModal({
     setCurrentTime(0);
     setPlaying(true);
 
+    const budgetOverride =
+      budgetMode === 'REAL' ? undefined : budgetMode === 'PRO' ? 'FULL_BUY' : budgetMode;
+    const weaponOverride = budgetMode === 'PRO' ? 'AK-47' : undefined;
+
     Promise.all([
       api.simulateMatchImprovement(matchId, {
         round_num: roundNum,
         callout,
         improvement_text: improvementText,
         player_name: playerName || undefined,
+        budget_override: budgetOverride,
+        weapon_override: weaponOverride,
       }),
       api.getRoundReplay(matchId, roundNum).catch(() => null),
     ])
@@ -100,7 +107,7 @@ export function TacticalSimulatorModal({
     return () => {
       active = false;
     };
-  }, [matchId, roundNum, callout, improvementText, playerName]);
+  }, [matchId, roundNum, callout, improvementText, playerName, budgetMode]);
 
   const maxDuration = useMemo(() => {
     if (mode === 'real') {
@@ -195,7 +202,39 @@ export function TacticalSimulatorModal({
             <p className="text-[11px] text-slate-400 mt-0.5 line-clamp-1">{improvementText}</p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Budget / Weapon Selector */}
+            {mode === 'ai' && (
+              <div className="inline-flex items-center rounded-lg bg-[#070a11] border border-slate-700 p-0.5 text-[10px]">
+                {(
+                  [
+                    { id: 'REAL', label: 'Real' },
+                    { id: 'ECO', label: 'ECO' },
+                    { id: 'FORCE_BUY', label: 'Force' },
+                    { id: 'HALF_BUY', label: 'Half' },
+                    { id: 'FULL_BUY', label: 'Full Buy' },
+                    { id: 'PRO', label: 'Pro Ideal' },
+                  ] as const
+                ).map((b) => (
+                  <button
+                    key={b.id}
+                    type="button"
+                    onClick={() => {
+                      setBudgetMode(b.id);
+                      setCurrentTime(0);
+                    }}
+                    className={`px-2 py-1 rounded font-bold transition ${
+                      budgetMode === b.id
+                        ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                        : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    {b.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {/* Mode Switch: AI Simulation vs Real Replay */}
             <div className="inline-flex rounded-lg bg-[#070a11] border border-slate-700 p-0.5 text-[11px]">
               <button

@@ -396,6 +396,8 @@ export const api = {
       improvement_text: string;
       improvement_key?: string;
       player_name?: string;
+      budget_override?: string;
+      weapon_override?: string;
       force_refresh?: boolean;
     }
   ) =>

@@ -101,4 +101,6 @@ class SimulateMatchRequest(BaseModel):
     improvement_text: str
     improvement_key: str = ""
     player_name: str | None = None
+    budget_override: str | None = None
+    weapon_override: str | None = None
     force_refresh: bool = False

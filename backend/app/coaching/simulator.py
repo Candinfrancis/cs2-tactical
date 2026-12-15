@@ -4,6 +4,7 @@ import sqlite3
 from typing import Any
 
 from app.analytics.pro_utilities import list_pro_real_utilities
+from app.analytics.round_economy import get_round_economy_context
 from app.coaching.duel_predictor import (
     compute_win_prediction,
     generate_shot_exchanges,
@@ -11,6 +12,7 @@ from app.coaching.duel_predictor import (
 )
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
+from app.coaching.weapon_profiles import resolve_simulation_weapon_and_budget
 from app.services.ai_provider import _call_llm_json
 from app.tactical.radar import get_utility_radii_pct
 
@@ -30,9 +32,12 @@ Devolve EXCLUSIVAMENTE um JSON válido em PT-PT com texto tático (SEM coordenad
 
 
 def _make_key(req: SimulateMatchRequest) -> str:
+    suffix = ""
+    if req.budget_override or req.weapon_override:
+        suffix = f"|{(req.budget_override or '').strip().upper()}|{(req.weapon_override or '').strip().lower()}"
     if req.improvement_key.strip():
-        return req.improvement_key.strip()[:64]
-    raw = f"{req.round_num}|{req.callout.strip().lower()}|{req.improvement_text.strip().lower()}"
+        return f"{req.improvement_key.strip()[:48]}{suffix}"[:64]
+    raw = f"{req.round_num}|{req.callout.strip().lower()}|{req.improvement_text.strip().lower()}{suffix}"
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
@@ -352,16 +357,29 @@ async def generate_match_simulation(
 
     aim_profile = load_player_aim_profile(conn, match_id, resolved_player)
     has_teammate = any(p.get("role") == "TEAMMATE" for p in players_list)
+    econ_ctx = get_round_economy_context(conn, match_id, resolved_player, round_num=req.round_num)
+    round_econ = econ_ctx["rounds"][0] if econ_ctx.get("rounds") else {}
+    resolved_gear = resolve_simulation_weapon_and_budget(
+        real_weapon=round_econ.get("primary_weapon"),
+        real_budget=round_econ.get("budget_tier"),
+        side=str(base_sim.get("side", "CT")),
+        budget_override=req.budget_override,
+        weapon_override=req.weapon_override,
+    )
     win_pred = compute_win_prediction(
         aim_profile=aim_profile,
         utilities=utilities_list,
         has_teammate_support=has_teammate,
+        weapon_used=resolved_gear["weapon_used"],
+        budget_tier=resolved_gear["budget_tier"],
+        weapon_bonus_pct=resolved_gear["weapon_bonus_pct"],
     )
     shot_exchanges = generate_shot_exchanges(
         players=players_list,
         utilities=utilities_list,
         aim_profile=aim_profile,
         duration_sec=final_duration,
+        weapon_used=resolved_gear["weapon_used"],
     )
 
     scenario = SimulationScenario.model_validate(
