@@ -350,6 +350,43 @@ def _m012_round_economy_and_pro_patterns(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m013_player_aim_mechanics(conn: sqlite3.Connection) -> None:
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS player_aim_mechanics (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            match_id INTEGER NOT NULL,
+            player_name TEXT NOT NULL,
+            avg_ttd_ms REAL NOT NULL DEFAULT 0.0,
+            avg_crosshair_error_deg REAL NOT NULL DEFAULT 0.0,
+            counter_strafe_pct REAL NOT NULL DEFAULT 0.0,
+            moving_shots_pct REAL NOT NULL DEFAULT 0.0,
+            avg_teammate_spacing_units REAL NOT NULL DEFAULT 0.0,
+            isolated_peeks_count INTEGER NOT NULL DEFAULT 0,
+            tradable_deaths_count INTEGER NOT NULL DEFAULT 0,
+            sample_duels INTEGER NOT NULL DEFAULT 0,
+            updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE(match_id, player_name),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        CREATE INDEX IF NOT EXISTS idx_aim_mech_match_player
+            ON player_aim_mechanics(match_id, player_name);
+        """
+    )
+    existing_cols = {
+        row[1] for row in conn.execute("PRAGMA table_info(pro_benchmarks_v2)").fetchall()
+    }
+    for col, default in (
+        ("avg_ttd_ms", 265.0),
+        ("avg_crosshair_error_deg", 6.5),
+        ("avg_counter_strafe_pct", 86.0),
+    ):
+        if col not in existing_cols:
+            conn.execute(
+                f"ALTER TABLE pro_benchmarks_v2 ADD COLUMN {col} REAL NOT NULL DEFAULT {default}"
+            )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -363,6 +400,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (10, "010_round_frames_and_simulations", _m010_round_frames_and_simulations),
     (11, "011_pro_real_utilities", _m011_pro_real_utilities),
     (12, "012_round_economy_and_pro_patterns", _m012_round_economy_and_pro_patterns),
+    (13, "013_player_aim_mechanics", _m013_player_aim_mechanics),
 ]
 
 

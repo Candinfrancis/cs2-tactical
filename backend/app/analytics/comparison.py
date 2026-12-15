@@ -127,8 +127,21 @@ def compare_match_to_pro(
         "avg_flash_assists": round(
             sum(float(b["avg_flash_assists"]) for b in benchmarks) / n_b, 2
         ),
+        "avg_ttd_ms": round(
+            sum(float(b.get("avg_ttd_ms") or 265.0) for b in benchmarks) / n_b, 1
+        ),
+        "avg_crosshair_error_deg": round(
+            sum(float(b.get("avg_crosshair_error_deg") or 6.5) for b in benchmarks) / n_b, 1
+        ),
+        "avg_counter_strafe_pct": round(
+            sum(float(b.get("avg_counter_strafe_pct") or 86.0) for b in benchmarks) / n_b, 1
+        ),
         "sample_demos": sum(int(b.get("sample_demos") or 0) for b in benchmarks),
     }
+
+    from app.analytics.aim_mechanics import get_player_aim_mechanics
+
+    aim_mech = get_player_aim_mechanics(conn, match_id, target_name)
 
     player_metrics = {
         "adr": round(adr, 2),
@@ -151,6 +164,13 @@ def compare_match_to_pro(
         "accuracy_pct": round(accuracy_pct, 1),
         "spray_shots": spray_shots,
         "spray_accuracy_pct": round(spray_accuracy_pct, 1),
+        "avg_ttd_ms": aim_mech["avg_ttd_ms"],
+        "avg_crosshair_error_deg": aim_mech["avg_crosshair_error_deg"],
+        "counter_strafe_pct": aim_mech["counter_strafe_pct"],
+        "moving_shots_pct": aim_mech["moving_shots_pct"],
+        "avg_teammate_spacing_units": aim_mech["avg_teammate_spacing_units"],
+        "isolated_peeks_count": aim_mech["isolated_peeks_count"],
+        "tradable_deaths_count": aim_mech["tradable_deaths_count"],
     }
 
     deltas = {

@@ -263,6 +263,13 @@ export interface MatchCompareResponse {
     accuracy_pct?: number;
     spray_shots?: number;
     spray_accuracy_pct?: number;
+    avg_ttd_ms?: number;
+    avg_crosshair_error_deg?: number;
+    counter_strafe_pct?: number;
+    moving_shots_pct?: number;
+    avg_teammate_spacing_units?: number;
+    isolated_peeks_count?: number;
+    tradable_deaths_count?: number;
   };
   pro_metrics: {
     avg_adr: number;
@@ -272,6 +279,9 @@ export interface MatchCompareResponse {
     avg_trade_pct: number;
     avg_util_per_round: number;
     avg_flash_assists: number;
+    avg_ttd_ms?: number;
+    avg_crosshair_error_deg?: number;
+    avg_counter_strafe_pct?: number;
     sample_demos: number;
   };
   deltas: Record<string, number>;

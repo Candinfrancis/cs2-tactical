@@ -484,6 +484,30 @@ export function MatchDetailCoach({
                     sub: `Pro: ${compare.pro_metrics.avg_flash_assists}`,
                     accent: 'text-yellow-300',
                   },
+                  {
+                    label: 'Time-to-Damage',
+                    value: compare.player_metrics.avg_ttd_ms ? `${compare.player_metrics.avg_ttd_ms} ms` : '—',
+                    sub: `Pro: ${compare.pro_metrics.avg_ttd_ms ?? 265} ms`,
+                    accent: 'text-indigo-300',
+                  },
+                  {
+                    label: 'Crosshair Error',
+                    value: compare.player_metrics.avg_crosshair_error_deg ? `${compare.player_metrics.avg_crosshair_error_deg}°` : '—',
+                    sub: `Pro: ${compare.pro_metrics.avg_crosshair_error_deg ?? 6.5}°`,
+                    accent: 'text-fuchsia-300',
+                  },
+                  {
+                    label: 'Counter-Strafe',
+                    value: compare.player_metrics.counter_strafe_pct ? `${compare.player_metrics.counter_strafe_pct}%` : '—',
+                    sub: `Em movimento: ${compare.player_metrics.moving_shots_pct ?? 0}% (Pro ${compare.pro_metrics.avg_counter_strafe_pct ?? 86}%)`,
+                    accent: 'text-teal-300',
+                  },
+                  {
+                    label: 'Spacing Equipa',
+                    value: compare.player_metrics.avg_teammate_spacing_units ? `${Math.round(compare.player_metrics.avg_teammate_spacing_units)}u` : '—',
+                    sub: `${compare.player_metrics.isolated_peeks_count ?? 0} peeks isolados`,
+                    accent: 'text-orange-300',
+                  },
                 ].map((stat) => (
                   <div
                     key={stat.label}

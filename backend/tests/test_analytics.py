@@ -577,3 +577,62 @@ def test_trades_clutches_utility_and_history_analytics(
         h_res = client.get("/api/analytics/history", params={"player_name": "XGundiX"})
         assert h_res.status_code == 200
         assert h_res.json()["matches_count"] == 1
+
+
+def test_aim_mechanics_crosshair_ttd_and_counter_strafe(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.analytics.aim_mechanics import (
+        compute_counter_strafe_stats,
+        compute_crosshair_error_deg,
+        estimate_ttd_ms,
+        get_player_aim_mechanics,
+        persist_aim_mechanics,
+    )
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.config import settings
+    from app.db import get_db, init_db
+    from app.seed import seed_database
+
+    db_path = tmp_path / "aim_mech.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    init_db(db_path)
+    seed_database(db_path)
+
+    # Perfect horizontal alignment along +X axis (yaw=0, pitch=0)
+    assert compute_crosshair_error_deg(0.0, 0.0, 0.0, 0.0, 0.0, 500.0, 0.0, 0.0) == 0.0
+    # 45 deg off in yaw
+    err_45 = compute_crosshair_error_deg(0.0, 0.0, 0.0, 0.0, 0.0, 500.0, 500.0, 0.0)
+    assert 44.0 <= err_45 <= 46.0
+
+    cs_pct, moving_pct = compute_counter_strafe_stats([10.0, 20.0, 30.0, 180.0])
+    assert cs_pct == 75.0
+    assert moving_pct == 25.0
+
+    assert estimate_ttd_ms(100, 116, tickrate=64) == 250.0
+
+    demo = NormalizedDemo(
+        match_id="aim-mech-test",
+        map_slug="mirage",
+        demo_path="aim_mech.dem",
+        players=[NormalizedPlayer(steamid="s1", name="XGundiX", team="TR")],
+        rounds=[NormalizedRound(round_num=1, winner_side="TR")],
+    )
+    with get_db(db_path) as conn:
+        mid = persist_normalized_demo(conn, demo, target_player_name="XGundiX")
+        persist_aim_mechanics(
+            conn,
+            mid,
+            {
+                "XGundiX": {
+                    "avg_ttd_ms": 245.5,
+                    "avg_crosshair_error_deg": 4.2,
+                    "counter_strafe_pct": 88.0,
+                    "moving_shots_pct": 12.0,
+                    "sample_duels": 18,
+                }
+            },
+        )
+        loaded = get_player_aim_mechanics(conn, mid, "XGundiX")
+        assert loaded["avg_ttd_ms"] == 245.5
+        assert loaded["avg_crosshair_error_deg"] == 4.2
+        assert loaded["counter_strafe_pct"] == 88.0

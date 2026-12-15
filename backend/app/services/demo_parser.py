@@ -230,6 +230,14 @@ def _parse_decompressed_demo(
             persist_round_frames(conn, match_id, frames)
         except Exception:
             pass
+        try:
+            from app.analytics.aim_mechanics import extract_aim_mechanics_from_demo, persist_aim_mechanics
+
+            mech = extract_aim_mechanics_from_demo(demo_path)
+            if mech:
+                persist_aim_mechanics(conn, match_id, mech)
+        except Exception:
+            pass
 
         # Also update utility_efficiency for the map
         conn.execute(

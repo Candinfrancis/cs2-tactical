@@ -37,7 +37,21 @@ def _build_categories(dossier: dict[str, Any]) -> list[dict[str, str]]:
     hs_delta = float(deltas["hs_pct"]["delta"])
     acc = float(aim.get("accuracy_pct", 0.0))
     spray = float(aim.get("spray_accuracy_pct", 0.0))
-    mira_status = "BOM" if (hs_delta >= -3.0 and acc >= 18.0) else ("MELHORAR" if hs_delta >= -12.0 else "CRÍTICO")
+    moving_pct = float(aim.get("moving_shots_pct", 0.0))
+    ch_err = float(aim.get("avg_crosshair_error_deg", 0.0))
+    ttd_ms = float(aim.get("avg_ttd_ms", 0.0))
+    if moving_pct >= 28.0:
+        mira_status = "CRÍTICO" if hs_delta < -5.0 else "MELHORAR"
+    else:
+        mira_status = "BOM" if (hs_delta >= -3.0 and acc >= 18.0) else ("MELHORAR" if hs_delta >= -12.0 else "CRÍTICO")
+    mira_extra = f" | Counter-strafe falhado em {moving_pct}% dos tiros." if moving_pct >= 20.0 else ""
+    if ch_err > 0:
+        mira_extra += f" Crosshair Error: {ch_err}° | TTD: {ttd_ms}ms."
+    mira_tip = (
+        "Para antes de disparar (counter-strafe A/D) antes do 1º tiro de rifle."
+        if moving_pct >= 25.0
+        else "Treina counter-strafe e controlo dos primeiros 8 tiros de AK/M4 em DM."
+    )
 
     eco_rounds = [r for r in econ_rounds if r.get("budget_tier") == "ECO"]
     force_rounds = [r for r in econ_rounds if r.get("budget_tier") == "FORCE_BUY"]
@@ -56,8 +70,8 @@ def _build_categories(dossier: dict[str, Any]) -> list[dict[str, str]]:
         {
             "name": "Mira & Spray",
             "status": mira_status,
-            "summary_pt": f"HS {deltas['hs_pct']['you']}% (Pro {deltas['hs_pct']['pro']}%), Precisão {acc}% e Spray {spray}%.",
-            "tip_pt": "Treina counter-strafe e controlo dos primeiros 8 tiros de AK/M4 em DM.",
+            "summary_pt": f"HS {deltas['hs_pct']['you']}% (Pro {deltas['hs_pct']['pro']}%), Precisão {acc}% e Spray {spray}%.{mira_extra}",
+            "tip_pt": mira_tip,
         },
         {
             "name": "Economia & Compras",
