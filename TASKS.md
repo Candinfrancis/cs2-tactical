@@ -122,3 +122,6 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase N — Comparação de Posições Pro por Mapa, Lado & Momento
 - **PROPOS-01..03:** Migração v15 (`pro_position_anchors`), agregador em `pro_positions.py` (estrito por `map_slug`, `side` CT/TR e `time_bucket`), integração no `demo_parser.py`, `dossier.py` e `simulator.py` + testes (`52 passed`) — `COMPLETED`
+
+## Phase O — Foco Interativo em Kills & Mortes no Heatmap
+- **DUEL-01..06:** Endpoint `/duel-focus` (`duel_focus.py`, trajetórias 5–10s de YOU + até 2 inimigos/colega na zona, avaliação da jogada e dica de trade), clique nos pontos do Heatmap (`MatchDetailCoach.tsx`, seletor `5s/8s/10s`, setas de caminho) e testes (`53 passed`) — `COMPLETED`

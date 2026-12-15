@@ -4,6 +4,7 @@ import { TacticalSimulatorModal } from './TacticalSimulatorModal';
 import type {
   DemoEventXY,
   DemoMistake,
+  DuelFocusResponse,
   MatchAnalysisResponse,
   MatchCompareResponse,
 } from '../types';
@@ -83,6 +84,7 @@ export function MatchDetailCoach({
 
   useEffect(() => {
     setMatchPlayerOverride(null);
+    setDuelFocus(null);
   }, [matchId]);
 
   useEffect(() => {
@@ -133,6 +135,22 @@ export function MatchDetailCoach({
 
   const [fbComment, setFbComment] = useState('');
   const [fbStatus, setFbStatus] = useState<string | null>(null);
+  const [duelFocus, setDuelFocus] = useState<DuelFocusResponse | null>(null);
+  const [duelWindowSec, setDuelWindowSec] = useState<5 | 8 | 10>(8);
+  const [duelLoading, setDuelLoading] = useState(false);
+
+  const handleOpenDuelFocus = async (eventId: number, winSec: 5 | 8 | 10 = duelWindowSec) => {
+    if (matchId === null) return;
+    setDuelLoading(true);
+    try {
+      const res = await api.getMatchDuelFocus(matchId, eventId, winSec);
+      setDuelFocus(res);
+    } catch {
+      // ignore
+    } finally {
+      setDuelLoading(false);
+    }
+  };
   const [learnedRules, setLearnedRules] = useState<
     Array<{ id: number; rating: number; comment_pt: string; map_slug: string; target_type: string }>
   >([]);
@@ -401,32 +419,165 @@ export function MatchDetailCoach({
                   alt={`Radar ${compare.map_slug}`}
                   className="w-full h-full object-contain opacity-85"
                 />
-                {visiblePoints.map((pt) => {
-                  const color =
-                    pt.event_type === 'KILL'
-                      ? 'bg-emerald-400 border-emerald-950'
-                      : pt.event_type === 'DEATH'
-                        ? 'bg-rose-500 border-rose-950'
-                        : pt.event_type === 'SMOKE'
-                          ? 'bg-slate-200 border-slate-900'
-                          : pt.event_type === 'MOLOTOV'
-                            ? 'bg-orange-400 border-orange-950'
-                            : pt.event_type === 'FLASH'
-                              ? 'bg-yellow-300 border-yellow-950'
-                              : 'bg-purple-400 border-purple-950';
-                  return (
-                    <div
-                      key={pt.id}
-                      title={`R${pt.round_num} ${pt.event_type} • ${pt.callout || 'Mapa'} • ${pt.weapon || pt.player_name}`}
-                      className={`absolute w-2.5 h-2.5 -ml-1.25 -mt-1.25 rounded-full border ${color} opacity-85 hover:scale-150 transition`}
-                      style={{ left: `${pt.radar_x}%`, top: `${pt.radar_y}%` }}
-                    />
-                  );
-                })}
+                {!duelFocus &&
+                  visiblePoints.map((pt) => {
+                    const color =
+                      pt.event_type === 'KILL'
+                        ? 'bg-emerald-400 border-emerald-950'
+                        : pt.event_type === 'DEATH'
+                          ? 'bg-rose-500 border-rose-950'
+                          : pt.event_type === 'SMOKE'
+                            ? 'bg-slate-200 border-slate-900'
+                            : pt.event_type === 'MOLOTOV'
+                              ? 'bg-orange-400 border-orange-950'
+                              : pt.event_type === 'FLASH'
+                                ? 'bg-yellow-300 border-yellow-950'
+                                : 'bg-purple-400 border-purple-950';
+                    const isClickable = pt.event_type === 'KILL' || pt.event_type === 'DEATH';
+                    return (
+                      <div
+                        key={pt.id}
+                        onClick={isClickable ? () => handleOpenDuelFocus(pt.id) : undefined}
+                        title={`R${pt.round_num} ${pt.event_type} • ${pt.callout || 'Mapa'} • ${pt.weapon || pt.player_name}${isClickable ? ' (Clica para ver caminho)' : ''}`}
+                        className={`absolute w-2.5 h-2.5 -ml-1.25 -mt-1.25 rounded-full border ${color} opacity-85 hover:scale-150 transition ${isClickable ? 'cursor-pointer' : ''}`}
+                        style={{ left: `${pt.radar_x}%`, top: `${pt.radar_y}%` }}
+                      />
+                    );
+                  })}
+
+                {duelFocus && (
+                  <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
+                    <defs>
+                      <marker id="duelArrowYou" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#34d399" />
+                      </marker>
+                      <marker id="duelArrowEnemy" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#f43f5e" />
+                      </marker>
+                      <marker id="duelArrowMate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
+                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8" />
+                      </marker>
+                    </defs>
+                    {duelFocus.tracks.map((tr, idx) => {
+                      if (tr.points.length === 0) return null;
+                      const stroke =
+                        tr.role === 'YOU'
+                          ? '#34d399'
+                          : tr.role === 'TEAMMATE'
+                            ? '#38bdf8'
+                            : idx % 2 === 1
+                              ? '#f43f5e'
+                              : '#fb923c';
+                      const marker =
+                        tr.role === 'YOU'
+                          ? 'url(#duelArrowYou)'
+                          : tr.role === 'TEAMMATE'
+                            ? 'url(#duelArrowMate)'
+                            : 'url(#duelArrowEnemy)';
+                      const poly = tr.points.map((p) => `${p.x},${p.y}`).join(' ');
+                      const startP = tr.points[0];
+                      const endP = tr.points[tr.points.length - 1];
+                      return (
+                        <g key={`${tr.player_name}-${idx}`}>
+                          {tr.points.length >= 2 && (
+                            <polyline
+                              fill="none"
+                              stroke={stroke}
+                              strokeWidth="0.9"
+                              strokeOpacity="0.9"
+                              points={poly}
+                              markerEnd={marker}
+                            />
+                          )}
+                          <circle cx={startP.x} cy={startP.y} r="1.1" fill={stroke} fillOpacity="0.5" />
+                          <circle cx={endP.x} cy={endP.y} r="1.6" fill={stroke} stroke="#07090e" strokeWidth="0.4" />
+                          <text x={endP.x} y={Math.max(4, endP.y - 2.3)} textAnchor="middle" fontSize="2.2" fill="#f8fafc" fontWeight="bold">
+                            {tr.role === 'YOU' ? 'Tu' : tr.player_name}
+                          </text>
+                        </g>
+                      );
+                    })}
+                    {duelFocus.window_events.map((ev) => (
+                      <circle
+                        key={`wev-${ev.id}`}
+                        cx={ev.radar_x}
+                        cy={ev.radar_y}
+                        r={ev.id === duelFocus.event.id ? '2.1' : '1.4'}
+                        fill={ev.event_type === 'KILL' ? '#10b981' : '#f43f5e'}
+                        stroke="#ffffff"
+                        strokeWidth={ev.id === duelFocus.event.id ? '0.6' : '0.35'}
+                      />
+                    ))}
+                  </svg>
+                )}
               </div>
-              <p className="text-[11px] text-slate-500">
-                {visiblePoints.length} eventos X/Y visíveis no radar (passa o rato para ver ronda e callout).
-              </p>
+
+              {duelFocus ? (
+                <div className="rounded-lg bg-[#090d16] border border-sky-500/40 p-3 space-y-2 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
+                          duelFocus.verdict_status === 'BOM'
+                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                            : duelFocus.verdict_status === 'MELHORAR'
+                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                              : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                        }`}
+                      >
+                        {duelFocus.verdict_status}
+                      </span>
+                      <span className="font-bold text-white">
+                        Ronda {duelFocus.round_num} • {duelFocus.event.callout || 'Mapa'} ({duelFocus.event.event_type})
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      {([5, 8, 10] as const).map((w) => (
+                        <button
+                          key={w}
+                          type="button"
+                          onClick={() => {
+                            setDuelWindowSec(w);
+                            handleOpenDuelFocus(duelFocus.event.id, w);
+                          }}
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
+                            duelWindowSec === w
+                              ? 'bg-sky-600 text-white border-sky-500'
+                              : 'bg-slate-900 text-slate-400 border-slate-700'
+                          }`}
+                        >
+                          {w}s
+                        </button>
+                      ))}
+                      <button
+                        type="button"
+                        onClick={() => setDuelFocus(null)}
+                        className="ml-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold"
+                      >
+                        × Heatmap Completo
+                      </button>
+                    </div>
+                  </div>
+                  <p className="text-slate-200 leading-snug">{duelFocus.verdict_pt}</p>
+                  <p className="text-sky-300 leading-snug">
+                    <span className="font-bold">Como melhorar a trade: </span>
+                    {duelFocus.trade_tip_pt}
+                  </p>
+                  <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-400">
+                    {duelFocus.tracks.map((tr, i) => (
+                      <span key={i} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
+                        {tr.role === 'YOU' ? '🟢 Tu' : tr.role === 'TEAMMATE' ? `🔵 ${tr.player_name}` : `🔴 ${tr.player_name}`}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[11px] text-slate-500">
+                  {duelLoading
+                    ? 'A carregar caminho do duelo...'
+                    : `${visiblePoints.length} eventos X/Y visíveis no radar — clica numa Kill ou Morte para ver o caminho (5-10s).`}
+                </p>
+              )}
             </div>
 
             {/* 5 Pillars Gap Score */}

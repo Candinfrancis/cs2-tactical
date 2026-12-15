@@ -364,6 +364,11 @@ export const api = {
     );
   },
 
+  getMatchDuelFocus: (matchId: number, eventId: number, windowSec = 8) =>
+    request<import('./types').DuelFocusResponse>(
+      `/api/analytics/matches/${matchId}/duel-focus?event_id=${eventId}&window_sec=${windowSec}`
+    ),
+
   analyzeMatchAi: (matchId: number, playerName?: string) => {
     const params = new URLSearchParams();
     if (playerName?.trim()) params.set('player_name', playerName.trim());

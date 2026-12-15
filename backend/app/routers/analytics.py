@@ -4,6 +4,7 @@ from fastapi import APIRouter, HTTPException, Query
 from app.analytics.clutches import get_clutch_summary
 from app.analytics.comparison import compare_match_to_pro
 from app.analytics.dashboard import get_performance_dashboard
+from app.analytics.duel_focus import get_duel_focus
 from app.analytics.history import get_historical_performance
 from app.analytics.map_side_stats import compute_map_and_side_stats
 from app.analytics.openings import get_opening_duels_summary
@@ -208,4 +209,17 @@ def get_match_pro_comparison(
         result = compare_match_to_pro(conn, match_id, player_name=player_name)
     if not result:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return result
+
+
+@router.get("/matches/{match_id}/duel-focus")
+def get_match_duel_focus(
+    match_id: int,
+    event_id: int = Query(...),
+    window_sec: float = Query(default=8.0, ge=5.0, le=10.0),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        result = get_duel_focus(conn, match_id, event_id=event_id, window_sec=window_sec)
+    if not result:
+        raise HTTPException(status_code=404, detail=f"Event {event_id} not found for match {match_id}")
     return result
