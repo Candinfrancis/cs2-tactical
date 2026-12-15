@@ -519,41 +519,6 @@ export function TacticalSimulatorModal({
                       );
                     })}
 
-                  {/* Simulated Shot Exchanges (Bullet Tracers) */}
-                  {mode === 'ai' &&
-                    scenario?.shot_exchanges?.map((shot, idx) => {
-                      if (currentTime < shot.t || currentTime > shot.t + 0.7) return null;
-                      const stroke =
-                        shot.shooter_role === 'ENEMY'
-                          ? '#f43f5e'
-                          : shot.hit
-                            ? '#fde047'
-                            : '#94a3b8';
-                      return (
-                        <g key={`shot-${idx}`}>
-                          <line
-                            x1={shot.from_x}
-                            y1={shot.from_y}
-                            x2={shot.to_x}
-                            y2={shot.to_y}
-                            stroke={stroke}
-                            strokeWidth={shot.hit ? '0.55' : '0.35'}
-                            strokeDasharray={shot.hit ? undefined : '0.8 0.6'}
-                            strokeOpacity="0.9"
-                          />
-                          {shot.hit && (
-                            <circle
-                              cx={shot.to_x}
-                              cy={shot.to_y}
-                              r={shot.headshot ? '1.3' : '0.9'}
-                              fill={shot.headshot ? '#ef4444' : '#fde047'}
-                              fillOpacity="0.85"
-                            />
-                          )}
-                        </g>
-                      );
-                    })}
-
                   {/* Animated Player Dots (AI Mode) */}
                   {mode === 'ai' &&
                     scenario?.players.map((actor) => {

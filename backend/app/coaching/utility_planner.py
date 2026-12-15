@@ -140,8 +140,9 @@ def plan_tactical_utilities(
     """Plans validated, non-redundant, timing-synchronized utilities for the 2D simulation."""
     audit = audit_round_utilities(conn, match_id, round_num, player_name)
     friendly_actors = [p for p in players if p.get("role") in ("YOU", "TEAMMATE")]
+    you_only_actors = [p for p in players if p.get("role") == "YOU"]
     enemy_actors = [p for p in players if p.get("role") == "ENEMY"]
-    you_actor = friendly_actors[0] if friendly_actors else {"label": player_name, "keyframes": []}
+    you_actor = you_only_actors[0] if you_only_actors else {"label": player_name, "keyframes": []}
     you_kfs = you_actor.get("keyframes", [])
     contact_sec = estimate_contact_sec(you_kfs, enemy_actors, duration_sec)
 
@@ -208,14 +209,14 @@ def plan_tactical_utilities(
             if throw_dist < 3.0 or throw_dist > max_throw_dist[utype]:
                 continue
 
-            # Find closest friendly actor keyframe to the REAL Pro throw position (px, py)
+            # ONLY plan utilities thrown by YOU (never alter teammates' smokes/flashes!)
             best_actor: dict[str, Any] | None = None
             best_kf: dict[str, Any] | None = None
             best_d = max_origin_snap_dist
-            for actor in friendly_actors:
+            for actor in you_only_actors:
                 for kf in actor.get("keyframes", []):
                     t_kf = float(kf.get("t", 0.0))
-                    if t_kf > max(contact_sec, duration_sec - 1.5):
+                    if t_kf > max(contact_sec, duration_sec - 1.0):
                         continue
                     d = _dist(float(kf["x"]), float(kf["y"]), px, py)
                     if d < best_d:

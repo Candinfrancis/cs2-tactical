@@ -86,32 +86,42 @@ def _build_round_grounded_scenario(
     if you_side not in ("CT", "TR"):
         you_side = "CT"
 
-    # Keep the window up to YOU's real survival (max 24s) so keyframes stay dense and 100% on the floor
-    max_window_t = min(24.0, max(8.0, float(you_frames_all[-1]["t_sec"])))
-    you_frames = [f for f in you_frames_all if float(f["t_sec"]) <= max_window_t] or you_frames_all[:2]
+    # Focus strictly on the SMALL CLIP around YOUR mistake/death (last ~6.5s before the mistake + ~2.5s correction)
+    # instead of replaying the whole round from spawn!
+    event_t = float(you_frames_all[-1]["t_sec"])
+    clip_start = max(0.0, round(event_t - 6.5, 2))
+    clip_end = round(event_t + 0.5, 2)
 
-    # Sample DENSELY (every 0.5s-1.0s, NEVER // 8!) so players follow every corner and NEVER clip walls!
+    you_frames = [
+        f for f in you_frames_all if clip_start <= float(f["t_sec"]) <= clip_end
+    ] or you_frames_all[-6:]
+
+    # Sample every frame (0.5s resolution) inside this short clip and rebase t to start at 0.0s
     def _sample_kf(flist: list[dict[str, Any]], is_you: bool = False) -> list[dict[str, Any]]:
-        windowed = [f for f in flist if f["is_alive"] and float(f["t_sec"]) <= max_window_t]
+        windowed = [
+            f for f in flist if f["is_alive"] and clip_start <= float(f["t_sec"]) <= clip_end
+        ]
         if not windowed:
-            windowed = [f for f in flist if float(f["t_sec"]) <= max_window_t] or flist[:2]
-        if is_you and len(windowed) >= 5:
-            # Stop right before the fatal dry-peek (~75% of walked frames)
-            safe_cut = max(3, int(len(windowed) * 0.75))
+            windowed = [f for f in flist if clip_start <= float(f["t_sec"]) <= clip_end]
+        if not windowed:
+            # Keep last known position before clip_start if player died earlier
+            earlier = [f for f in flist if float(f["t_sec"]) <= clip_end]
+            if not earlier:
+                return []
+            windowed = [earlier[-1]]
+        if is_you and len(windowed) >= 4:
+            # Cut right before the fatal peek (last ~25% of the 5.5s lead-in)
+            safe_cut = max(2, int(len(windowed) * 0.72))
             windowed = windowed[:safe_cut]
-        step = 1 if len(windowed) <= 36 else 2
-        sampled = windowed[::step]
-        if windowed[-1] not in sampled:
-            sampled.append(windowed[-1])
         return [
             {
-                "t": round(float(f["t_sec"]), 2),
+                "t": round(max(0.0, float(f["t_sec"]) - clip_start), 2),
                 "x": _clamp_xy(float(f["radar_x"])),
                 "y": _clamp_xy(float(f["radar_y"])),
                 "yaw": round(float(f["yaw"]), 1),
-                "alive": True,
+                "alive": bool(f["is_alive"]),
             }
-            for f in sampled
+            for f in windowed
         ]
 
     players: list[dict[str, Any]] = [
@@ -127,9 +137,11 @@ def _build_round_grounded_scenario(
     for pname, flist in by_player.items():
         if pname == you_key:
             continue
+        kfs = _sample_kf(flist, is_you=False)
+        if not kfs:
+            continue
         pside = str(flist[0]["side"])
         role = "TEAMMATE" if pside == you_side else "ENEMY"
-        kfs = _sample_kf(flist, is_you=False)
         players.append(
             {
                 "id": f"p{idx}",
@@ -140,20 +152,19 @@ def _build_round_grounded_scenario(
         )
         idx += 1
 
-    # 100% Wall-Safe corrected movement for YOU:
-    # Step back strictly along YOU's OWN recorded walkable frames (never teleport/offset to another player!).
+    # 100% Wall-Safe local correction ONLY for YOU (teammates stay untouched in their real positions!):
     you_kfs = players[0]["keyframes"]
     if you_kfs:
         last_you = you_kfs[-1]
-        hold_t = round(float(last_you["t"]) + 0.8, 2)
+        hold_t = round(float(last_you["t"]) + 0.7, 2)
         you_kfs.append({**last_you, "t": hold_t})
         correction_mode = "reposition"
 
-        # Walk back smoothly frame-by-frame along YOU's own exact recorded frames (mathematically impossible to cross a wall!)
+        # Walk back smoothly 3-4 exact recorded frames of YOU to safe cover/off-angle
         back_frames = list(reversed(you_kfs[:-2]))[:4]
         t_cursor = hold_t
         for bf in back_frames:
-            t_cursor = round(t_cursor + 0.6, 2)
+            t_cursor = round(t_cursor + 0.55, 2)
             you_kfs.append(
                 {
                     "t": t_cursor,
@@ -163,13 +174,13 @@ def _build_round_grounded_scenario(
                     "alive": True,
                 }
             )
-        duration_sec = round(min(26.0, max(5.0, float(you_kfs[-1]["t"]))), 1)
+        duration_sec = round(min(12.0, max(4.5, float(you_kfs[-1]["t"]))), 1)
     else:
-        hold_t = 2.0
+        hold_t = 1.5
         correction_mode = "reposition"
-        duration_sec = 8.0
+        duration_sec = 6.0
 
-    # Build safe recommended route along YOU's dense walkable path
+    # Build safe recommended route along YOU's short corrected path
     route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs]
     if len(route_pts) < 2:
         route_pts.append({"x": _clamp_xy(route_pts[0]["x"] + 2.0), "y": route_pts[0]["y"]})
@@ -417,13 +428,7 @@ async def generate_match_simulation(
         budget_tier=resolved_gear["budget_tier"],
         weapon_bonus_pct=resolved_gear["weapon_bonus_pct"],
     )
-    shot_exchanges = generate_shot_exchanges(
-        players=players_list,
-        utilities=utilities_list,
-        aim_profile=aim_profile,
-        duration_sec=final_duration,
-        weapon_used=resolved_gear["weapon_used"],
-    )
+    shot_exchanges: list[dict[str, Any]] = []
 
     scenario = SimulationScenario.model_validate(
         {
