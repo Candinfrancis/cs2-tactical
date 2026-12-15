@@ -88,17 +88,17 @@ def _build_round_grounded_scenario(
     duration_sec = round(min(18.0, max(8.0, float(you_frames[-1]["t_sec"]))), 1)
 
     # Sample ~8 keyframes per player from real walkable positions
-    def _sample_kf(flist: list[dict[str, Any]], stop_early_for_safety: bool = False) -> list[dict[str, Any]]:
+    def _sample_kf(flist: list[dict[str, Any]], is_you: bool = False) -> list[dict[str, Any]]:
         alive_only = [f for f in flist if f["is_alive"]] or flist
-        # For YOU, stop before the final fatal over-peek (keep first ~75% of movement, then hold/reposition)
-        if stop_early_for_safety and len(alive_only) >= 4:
-            safe_cut = max(2, int(len(alive_only) * 0.72))
+        if is_you and len(alive_only) >= 4:
+            # Keep approach up to ~65% before fatal dry-peek; corrected post-utility movement is appended below
+            safe_cut = max(2, int(len(alive_only) * 0.65))
             alive_only = alive_only[:safe_cut]
         step = max(1, len(alive_only) // 8)
         sampled = alive_only[::step]
         if alive_only[-1] not in sampled:
             sampled.append(alive_only[-1])
-        kfs = [
+        return [
             {
                 "t": round(float(f["t_sec"]), 2),
                 "x": _clamp_xy(float(f["radar_x"])),
@@ -108,16 +108,13 @@ def _build_round_grounded_scenario(
             }
             for f in sampled
         ]
-        if stop_early_for_safety and kfs and kfs[-1]["t"] < duration_sec:
-            kfs.append({**kfs[-1], "t": duration_sec})
-        return kfs
 
     players: list[dict[str, Any]] = [
         {
             "id": "you",
             "label": f"{you_key} (Tu)",
             "role": "YOU",
-            "keyframes": _sample_kf(you_frames, stop_early_for_safety=True),
+            "keyframes": _sample_kf(you_frames, is_you=True),
         }
     ]
 
@@ -129,7 +126,7 @@ def _build_round_grounded_scenario(
             continue
         pside = str(flist[0]["side"])
         role = "TEAMMATE" if pside == you_side else "ENEMY"
-        kfs = _sample_kf(flist, stop_early_for_safety=False)
+        kfs = _sample_kf(flist, is_you=False)
         players.append(
             {
                 "id": f"p{idx}",
@@ -144,9 +141,58 @@ def _build_round_grounded_scenario(
             enemy_kfs.append(kfs)
         idx += 1
 
-    # Build safe recommended route along YOU's real walkable path
+    # Dynamic corrected movement for YOU after the pause (never freeze like a statue!):
+    # 1) Hold/wait ~1.4s for utility/teammate, 2) swing/trade along teammate's walkable path or reposition safely.
     you_kfs = players[0]["keyframes"]
-    route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs[:5]]
+    if you_kfs:
+        last_you = you_kfs[-1]
+        hold_t = round(float(last_you["t"]) + 1.4, 2)
+        you_kfs.append({**last_you, "t": hold_t})
+
+        # Find teammate keyframes after hold_t (guaranteed walkable!)
+        later_mates = [
+            kf
+            for mkfs in teammate_kfs
+            for kf in mkfs
+            if float(kf["t"]) > hold_t
+        ]
+        if later_mates:
+            # Pick teammate closest to last_you at hold_t, then follow their next 2 walkable steps (offset slightly)
+            best_mate_kfs = min(
+                [mkfs for mkfs in teammate_kfs if any(float(k["t"]) > hold_t for k in mkfs)],
+                key=lambda mkfs: (
+                    (float(mkfs[-1]["x"]) - float(last_you["x"])) ** 2
+                    + (float(mkfs[-1]["y"]) - float(last_you["y"])) ** 2
+                ),
+            )
+            post_steps = [k for k in best_mate_kfs if float(k["t"]) > hold_t][:3]
+            for step_k in post_steps:
+                you_kfs.append(
+                    {
+                        "t": round(float(step_k["t"]), 2),
+                        "x": _clamp_xy(float(step_k["x"]) - 1.8),
+                        "y": _clamp_xy(float(step_k["y"]) - 1.5),
+                        "yaw": float(step_k.get("yaw", last_you["yaw"])),
+                        "alive": True,
+                    }
+                )
+        elif len(you_frames) >= 4:
+            # No teammate advancing: reposition safely back/off-angle along your own walkable path
+            retreat_idx = max(0, int(len(you_frames) * 0.45))
+            retreat_f = you_frames[retreat_idx]
+            you_kfs.append(
+                {
+                    "t": round(hold_t + 2.5, 2),
+                    "x": _clamp_xy(float(retreat_f["radar_x"])),
+                    "y": _clamp_xy(float(retreat_f["radar_y"])),
+                    "yaw": round(float(retreat_f["yaw"]), 1),
+                    "alive": True,
+                }
+            )
+        duration_sec = round(min(18.0, max(duration_sec, float(you_kfs[-1]["t"]) + 2.0)), 1)
+
+    # Build safe recommended route along YOU's corrected walkable path
+    route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs[:6]]
     if len(route_pts) < 2:
         route_pts.append({"x": _clamp_xy(route_pts[0]["x"] + 2.0), "y": route_pts[0]["y"]})
 
