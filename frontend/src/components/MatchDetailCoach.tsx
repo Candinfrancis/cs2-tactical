@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from '../api';
 import { TacticalSimulatorModal } from './TacticalSimulatorModal';
 import type {
+  Callout,
   DemoEventXY,
   DemoMistake,
   DuelFocusResponse,
@@ -48,6 +49,8 @@ export function MatchDetailCoach({
   const [showKills, setShowKills] = useState(true);
   const [showDeaths, setShowDeaths] = useState(true);
   const [showUtility, setShowUtility] = useState(false);
+  const [showCallouts, setShowCallouts] = useState(true);
+  const [mapCallouts, setMapCallouts] = useState<Callout[]>([]);
   const [onlySelectedPlayer, setOnlySelectedPlayer] = useState(true);
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -105,6 +108,9 @@ export function MatchDetailCoach({
         setCompare(comp);
         setMistakes(mList);
         setHeatmapPoints(xyList);
+        api.getCallouts(comp.map_slug).then((c) => {
+          if (active) setMapCallouts(c);
+        }).catch(() => {});
       })
       .catch((err) => {
         if (!active) return;
@@ -409,6 +415,17 @@ export function MatchDetailCoach({
                   >
                     Utilitários
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => setShowCallouts((v) => !v)}
+                    className={`px-2 py-0.5 rounded border ${
+                      showCallouts
+                        ? 'bg-slate-700/60 border-slate-500 text-slate-200'
+                        : 'bg-slate-900 border-slate-700 text-slate-500'
+                    }`}
+                  >
+                    Callouts
+                  </button>
                 </div>
               </div>
 
@@ -418,6 +435,16 @@ export function MatchDetailCoach({
                   alt={`Radar ${compare.map_slug}`}
                   className="w-full h-full object-contain opacity-85"
                 />
+                {showCallouts &&
+                  mapCallouts.map((c) => (
+                    <span
+                      key={c.id}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 px-1 rounded bg-black/55 text-[8px] font-semibold text-slate-200/85 pointer-events-none whitespace-nowrap select-none"
+                      style={{ left: `${c.radar_x}%`, top: `${c.radar_y}%` }}
+                    >
+                      {c.name_en}
+                    </span>
+                  ))}
                 {!duelFocus &&
                   visiblePoints.map((pt) => {
                     const color =
