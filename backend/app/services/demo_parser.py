@@ -131,7 +131,7 @@ def parse_demo_file(
         }
 
     with decompressed_demo_context(raw_path) as demo_path:
-        return _parse_decompressed_demo(
+        result = _parse_decompressed_demo(
             conn=conn,
             raw_path=raw_path,
             demo_path=demo_path,
@@ -139,6 +139,11 @@ def parse_demo_file(
             mode=mode,
             DemoParser=DemoParser,
         )
+    if result.get("status") == "parsed":
+        from app.services.demo_storage import apply_storage_policy
+
+        result["storage_policy"] = apply_storage_policy(raw_path)
+    return result
 
 
 def _parse_decompressed_demo(
