@@ -100,7 +100,18 @@ def get_duel_focus(
     ev_tick = int(ev["tick"] or 0)
     win_sec = max(5.0, min(10.0, float(window_sec)))
 
-    # Fetch round frames
+    # Align round_num between demo_events_xy and round_player_frames (some older parses had warmup shift +1)
+    min_ev_r = conn.execute(
+        "SELECT MIN(round_num) FROM demo_events_xy WHERE match_id = ?", (match_id,)
+    ).fetchone()[0]
+    min_fr_r = conn.execute(
+        "SELECT MIN(round_num) FROM round_player_frames WHERE match_id = ?", (match_id,)
+    ).fetchone()[0]
+    frame_round = round_num
+    if min_ev_r is not None and min_fr_r is not None:
+        frame_round = round_num + (int(min_fr_r) - int(min_ev_r))
+
+    # Fetch round frames for the aligned round
     frame_rows = conn.execute(
         """
         SELECT t_sec, player_name, side, radar_x, radar_y, is_alive
@@ -108,20 +119,27 @@ def get_duel_focus(
         WHERE match_id = ? AND round_num = ?
         ORDER BY t_sec ASC
         """,
-        (match_id, round_num),
+        (match_id, frame_round),
     ).fetchall()
 
     by_player: dict[str, list[dict[str, Any]]] = {}
     for r in frame_rows:
         by_player.setdefault(str(r["player_name"]), []).append(dict(r))
 
-    # Estimate t_event in round_player_frames from player's closest position to (ev_x, ev_y)
+    # Estimate exact t_event in round_player_frames:
+    # For DEATH, prefer the last alive frame before is_alive drops to 0 near (ev_x, ev_y);
+    # otherwise pick the alive frame closest to (ev_x, ev_y).
     t_event = 8.0
     you_key = next((p for p in by_player if p.lower() == player_name.lower()), None)
     if you_key and by_player[you_key]:
-        candidates = [f for f in by_player[you_key] if f["is_alive"]] or by_player[you_key]
-        best_f = min(candidates, key=lambda f: _dist(float(f["radar_x"]), float(f["radar_y"]), ev_x, ev_y))
-        t_event = float(best_f["t_sec"])
+        you_all = by_player[you_key]
+        alive_frames = [f for f in you_all if f["is_alive"]]
+        if ev_type == "DEATH" and alive_frames and len(alive_frames) < len(you_all):
+            # Last alive frame before death
+            t_event = float(alive_frames[-1]["t_sec"])
+        elif alive_frames:
+            best_f = min(alive_frames, key=lambda f: _dist(float(f["radar_x"]), float(f["radar_y"]), ev_x, ev_y))
+            t_event = float(best_f["t_sec"])
 
     t_start = round(max(0.0, t_event - win_sec), 2)
     t_end = round(t_event + 2.0, 2)

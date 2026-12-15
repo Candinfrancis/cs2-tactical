@@ -64,13 +64,15 @@ def extract_round_frames_from_demo(
     if not sampled_ticks:
         return []
 
-    df = parser.parse_ticks(["X", "Y", "yaw", "is_alive", "team_num"], ticks=sampled_ticks)
+    df = parser.parse_ticks(["X", "Y", "yaw", "is_alive", "team_num", "total_rounds_played"], ticks=sampled_ticks)
     rows: list[tuple[int, float, str, str, float, float, float, int]] = []
     for rec in _to_records(df):
         tick = int(rec.get("tick") or 0)
         if tick not in tick_to_round_t:
             continue
-        round_num, t_sec = tick_to_round_t[tick]
+        fallback_round, t_sec = tick_to_round_t[tick]
+        trp = rec.get("total_rounds_played")
+        round_num = (int(trp) + 1) if (trp is not None and trp == trp) else fallback_round
         x = rec.get("X")
         y = rec.get("Y")
         if x is None or y is None or x != x or y != y:
