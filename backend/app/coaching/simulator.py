@@ -146,12 +146,13 @@ def _build_round_grounded_scenario(
         }
     ]
 
-    # Select REAL Pro utilities from pro_real_utilities (or curated anchor) near YOU's position/callout
+    # Select REAL Pro utilities from pro_real_utilities and sync throw_sec/from_xy to actual actor positions
     mid_you = you_kfs[min(len(you_kfs) - 1, max(0, len(you_kfs) // 2))]
     callout_lower = callout.lower().strip()
     utilities: list[dict[str, Any]] = []
+    friendly_actors = [p for p in players if p["role"] in ("YOU", "TEAMMATE")]
 
-    for utype, throw_t, dur_t in (("SMOKE", 1.2, 13.0), ("FLASH", 2.8, 2.0), ("MOLOTOV", 4.0, 7.0)):
+    for utype, dur_t in (("SMOKE", 13.0), ("FLASH", 2.0), ("MOLOTOV", 7.0)):
         candidates = list_pro_real_utilities(conn, map_slug, side=you_side, utility_type=utype, limit=25)
         if not candidates:
             continue
@@ -162,22 +163,39 @@ def _build_round_grounded_scenario(
             return d_from + callout_bonus + usage_bonus
 
         best = min(candidates, key=_score_util)
+        bx, by = float(best["from_x"]), float(best["from_y"])
+
+        # Find the friendly actor & keyframe closest to the Pro throw position so the grenade leaves the dot's hand
+        best_actor = friendly_actors[0]
+        best_kf = best_actor["keyframes"][0]
+        best_d = 999999.0
+        for actor in friendly_actors:
+            for kf in actor["keyframes"]:
+                d = ((float(kf["x"]) - bx) ** 2 + (float(kf["y"]) - by) ** 2) ** 0.5
+                if d < best_d:
+                    best_d = d
+                    best_actor = actor
+                    best_kf = kf
+
+        sync_throw_sec = round(float(best_kf["t"]), 1)
+        sync_from_x = _clamp_xy(float(best_kf["x"]))
+        sync_from_y = _clamp_xy(float(best_kf["y"]))
         c_from = best.get("callout_from") or "Posição Pro"
         c_to = best.get("callout_to") or callout or "Choke Point"
         uses = int(best.get("usage_count") or 1)
         utilities.append(
             {
                 "type": utype,
-                "thrower_label": "Tu" if utype != "FLASH" else "Suporte",
+                "thrower_label": best_actor["label"],
                 "throw_type": best.get("throw_type") or "Pro Demo",
                 "callout_from": c_from,
                 "callout_to": c_to,
-                "from_x": _clamp_xy(float(best["from_x"])),
-                "from_y": _clamp_xy(float(best["from_y"])),
+                "from_x": sync_from_x,
+                "from_y": sync_from_y,
                 "to_x": _clamp_xy(float(best["to_x"])),
                 "to_y": _clamp_xy(float(best["to_y"])),
-                "throw_sec": throw_t,
-                "detonate_sec": round(throw_t + 1.6, 1),
+                "throw_sec": sync_throw_sec,
+                "detonate_sec": round(sync_throw_sec + 1.5, 1),
                 "duration_sec": dur_t,
                 "note_pt": f"{utype.title()} Pro: {c_from} → {c_to} ({uses}x em demos Pro)",
             }
