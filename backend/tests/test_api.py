@@ -421,3 +421,12 @@ def test_match_pro_comparison_endpoint(client: TestClient) -> None:
     assert "vs_pro_deltas" in dossier
     assert "mistakes_by_round" in dossier
     assert "hotspot_deaths" in dossier
+
+    analyze_resp = client.post(f"/api/coaching/matches/{match_id}/analyze?player_name=Gundi")
+    assert analyze_resp.status_code == 200
+    analysis = analyze_resp.json()
+    assert analysis["match_id"] == match_id
+    assert "summary_pt" in analysis
+    assert isinstance(analysis["what_you_did_well"], list)
+    assert isinstance(analysis["pro_comparison_insights"], list)
+    assert isinstance(analysis["training_plan"], list)

@@ -12,6 +12,7 @@ from app.coaching.engine import (
     tactical_coach_advice,
     team_coach_advice,
 )
+from app.coaching.match_coach import analyze_match_with_ai
 from app.db import get_db
 
 
@@ -98,3 +99,15 @@ def coaching_match_dossier(
     if not dossier:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return dossier
+
+
+@router.post("/matches/{match_id}/analyze")
+async def coaching_match_analyze(
+    match_id: int,
+    player_name: str | None = Query(default=None),
+) -> dict[str, Any]:
+    with get_db() as conn:
+        analysis = await analyze_match_with_ai(conn, match_id, player_name=player_name)
+    if not analysis:
+        raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
+    return analysis

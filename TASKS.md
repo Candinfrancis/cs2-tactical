@@ -23,7 +23,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 
 ## Phase D — Coach IA (Onde Erraste & Como Melhorar)
 - **V2-TASK-10:** Dossiê Estruturado para IA (deltas `Tu vs. Pro` + erros ronda a ronda em JSON compacto) — `COMPLETED` (`backend/app/coaching/dossier.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
-- **V2-TASK-11:** Análise IA por Partida (O que fizeste bem, Top 5 Erros Críticos por ronda, O que os Pros fazem diferente, Plano de treino) — `PENDING`
+- **V2-TASK-11:** Análise IA por Partida (O que fizeste bem, Top 5 Erros Críticos por ronda, O que os Pros fazem diferente, Plano de treino) — `COMPLETED` (`backend/app/coaching/match_coach.py`, `backend/app/routers/coaching.py`, `backend/tests/test_api.py`)
 - **V2-TASK-12:** Chat Interativo sobre a Demo (perguntas específicas sobre qualquer partida analisada) — `PENDING`
 
 ## Phase E — Nova Interface Focada em Análise Pessoal & Release
