@@ -4,6 +4,7 @@ import pytest
 
 from app.analytics.clutches import analyze_clutches_from_demo
 from app.analytics.history import get_historical_performance
+from app.analytics.coord_mapper import map_world_point, nearest_callout, world_xy_to_radar_pct
 from app.analytics.normalizer import normalize_raw_events, normalize_side
 from app.analytics.openings import analyze_openings_from_demo
 from app.analytics.persistence import get_match_detail, list_match_history, persist_normalized_demo
@@ -161,6 +162,28 @@ def test_normalize_blinds_and_purchases() -> None:
     assert demo.blinds[1].is_team_flash is False
     assert len(demo.purchases) == 1
     assert demo.purchases[0].item_name == "SMOKEGRENADE"
+
+
+def test_coord_mapper_world_to_radar_and_callout(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Mirage Window is roughly at (-1180, -640) in Source 2 world coords -> ~(40, 46) on radar
+    rx, ry = world_xy_to_radar_pct("mirage", -1180.0, -640.0)
+    assert 35.0 <= rx <= 45.0
+    assert 40.0 <= ry <= 52.0
+
+    db_path = tmp_path / "coord_test.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    monkeypatch.setattr(settings, "app_env", "test")
+    seed_database(db_path)
+
+    with get_db(db_path) as conn:
+        mx, my, cname = map_world_point(conn, "mirage", -1180.0, -640.0)
+        assert cname == "Window"
+        assert 0.0 <= mx <= 100.0
+        assert 0.0 <= my <= 100.0
+
+    assert nearest_callout(99.0, 99.0, [("Window", 40.0, 46.0)], max_dist=15.0) == "Unknown"
 
 
 def test_persist_match_history_and_analytics_endpoints(
