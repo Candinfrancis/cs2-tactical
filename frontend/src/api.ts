@@ -382,6 +382,14 @@ export const api = {
 
   getJobs: () => request<BackgroundJobInfo[]>('/api/intel/jobs'),
 
+  getWatcherStatus: () =>
+    request<{
+      active: boolean;
+      watch_dirs: string[];
+      supported_extensions: string[];
+      seen_files_count: number;
+    }>('/api/intel/watcher/status'),
+
   getDemosStorage: () =>
     request<{
       storage_mode: string;

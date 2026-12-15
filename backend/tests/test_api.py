@@ -1067,3 +1067,29 @@ def test_analytics_trends_endpoint(client: TestClient) -> None:
     assert len(data["categories"]) == 5
     mira = next(c for c in data["categories"] if c["key"] == "mira")
     assert len(mira["points"]) == 4
+
+
+def test_demo_watcher_status_and_dedup(client: TestClient) -> None:
+    from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+    from app.services.demo_watcher import SUPPORTED_DEMO_PATTERNS, _is_already_in_db
+
+    assert "*.dem.zst" in SUPPORTED_DEMO_PATTERNS
+    res = client.get("/api/intel/watcher/status")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["active"] is True
+    assert ".dem.zst" in data["supported_extensions"]
+
+    demo = NormalizedDemo(
+        match_id="watcher-dedup-test",
+        map_slug="mirage",
+        demo_path="faceit_match_999.dem",
+        players=[NormalizedPlayer(steamid="s1", name="XGundiX", team="TR")],
+        rounds=[NormalizedRound(round_num=1, winner_side="TR")],
+    )
+    with get_db() as conn:
+        persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
+        assert _is_already_in_db(conn, "faceit_match_999.dem.zst") is True
+        assert _is_already_in_db(conn, "unseen_match_111.dem.zst") is False

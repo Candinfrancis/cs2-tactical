@@ -41,21 +41,28 @@ export function DemoLibraryManager({
     compressed_count: number;
     estimated_reclaimable_mb: number;
   } | null>(null);
+  const [watcherInfo, setWatcherInfo] = useState<{
+    active: boolean;
+    watch_dirs: string[];
+    supported_extensions: string[];
+  } | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
     try {
-      const [demosRes, jobsRes, matchesRes, storRes] = await Promise.all([
+      const [demosRes, jobsRes, matchesRes, storRes, watchRes] = await Promise.all([
         api.listLocalDemos(),
         api.getJobs(),
         api.getAnalyticsMatches(undefined, 30),
         api.getDemosStorage().catch(() => null),
+        api.getWatcherStatus().catch(() => null),
       ]);
       setLocalDemos(demosRes);
       setJobs(jobsRes.slice(0, 8));
       setMatches(matchesRes.filter((m) => (m.demo_type ?? 'mine') === mode));
       if (storRes) setStorageInfo(storRes);
+      if (watchRes) setWatcherInfo(watchRes);
 
       if (mode === 'pro') {
         const proRows = await api.getProBenchmarks(selectedMap);
@@ -189,6 +196,12 @@ export function DemoLibraryManager({
           <code className="text-sky-300">.dem.gz</code> ou{' '}
           <code className="text-sky-300">.dem.zst</code> (FACEIT) — descomprime automaticamente.
         </p>
+        {watcherInfo?.active && (
+          <div className="mt-2 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[10px] text-emerald-300">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            <span>Auto-Watcher ativo ({watcherInfo.supported_extensions.join(', ')})</span>
+          </div>
+        )}
 
         <div className="mt-4 flex items-center justify-center gap-3">
           <label className="cursor-pointer px-4 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white transition">

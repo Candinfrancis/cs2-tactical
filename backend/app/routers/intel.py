@@ -141,6 +141,13 @@ def get_background_jobs(limit: int = Query(default=20, ge=1, le=100)) -> list[di
     return list_jobs(limit=limit)
 
 
+@router.get("/watcher/status")
+def get_demo_watcher_status() -> dict[str, Any]:
+    from app.services.demo_watcher import get_watcher_status
+
+    return get_watcher_status()
+
+
 @router.get("/jobs/{job_id}")
 def get_background_job(job_id: str) -> dict[str, Any]:
     job = get_job(job_id)

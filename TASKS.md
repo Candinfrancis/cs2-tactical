@@ -93,3 +93,15 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **AUTO-TASK-04:** Painel de Categorias no `MatchDetailCoach.tsx` — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
 - **STOR-TASK-13:** Testes Unitários & Build Completo — `COMPLETED` (`43 passed`, `tsc -b frontend` & `vite build` OK)
 - **STOR-TASK-14:** Lista de Melhorias Futuras (Coaching IA & App) — `COMPLETED` (entregue no relatório final)
+
+## Phase K — Coaching Avançado CS2 & Automação Total
+- **AIM-TASK-01:** Migração SQLite v13 (`player_aim_mechanics` + métricas Pro) — `COMPLETED` (`backend/app/migrations.py`)
+- **AIM-TASK-02:** Extrator de Crosshair Placement Error (°), TTD (ms) & Counter-Strafe (`backend/app/analytics/aim_mechanics.py`) — `COMPLETED` (`backend/app/analytics/aim_mechanics.py`, `backend/app/services/demo_parser.py`)
+- **AIM-TASK-03:** Integração no Dossiê IA & Cartões UI — `COMPLETED` (`backend/app/analytics/comparison.py`, `backend/app/coaching/dossier.py`, `frontend/src/types.ts`, `frontend/src/components/MatchDetailCoach.tsx`)
+- **STRAFE-TASK-01:** Deteção de `MOVING_SHOT` & Alertas na Categoria Mira — `COMPLETED` (`backend/app/coaching/match_coach.py`)
+- **STRAFE-TASK-02:** Testes Unitários de Mecânicas de Mira — `COMPLETED` (`backend/tests/test_analytics.py`)
+- **SPACE-TASK-01..03:** Analisador de Spacing de Equipa & Peeks Isolados + Testes — `COMPLETED` (`backend/app/analytics/team_spacing.py`, `backend/app/services/demo_parser.py`, `backend/app/coaching/match_coach.py`, `backend/tests/test_analytics.py`)
+- **DRILL-TASK-01..03:** Treinos Exportáveis (`.cfg` & Comandos Consola CS2) + Testes — `COMPLETED` (`backend/app/coaching/practice_cfg.py`, `backend/app/routers/coaching.py`, `frontend/src/api.ts`, `frontend/src/components/MatchDetailCoach.tsx`, `backend/tests/test_api.py`)
+- **TREND-TASK-01..03:** Tendência Multi-Partida por Categoria & Sparklines — `COMPLETED` (`backend/app/analytics/trends.py`, `backend/app/routers/analytics.py`, `frontend/src/api.ts`, `frontend/src/components/PersonalDashboard.tsx`, `backend/tests/test_api.py`)
+- **WATCH-TASK-01..03:** Auto-Watcher (`.dem`/`.gz`/`.zst`, deduplicação BD) ligado ao Auto-Coach WS — `COMPLETED` (`backend/app/services/demo_watcher.py`, `backend/app/routers/intel.py`, `frontend/src/api.ts`, `frontend/src/components/DemoLibraryManager.tsx`, `backend/tests/test_api.py`)
+- **FINAL-TASK-01:** Regressão Completa (`pytest -v`), TypeScript (`tsc -b`) & Vite Build — `COMPLETED`
