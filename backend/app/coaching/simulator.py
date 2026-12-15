@@ -8,21 +8,18 @@ from app.coaching.tactics_library import find_best_tactic_anchor
 from app.services.ai_provider import _call_llm_json
 
 
-SIM_SYSTEM_PROMPT = """Tu és um Coach Tático de CS2.
-Recebes uma melhoria específica de uma partida e uma jogada âncora com coordenadas reais (0..100) do radar.
-Devolve EXCLUSIVAMENTE um JSON válido em PT-PT com:
+SIM_TEXT_PROMPT = """Tu és um Coach Tático de CS2.
+Recebes o contexto real de uma ronda (lado CT ou TR, callout, erro a corrigir, e utilitários recomendados).
+Devolve EXCLUSIVAMENTE um JSON válido em PT-PT com texto tático (SEM coordenadas):
 {
-  "title_pt": "Título curto da simulação",
-  "summary_pt": "Resumo de 1-2 frases sobre como corrigir o erro",
-  "target_zone": "Zona alvo",
-  "side": "TR" ou "CT",
-  "duration_sec": 14.0,
-  "players": [{"id":"you","label":"Tu","role":"YOU","keyframes":[{"t":0,"x":70,"y":60,"yaw":180}]}],
-  "routes": [{"label_pt":"Rota","role":"ENTRY","points":[{"x":70,"y":60},{"x":57,"y":74}]}],
-  "utilities": [{"type":"SMOKE"|"FLASH"|"MOLOTOV","thrower_label":"Suporte","from_x":75,"from_y":60,"to_x":45,"to_y":80,"throw_sec":1.0,"detonate_sec":3.0,"duration_sec":14.0,"note_pt":"..."}],
-  "captions": [{"t":0.0,"text_pt":"..."}]
-}
-Mantém todas as coordenadas x,y entre 5 e 95 perto dos pontos da jogada âncora para não sair das paredes do mapa."""
+  "title_pt": "Título curto (máx 60 chars) da correção para esta ronda",
+  "summary_pt": "Explicação prática de 1-2 frases sobre o que devias ter feito diferente nesta ronda.",
+  "captions": [
+    {"t": 0.0, "text_pt": "Passo 1 (0s): Posicionamento inicial e preparação."},
+    {"t": 3.0, "text_pt": "Passo 2 (3s): Utilitário a lançar antes do contacto."},
+    {"t": 6.5, "text_pt": "Passo 3 (6.5s): Timing de entrada/re-peek e trade com a equipa."}
+  ]
+}"""
 
 
 def _make_key(req: SimulateMatchRequest) -> str:
@@ -32,12 +29,191 @@ def _make_key(req: SimulateMatchRequest) -> str:
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
 
 
+def _clamp_xy(val: float) -> float:
+    return round(max(4.0, min(96.0, val)), 2)
+
+
+def _build_round_grounded_scenario(
+    conn: sqlite3.Connection,
+    match_id: int,
+    map_slug: str,
+    round_num: int,
+    resolved_player: str,
+    callout: str,
+    improvement_text: str,
+) -> dict[str, Any] | None:
+    """Builds a 2D simulation strictly grounded on real walkable round_player_frames from that round."""
+    frame_rows = conn.execute(
+        """
+        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive
+        FROM round_player_frames
+        WHERE match_id = ? AND round_num = ? AND t_sec <= 22.0
+        ORDER BY t_sec ASC
+        """,
+        (match_id, round_num),
+    ).fetchall()
+    if not frame_rows:
+        return None
+
+    by_player: dict[str, list[dict[str, Any]]] = {}
+    for r in frame_rows:
+        by_player.setdefault(str(r["player_name"]), []).append(dict(r))
+
+    # Resolve target player's actual side in this round
+    you_key = next(
+        (p for p in by_player if p.lower() == resolved_player.lower()),
+        next(iter(by_player)),
+    )
+    you_frames = [f for f in by_player[you_key] if f["is_alive"]] or by_player[you_key]
+    you_side = str(you_frames[0]["side"]) if you_frames else "CT"
+    if you_side not in ("CT", "TR"):
+        you_side = "CT"
+
+    duration_sec = round(min(18.0, max(8.0, float(you_frames[-1]["t_sec"]))), 1)
+
+    # Sample ~8 keyframes per player from real walkable positions
+    def _sample_kf(flist: list[dict[str, Any]], stop_early_for_safety: bool = False) -> list[dict[str, Any]]:
+        alive_only = [f for f in flist if f["is_alive"]] or flist
+        # For YOU, stop before the final fatal over-peek (keep first ~75% of movement, then hold/reposition)
+        if stop_early_for_safety and len(alive_only) >= 4:
+            safe_cut = max(2, int(len(alive_only) * 0.72))
+            alive_only = alive_only[:safe_cut]
+        step = max(1, len(alive_only) // 8)
+        sampled = alive_only[::step]
+        if alive_only[-1] not in sampled:
+            sampled.append(alive_only[-1])
+        kfs = [
+            {
+                "t": round(float(f["t_sec"]), 2),
+                "x": _clamp_xy(float(f["radar_x"])),
+                "y": _clamp_xy(float(f["radar_y"])),
+                "yaw": round(float(f["yaw"]), 1),
+                "alive": True,
+            }
+            for f in sampled
+        ]
+        if stop_early_for_safety and kfs and kfs[-1]["t"] < duration_sec:
+            kfs.append({**kfs[-1], "t": duration_sec})
+        return kfs
+
+    players: list[dict[str, Any]] = [
+        {
+            "id": "you",
+            "label": f"{you_key} (Tu)",
+            "role": "YOU",
+            "keyframes": _sample_kf(you_frames, stop_early_for_safety=True),
+        }
+    ]
+
+    teammate_kfs: list[list[dict[str, Any]]] = []
+    enemy_kfs: list[list[dict[str, Any]]] = []
+    idx = 0
+    for pname, flist in by_player.items():
+        if pname == you_key:
+            continue
+        pside = str(flist[0]["side"])
+        role = "TEAMMATE" if pside == you_side else "ENEMY"
+        kfs = _sample_kf(flist, stop_early_for_safety=False)
+        players.append(
+            {
+                "id": f"p{idx}",
+                "label": pname if role == "TEAMMATE" else f"Inimigo ({pside})",
+                "role": role,
+                "keyframes": kfs,
+            }
+        )
+        if role == "TEAMMATE":
+            teammate_kfs.append(kfs)
+        else:
+            enemy_kfs.append(kfs)
+        idx += 1
+
+    # Build safe recommended route along YOU's real walkable path
+    you_kfs = players[0]["keyframes"]
+    route_pts = [{"x": k["x"], "y": k["y"]} for k in you_kfs[:5]]
+    if len(route_pts) < 2:
+        route_pts.append({"x": _clamp_xy(route_pts[0]["x"] + 2.0), "y": route_pts[0]["y"]})
+
+    routes = [
+        {
+            "label_pt": f"Rota segura ({you_side}) — esperar suporte antes de abrir"
+            if you_side == "TR"
+            else f"Posicionamento seguro ({you_side}) — jogar para trade/info",
+            "role": "ENTRY" if you_side == "TR" else "RETAKE",
+            "points": route_pts,
+        }
+    ]
+
+    # Pick realistic utility targets from YOU's position toward nearest enemy in that round
+    mid_you = you_kfs[min(len(you_kfs) - 1, max(0, len(you_kfs) // 2))]
+    target_enemy = None
+    if enemy_kfs:
+        best_dist = 999999.0
+        for ek in enemy_kfs:
+            ep = ek[min(len(ek) - 1, max(0, len(ek) // 2))]
+            d2 = (ep["x"] - mid_you["x"]) ** 2 + (ep["y"] - mid_you["y"]) ** 2
+            if d2 < best_dist:
+                best_dist = d2
+                target_enemy = ep
+
+    tx = target_enemy["x"] if target_enemy else _clamp_xy(mid_you["x"] + 8.0)
+    ty = target_enemy["y"] if target_enemy else _clamp_xy(mid_you["y"] - 8.0)
+    smoke_x = _clamp_xy((mid_you["x"] + tx) * 0.52)
+    smoke_y = _clamp_xy((mid_you["y"] + ty) * 0.52)
+    flash_x = _clamp_xy(mid_you["x"] + (tx - mid_you["x"]) * 0.68)
+    flash_y = _clamp_xy(mid_you["y"] + (ty - mid_you["y"]) * 0.68)
+
+    sup_kf = teammate_kfs[0][min(len(teammate_kfs[0]) - 1, 1)] if teammate_kfs else mid_you
+    utilities = [
+        {
+            "type": "SMOKE",
+            "thrower_label": "Tu" if you_side == "CT" else "Suporte",
+            "from_x": mid_you["x"],
+            "from_y": mid_you["y"],
+            "to_x": smoke_x,
+            "to_y": smoke_y,
+            "throw_sec": 1.2,
+            "detonate_sec": 2.8,
+            "duration_sec": 12.0,
+            "note_pt": f"Smoke para cortar linha de visão ({callout or 'zona de contacto'})",
+        },
+        {
+            "type": "FLASH",
+            "thrower_label": "Suporte",
+            "from_x": sup_kf["x"],
+            "from_y": sup_kf["y"],
+            "to_x": flash_x,
+            "to_y": flash_y,
+            "throw_sec": max(1.5, round(mid_you["t"] * 0.7, 1)),
+            "detonate_sec": max(2.7, round(mid_you["t"] * 0.7 + 1.2, 1)),
+            "duration_sec": 2.0,
+            "note_pt": "Pop-flash de suporte antes do duelo",
+        },
+    ]
+
+    return {
+        "side": you_side,
+        "zone": callout or "Mapa",
+        "title_pt": f"Ronda {round_num} ({you_side}) — Correção em {callout or map_slug.title()}",
+        "summary_pt": improvement_text,
+        "duration_sec": duration_sec,
+        "players": players,
+        "routes": routes,
+        "utilities": utilities,
+        "captions": [
+            {"t": 0.0, "text_pt": f"Ronda {round_num} ({you_side}): mantém posição segura sem peek seco."},
+            {"t": 1.2, "text_pt": "Lança smoke para negar visão antes de disputar a zona."},
+            {"t": max(2.7, round(mid_you["t"] * 0.7 + 1.2, 1)), "text_pt": "Abre apenas após a flash de suporte ou joga para trade."},
+        ],
+    }
+
+
 async def generate_match_simulation(
     conn: sqlite3.Connection,
     match_id: int,
     req: SimulateMatchRequest,
 ) -> dict[str, Any] | None:
-    """Generates (and caches) a 2D tactical SimulationScenario for a specific match improvement."""
+    """Generates (and caches) a 2D tactical SimulationScenario grounded in the real round."""
     match_row = conn.execute(
         "SELECT id, map_slug, analyzed_player FROM matches WHERE id = ?",
         (match_id,),
@@ -65,9 +241,21 @@ async def generate_match_simulation(
             except Exception:
                 pass
 
-    anchor = find_best_tactic_anchor(map_slug, callout=req.callout, hint_text=req.improvement_text)
-    if not anchor:
-        anchor = {
+    # 1. Ground coordinates in the ACTUAL round frames from the demo (never outside map walls!)
+    base_sim = _build_round_grounded_scenario(
+        conn,
+        match_id=match_id,
+        map_slug=map_slug,
+        round_num=req.round_num,
+        resolved_player=resolved_player,
+        callout=req.callout,
+        improvement_text=req.improvement_text,
+    )
+
+    # 2. Fallback to curated tactical anchor if no round_player_frames exist for that round
+    if base_sim is None:
+        anchor = find_best_tactic_anchor(map_slug, callout=req.callout, hint_text=req.improvement_text)
+        base_sim = anchor or {
             "zone": req.callout or "A Site",
             "side": "TR",
             "title_pt": f"Simulação Tática — {map_slug.title()}",
@@ -88,62 +276,55 @@ async def generate_match_simulation(
             "captions": [{"t": 0.0, "text_pt": req.improvement_text}],
         }
 
-    # Try tailoring with Gemini (low-token prompt with anchor)
-    llm_payload = {
-        "map_slug": map_slug,
-        "round_num": req.round_num,
-        "callout": req.callout,
-        "improvement_text": req.improvement_text,
-        "anchor_play": anchor,
-    }
-    llm_raw = await _call_llm_json(SIM_SYSTEM_PROMPT, json.dumps(llm_payload, ensure_ascii=False))
-
-    scenario: SimulationScenario | None = None
-    if llm_raw and isinstance(llm_raw, dict):
-        try:
-            scenario = SimulationScenario.model_validate(
-                {
-                    "match_id": match_id,
-                    "round_num": req.round_num,
-                    "map_slug": map_slug,
-                    "side": llm_raw.get("side") or anchor.get("side", "TR"),
-                    "title_pt": llm_raw.get("title_pt") or anchor.get("title_pt", "Simulação Tática"),
-                    "summary_pt": llm_raw.get("summary_pt") or req.improvement_text,
-                    "target_zone": llm_raw.get("target_zone") or req.callout or anchor.get("zone", "Mapa"),
-                    "duration_sec": float(llm_raw.get("duration_sec") or anchor.get("duration_sec", 14.0)),
-                    "source": "llm",
-                    "cached": False,
-                    "players": llm_raw.get("players") or anchor.get("players", []),
-                    "routes": llm_raw.get("routes") or anchor.get("routes", []),
-                    "utilities": llm_raw.get("utilities") or anchor.get("utilities", []),
-                    "captions": llm_raw.get("captions") or anchor.get("captions", []),
-                }
-            )
-        except Exception:
-            scenario = None
-
-    if scenario is None:
-        base_captions = list(anchor.get("captions", []))
-        if req.improvement_text:
-            base_captions.insert(0, {"t": 0.0, "text_pt": f"Foco: {req.improvement_text}"})
-        scenario = SimulationScenario.model_validate(
+    # 3. Ask Gemini ONLY for tactical coaching text & captions (never raw X/Y coordinates!)
+    llm_raw = await _call_llm_json(
+        SIM_TEXT_PROMPT,
+        json.dumps(
             {
-                "match_id": match_id,
-                "round_num": req.round_num,
                 "map_slug": map_slug,
-                "side": anchor.get("side", "TR"),
-                "title_pt": anchor.get("title_pt", f"Simulação {map_slug.title()}"),
-                "summary_pt": req.improvement_text or anchor.get("summary_pt", ""),
-                "target_zone": req.callout or anchor.get("zone", "Mapa"),
-                "duration_sec": float(anchor.get("duration_sec", 14.0)),
-                "source": "deterministic_engine",
-                "cached": False,
-                "players": anchor.get("players", []),
-                "routes": anchor.get("routes", []),
-                "utilities": anchor.get("utilities", []),
-                "captions": base_captions,
-            }
-        )
+                "round_num": req.round_num,
+                "side": base_sim.get("side", "CT"),
+                "callout": req.callout or base_sim.get("zone", "Mapa"),
+                "improvement_text": req.improvement_text,
+                "utilities": [u.get("note_pt") for u in base_sim.get("utilities", [])],
+            },
+            ensure_ascii=False,
+        ),
+    )
+
+    source = "deterministic_engine"
+    title_pt = str(base_sim.get("title_pt", f"Simulação {map_slug.title()}"))
+    summary_pt = str(req.improvement_text or base_sim.get("summary_pt", ""))
+    captions = list(base_sim.get("captions", []))
+
+    if llm_raw and isinstance(llm_raw, dict):
+        if llm_raw.get("title_pt"):
+            title_pt = str(llm_raw["title_pt"])[:80]
+            source = "llm"
+        if llm_raw.get("summary_pt"):
+            summary_pt = str(llm_raw["summary_pt"])
+            source = "llm"
+        if isinstance(llm_raw.get("captions"), list) and llm_raw["captions"]:
+            captions = llm_raw["captions"]
+
+    scenario = SimulationScenario.model_validate(
+        {
+            "match_id": match_id,
+            "round_num": req.round_num,
+            "map_slug": map_slug,
+            "side": base_sim.get("side", "CT"),
+            "title_pt": title_pt,
+            "summary_pt": summary_pt,
+            "target_zone": req.callout or base_sim.get("zone", "Mapa"),
+            "duration_sec": float(base_sim.get("duration_sec", 14.0)),
+            "source": source,
+            "cached": False,
+            "players": base_sim.get("players", []),
+            "routes": base_sim.get("routes", []),
+            "utilities": base_sim.get("utilities", []),
+            "captions": captions,
+        }
+    )
 
     out_dict = scenario.model_dump()
     conn.execute(
