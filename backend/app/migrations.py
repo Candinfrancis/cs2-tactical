@@ -216,6 +216,22 @@ def _m007_demo_analytics_v2(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m008_aim_spray_stats(conn: sqlite3.Connection) -> None:
+    """Adds firearm shot, missed shot, accuracy, and spray accuracy columns to match_players."""
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(match_players)").fetchall()}
+    additions = [
+        ("shots_fired", "INTEGER NOT NULL DEFAULT 0"),
+        ("shots_hit", "INTEGER NOT NULL DEFAULT 0"),
+        ("missed_shots", "INTEGER NOT NULL DEFAULT 0"),
+        ("accuracy_pct", "REAL NOT NULL DEFAULT 0.0"),
+        ("spray_shots", "INTEGER NOT NULL DEFAULT 0"),
+        ("spray_accuracy_pct", "REAL NOT NULL DEFAULT 0.0"),
+    ]
+    for col_name, col_def in additions:
+        if col_name not in cols:
+            conn.execute(f"ALTER TABLE match_players ADD COLUMN {col_name} {col_def}")
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -224,6 +240,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (5, "005_tactical_setups_table", _m005_tactical_setups_table),
     (6, "006_map_tactical_notes", _m006_map_tactical_notes),
     (7, "007_demo_analytics_v2", _m007_demo_analytics_v2),
+    (8, "008_aim_spray_stats", _m008_aim_spray_stats),
 ]
 
 

@@ -129,6 +129,32 @@ class NormalizedPurchase:
 
 
 @dataclass
+class NormalizedShot:
+    tick: int
+    round_num: int
+    player_steamid: str
+    player_name: str
+    weapon: str
+
+
+NON_FIREARM_WEAPONS = {
+    "knife",
+    "knife_t",
+    "bayonet",
+    "hegrenade",
+    "flashbang",
+    "smokegrenade",
+    "molotov",
+    "incgrenade",
+    "inferno",
+    "decoy",
+    "c4",
+    "planted_c4",
+    "taser",
+}
+
+
+@dataclass
 class NormalizedDemo:
     match_id: str
     map_slug: str
@@ -141,6 +167,7 @@ class NormalizedDemo:
     grenades: list[NormalizedGrenade] = field(default_factory=list)
     blinds: list[NormalizedBlind] = field(default_factory=list)
     purchases: list[NormalizedPurchase] = field(default_factory=list)
+    shots: list[NormalizedShot] = field(default_factory=list)
 
 
 def _iter_rows(source: Any) -> Iterable[dict[str, Any]]:
@@ -161,6 +188,7 @@ def normalize_raw_events(
     raw_players: Any = None,
     raw_blinds: Any = None,
     raw_purchases: Any = None,
+    raw_shots: Any = None,
     demo_path: str = "",
     tickrate: int = 64,
 ) -> NormalizedDemo:
@@ -335,6 +363,26 @@ def normalize_raw_events(
         )
     purchases.sort(key=lambda p: (p.round_num, p.tick))
 
+    shots: list[NormalizedShot] = []
+    for row in _iter_rows(raw_shots):
+        raw_w = str(row.get("weapon") or "").lower().replace("weapon_", "").strip()
+        if not raw_w or raw_w in NON_FIREARM_WEAPONS or "knife" in raw_w or "grenade" in raw_w:
+            continue
+        weapon = _clean_weapon_name(raw_w) or raw_w
+        round_num = _to_int(row.get("round_num") or row.get("total_rounds_played"), 0) + (
+            0 if "round_num" in row else 1
+        )
+        shots.append(
+            NormalizedShot(
+                tick=_to_int(row.get("tick")),
+                round_num=max(1, round_num),
+                player_steamid=str(row.get("user_steamid") or row.get("player_steamid") or "").strip(),
+                player_name=str(row.get("user_name") or row.get("player_name") or "").strip(),
+                weapon=weapon,
+            )
+        )
+    shots.sort(key=lambda s: (s.round_num, s.tick))
+
     return NormalizedDemo(
         match_id=match_id,
         map_slug=clean_map,
@@ -347,6 +395,7 @@ def normalize_raw_events(
         grenades=grenades,
         blinds=blinds,
         purchases=purchases,
+        shots=shots,
     )
 
 
@@ -371,6 +420,7 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
                 "inferno_startburn",
                 "player_blind",
                 "item_purchase",
+                "weapon_fire",
             ],
             player=["X", "Y", "team_name"],
             other=["total_rounds_played"],
@@ -405,5 +455,6 @@ def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
         raw_players=player_info,
         raw_blinds=events.get("player_blind"),
         raw_purchases=events.get("item_purchase"),
+        raw_shots=events.get("weapon_fire"),
         demo_path=str(decompressed),
     )

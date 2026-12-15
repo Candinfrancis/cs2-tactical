@@ -50,26 +50,47 @@ def compare_match_to_pro(
         ).fetchone()
 
     if player_row:
-        resolved_player = str(player_row["player_name"])
-        kills = int(player_row["kills"] or 0)
-        deaths = int(player_row["deaths"] or 0)
-        assists = int(player_row["assists"] or 0)
-        adr = float(player_row["adr"] or 0.0)
-        kd = float(player_row["kd_ratio"] or round(kills / max(deaths, 1), 2))
-        hs_pct = float(player_row["hs_pct"] or 0.0)
-        op_k = int(player_row["opening_kills"] or 0)
-        op_d = int(player_row["opening_deaths"] or 0)
+        row_dict = dict(player_row)
+        resolved_player = str(row_dict["player_name"])
+        kills = int(row_dict.get("kills") or 0)
+        deaths = int(row_dict.get("deaths") or 0)
+        assists = int(row_dict.get("assists") or 0)
+        headshots = int(row_dict.get("headshots") or 0)
+        adr = float(row_dict.get("adr") or 0.0)
+        kd = float(row_dict.get("kd_ratio") or round(kills / max(deaths, 1), 2))
+        hs_pct = float(row_dict.get("hs_pct") or 0.0)
+        op_k = int(row_dict.get("opening_kills") or 0)
+        op_d = int(row_dict.get("opening_deaths") or 0)
         opening_success_pct = round((op_k / max(op_k + op_d, 1)) * 100.0, 1) if (op_k + op_d) > 0 else 50.0
-        flash_assists = int(player_row["flash_assists"] or 0)
-        util_thrown = int(player_row["utility_thrown"] or 0)
+        flash_assists = int(row_dict.get("flash_assists") or 0)
+        util_thrown = int(row_dict.get("utility_thrown") or 0)
         util_per_round = round(util_thrown / total_rounds, 2)
-        # Approximate trade/impact participation from assists + opening kills relative to deaths
         trade_pct = round(min(100.0, ((assists + op_k) / max(deaths + kills, 1)) * 100.0), 1)
+        shots_fired = int(row_dict.get("shots_fired") or 0)
+        shots_hit = int(row_dict.get("shots_hit") or 0)
+        missed_shots = int(row_dict.get("missed_shots") or 0)
+        accuracy_pct = float(row_dict.get("accuracy_pct") or 0.0)
+        spray_shots = int(row_dict.get("spray_shots") or 0)
+        spray_accuracy_pct = float(row_dict.get("spray_accuracy_pct") or 0.0)
     else:
         resolved_player = target_name or "Player"
-        kills = deaths = assists = op_k = op_d = flash_assists = util_thrown = 0
-        adr = kd = hs_pct = util_per_round = 0.0
+        kills = deaths = assists = headshots = op_k = op_d = flash_assists = util_thrown = 0
+        shots_fired = shots_hit = missed_shots = spray_shots = 0
+        adr = kd = hs_pct = util_per_round = accuracy_pct = spray_accuracy_pct = 0.0
         opening_success_pct = trade_pct = 0.0
+
+    scoreboard_rows = conn.execute(
+        """
+        SELECT player_name, team, kills, deaths, assists, headshots, adr, hs_pct, kd_ratio,
+               opening_kills, opening_deaths, flash_assists, utility_thrown,
+               shots_fired, shots_hit, missed_shots, accuracy_pct, spray_shots, spray_accuracy_pct
+        FROM match_players
+        WHERE match_id = ?
+        ORDER BY kills DESC, adr DESC
+        """,
+        (match_id,),
+    ).fetchall()
+    scoreboard = [dict(r) for r in scoreboard_rows]
 
     # Mistake penalties from demo_mistakes
     mistakes = conn.execute(
@@ -115,6 +136,16 @@ def compare_match_to_pro(
         "kills": kills,
         "deaths": deaths,
         "assists": assists,
+        "headshots": headshots,
+        "opening_kills": op_k,
+        "opening_deaths": op_d,
+        "utility_thrown": util_thrown,
+        "shots_fired": shots_fired,
+        "shots_hit": shots_hit,
+        "missed_shots": missed_shots,
+        "accuracy_pct": round(accuracy_pct, 1),
+        "spray_shots": spray_shots,
+        "spray_accuracy_pct": round(spray_accuracy_pct, 1),
     }
 
     deltas = {
@@ -179,4 +210,5 @@ def compare_match_to_pro(
         "pillars": pillars,
         "mistake_counts": mistake_counts,
         "benchmarks_by_side": benchmarks,
+        "scoreboard": scoreboard,
     }

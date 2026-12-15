@@ -129,14 +129,49 @@ def persist_normalized_demo(
         hs_pct = round((p_hs / max(kills_n, 1)) * 100.0, 1) if kills_n > 0 else 0.0
         adr = round(p_dmg / rounds_denom, 1)
 
+        # Shots fired, hits, missed shots, accuracy %, and spray accuracy %
+        non_firearm = {"hegrenade", "inferno", "molotov", "incgrenade", "flashbang", "smokegrenade", "knife"}
+        p_shots = [s for s in demo.shots if s.player_steamid == sid]
+        p_firearm_hits = [
+            d for d in demo.damages
+            if d.attacker_steamid == sid
+            and d.attacker_steamid != d.victim_steamid
+            and d.weapon.lower() not in non_firearm
+            and "knife" not in d.weapon.lower()
+        ]
+        shots_fired = len(p_shots)
+        shots_hit = min(len(p_firearm_hits), shots_fired) if shots_fired > 0 else 0
+        missed_shots = max(0, shots_fired - shots_hit)
+        accuracy_pct = round((shots_hit / max(shots_fired, 1)) * 100.0, 1) if shots_fired > 0 else 0.0
+
+        # Spray shots: consecutive shots in same round <= 22 ticks (~0.34s at 64 tick)
+        hit_ticks_by_round: dict[int, list[int]] = {}
+        for d in p_firearm_hits:
+            hit_ticks_by_round.setdefault(d.round_num, []).append(d.tick)
+
+        spray_shots = 0
+        spray_hits = 0
+        prev_round = -1
+        prev_tick = -999
+        for s in p_shots:
+            if s.round_num == prev_round and 0 < (s.tick - prev_tick) <= 22:
+                spray_shots += 1
+                rticks = hit_ticks_by_round.get(s.round_num, [])
+                if any(-2 <= (ht - s.tick) <= 6 for ht in rticks):
+                    spray_hits += 1
+            prev_round = s.round_num
+            prev_tick = s.tick
+        spray_accuracy_pct = round((spray_hits / max(spray_shots, 1)) * 100.0, 1) if spray_shots > 0 else 0.0
+
         conn.execute(
             """
             INSERT INTO match_players (
                 match_id, steamid, player_name, team, kills, deaths, assists, headshots,
                 damage, adr, hs_pct, kd_ratio, opening_kills, opening_deaths,
-                flash_assists, utility_thrown
+                flash_assists, utility_thrown,
+                shots_fired, shots_hit, missed_shots, accuracy_pct, spray_shots, spray_accuracy_pct
             )
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             ON CONFLICT(match_id, steamid) DO UPDATE SET
                 player_name = excluded.player_name,
                 team = excluded.team,
@@ -151,7 +186,13 @@ def persist_normalized_demo(
                 opening_kills = excluded.opening_kills,
                 opening_deaths = excluded.opening_deaths,
                 flash_assists = excluded.flash_assists,
-                utility_thrown = excluded.utility_thrown
+                utility_thrown = excluded.utility_thrown,
+                shots_fired = excluded.shots_fired,
+                shots_hit = excluded.shots_hit,
+                missed_shots = excluded.missed_shots,
+                accuracy_pct = excluded.accuracy_pct,
+                spray_shots = excluded.spray_shots,
+                spray_accuracy_pct = excluded.spray_accuracy_pct
             """,
             (
                 match_id,
@@ -170,6 +211,12 @@ def persist_normalized_demo(
                 p_op_d,
                 p_flash_assists,
                 p_util,
+                shots_fired,
+                shots_hit,
+                missed_shots,
+                accuracy_pct,
+                spray_shots,
+                spray_accuracy_pct,
             ),
         )
 

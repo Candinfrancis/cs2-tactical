@@ -498,3 +498,46 @@ def test_utility_grenades_persisted_to_heatmap(client: TestClient) -> None:
     types = {p["event_type"] for p in resp.json()}
     assert "SMOKE" in types
     assert "FLASH" in types
+
+
+def test_aim_shots_missed_and_spray_extraction(client: TestClient) -> None:
+    from app.analytics.normalizer import (
+        NormalizedDamage,
+        NormalizedDemo,
+        NormalizedPlayer,
+        NormalizedRound,
+        NormalizedShot,
+    )
+    from app.analytics.persistence import persist_normalized_demo
+    from app.db import get_db
+
+    demo = NormalizedDemo(
+        match_id="aim-spray-unit-test",
+        map_slug="cache",
+        demo_path="data/demos/aim_test.dem",
+        players=[NormalizedPlayer(steamid="76561198000000099", name="Gundi", team="CT")],
+        rounds=[NormalizedRound(round_num=1, winner_side="CT", ct_score=1, t_score=0)],
+        shots=[
+            NormalizedShot(tick=100, round_num=1, player_steamid="76561198000000099", player_name="Gundi", weapon="ak47"),
+            NormalizedShot(tick=108, round_num=1, player_steamid="76561198000000099", player_name="Gundi", weapon="ak47"),
+            NormalizedShot(tick=116, round_num=1, player_steamid="76561198000000099", player_name="Gundi", weapon="ak47"),
+            NormalizedShot(tick=200, round_num=1, player_steamid="76561198000000099", player_name="Gundi", weapon="ak47"),
+        ],
+        damages=[
+            NormalizedDamage(tick=100, round_num=1, attacker_steamid="76561198000000099", attacker_name="Gundi", victim_steamid="enemy1", weapon="ak47", dmg_health=27),
+            NormalizedDamage(tick=108, round_num=1, attacker_steamid="76561198000000099", attacker_name="Gundi", victim_steamid="enemy1", weapon="ak47", dmg_health=27),
+        ],
+    )
+    with get_db() as conn:
+        match_id = persist_normalized_demo(conn, demo, target_player_name="Gundi", demo_type="mine")
+
+    resp = client.get(f"/api/analytics/matches/{match_id}/compare?player_name=Gundi")
+    assert resp.status_code == 200
+    pm = resp.json()["player_metrics"]
+    assert pm["shots_fired"] == 4
+    assert pm["shots_hit"] == 2
+    assert pm["missed_shots"] == 2
+    assert pm["accuracy_pct"] == 50.0
+    assert pm["spray_shots"] == 2
+    assert pm["spray_accuracy_pct"] == 50.0
+    assert len(resp.json()["scoreboard"]) == 1
