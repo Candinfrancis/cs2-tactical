@@ -703,3 +703,15 @@ def test_ai_models_list_endpoint(client: TestClient) -> None:
     data = resp.json()
     assert "models" in data
     assert len(data["models"]) >= 1
+
+
+def test_cs2_real_utility_radii_scale() -> None:
+    from app.tactical.radar import get_utility_radii_pct
+
+    mirage_r = get_utility_radii_pct("mirage")
+    nuke_r = get_utility_radii_pct("nuke")
+    dust2_r = get_utility_radii_pct("dust2")
+    # Smaller map scale (dust2=4.4) yields larger radar% smoke than larger scale (nuke=7.0)
+    assert dust2_r["smoke_radius_pct"] > mirage_r["smoke_radius_pct"] > nuke_r["smoke_radius_pct"]
+    assert 2.0 <= nuke_r["smoke_radius_pct"] <= 3.0
+    assert 3.0 <= dust2_r["smoke_radius_pct"] <= 4.2

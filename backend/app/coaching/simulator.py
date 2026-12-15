@@ -6,6 +6,7 @@ from typing import Any
 from app.coaching.simulation_schema import SimulateMatchRequest, SimulationScenario
 from app.coaching.tactics_library import find_best_tactic_anchor
 from app.services.ai_provider import _call_llm_json
+from app.tactical.radar import get_utility_radii_pct
 
 
 SIM_TEXT_PROMPT = """Tu és um Coach Tático de CS2.
@@ -307,6 +308,7 @@ async def generate_match_simulation(
         if isinstance(llm_raw.get("captions"), list) and llm_raw["captions"]:
             captions = llm_raw["captions"]
 
+    radii = get_utility_radii_pct(map_slug)
     scenario = SimulationScenario.model_validate(
         {
             "match_id": match_id,
@@ -317,6 +319,8 @@ async def generate_match_simulation(
             "summary_pt": summary_pt,
             "target_zone": req.callout or base_sim.get("zone", "Mapa"),
             "duration_sec": float(base_sim.get("duration_sec", 14.0)),
+            "smoke_radius_pct": radii["smoke_radius_pct"],
+            "molotov_radius_pct": radii["molotov_radius_pct"],
             "source": source,
             "cached": False,
             "players": base_sim.get("players", []),

@@ -38,6 +38,9 @@ class SimUtilityAction(BaseModel):
     throw_sec: float = Field(..., ge=0.0, le=60.0)
     detonate_sec: float = Field(..., ge=0.0, le=60.0)
     duration_sec: float = Field(default=15.0, ge=0.5, le=25.0)
+    throw_type: str = ""
+    callout_from: str = ""
+    callout_to: str = ""
     note_pt: str = ""
 
 
@@ -55,6 +58,8 @@ class SimulationScenario(BaseModel):
     summary_pt: str
     target_zone: str
     duration_sec: float = Field(default=16.0, ge=4.0, le=45.0)
+    smoke_radius_pct: float = Field(default=3.22, ge=1.0, le=8.0)
+    molotov_radius_pct: float = Field(default=2.64, ge=1.0, le=8.0)
     source: str = "deterministic_engine"
     cached: bool = False
     players: list[SimPlayerActor] = Field(default_factory=list)

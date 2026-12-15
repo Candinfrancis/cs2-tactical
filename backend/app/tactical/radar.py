@@ -29,6 +29,23 @@ def get_radar_config(map_slug: str) -> dict[str, Any]:
     return {"map_slug": slug, "layers": ["callouts", "utility", "kills", "routes"], **meta}
 
 
+def get_utility_radii_pct(map_slug: str) -> dict[str, float]:
+    """
+    Computes true CS2 utility radii in radar percentage (0..100) using each map's official scale.
+    In CS2, radar overviews are 1024px wide (world width = scale * 1024).
+    Volumetric smoke radius ~165 units; Molotov fire radius ~135 units; HE radius ~115 units.
+    """
+    meta = MAP_RADAR_META.get(map_slug.lower(), {"scale": 5.0})
+    scale = float(meta.get("scale", 5.0))
+    world_width = max(1000.0, scale * 1024.0)
+    return {
+        "smoke_radius_pct": round((165.0 / world_width) * 100.0, 2),
+        "molotov_radius_pct": round((135.0 / world_width) * 100.0, 2),
+        "he_radius_pct": round((115.0 / world_width) * 100.0, 2),
+        "flash_radius_pct": 2.4,
+    }
+
+
 def build_heatmap(
     map_slug: str,
     points: list[dict[str, Any]],

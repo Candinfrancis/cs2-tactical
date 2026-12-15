@@ -52,3 +52,11 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **SIM-TASK-10:** Controlos de Reprodução & Modo Comparação — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
 - **SIM-TASK-11:** Ligações Clicáveis nas Melhorias do Coach IA — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
 - **SIM-TASK-12:** Testes, Build & Documentação Final — `COMPLETED` (`backend/tests/test_api.py`, `TASKS.md`)
+
+## Phase H — Smokes Reais & Escala Real CS2
+- **REAL-TASK-01:** Escala Real de Utilitários CS2 por Mapa (`backend/app/tactical/radar.py`, `simulation_schema.py`) — `COMPLETED` (`backend/app/tactical/radar.py`, `backend/app/coaching/simulation_schema.py`, `backend/app/coaching/simulator.py`, `backend/tests/test_api.py`)
+- **REAL-TASK-02:** Extrator de Utilitários Reais de Demos Pro (`pro_utilities.py` + migração v11) — `PENDING`
+- **REAL-TASK-03:** Enriquecimento dos Lineups Reais com Tipo de Lançamento & Choke Points — `PENDING`
+- **REAL-TASK-04:** Seleção Inteligente de Smokes Reais no Simulador (`simulator.py`) — `PENDING`
+- **REAL-TASK-05:** Renderização Realista & Tooltip de Treino no Simulador 2D — `PENDING`
+- **REAL-TASK-06:** Backfill das Demos Pro, Testes & Verificação Final — `PENDING`
