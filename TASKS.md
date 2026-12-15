@@ -83,13 +83,13 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **STOR-TASK-12:** Auditoria de Chamadas Duplicadas no Frontend — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
 - **ECON-TASK-01:** Extração de Compras & Tier Económico por Ronda (Migração v12) — `COMPLETED` (`backend/app/migrations.py`, `backend/app/analytics/round_economy.py`, `backend/app/services/demo_parser.py`)
 - **ECON-TASK-02:** Padrões Económicos & Sucesso dos Pros por Budget — `COMPLETED` (`backend/app/analytics/round_economy.py`, `backend/app/services/demo_parser.py`)
-- **ECON-TASK-03:** Injetar Armas & Budget no Dossiê do Coach IA — `PENDING`
-- **ECON-TASK-04:** Perfis Balísticos por Arma (`weapon_profiles.py`) — `PENDING`
-- **ECON-TASK-05:** Seletor de Budget/Arma & Boost Pro no Simulador 2D — `PENDING`
-- **ECON-TASK-06:** Testes Dedicados de Economia & Armas por Ronda — `PENDING`
-- **AUTO-TASK-01:** Schema de Feedback por Categorias (`match_coach.py`) — `PENDING`
-- **AUTO-TASK-02:** Auto-Análise Automática no Upload de Demo Pessoal (`intel.py`) — `PENDING`
-- **AUTO-TASK-03:** Notificação Imediata Pós-Upload na UI — `PENDING`
-- **AUTO-TASK-04:** Painel de Categorias no `MatchDetailCoach.tsx` — `PENDING`
-- **STOR-TASK-13:** Testes Unitários & Build Completo — `PENDING`
-- **STOR-TASK-14:** Lista de Melhorias Futuras (Coaching IA & App) — `PENDING`
+- **ECON-TASK-03:** Injetar Armas & Budget no Dossiê do Coach IA — `COMPLETED` (`backend/app/coaching/dossier.py`, `backend/app/coaching/match_coach.py`)
+- **ECON-TASK-04:** Perfis Balísticos por Arma (`weapon_profiles.py`) — `COMPLETED` (`backend/app/coaching/weapon_profiles.py`, `backend/app/coaching/simulation_schema.py`, `backend/app/coaching/simulator.py`)
+- **ECON-TASK-05:** Seletor de Budget/Arma & Boost Pro no Simulador 2D — `COMPLETED` (`frontend/src/api.ts`, `frontend/src/components/TacticalSimulatorModal.tsx`)
+- **ECON-TASK-06:** Testes Dedicados de Economia & Armas por Ronda — `COMPLETED` (`backend/tests/test_api.py`, `backend/app/analytics/round_economy.py`)
+- **AUTO-TASK-01:** Schema de Feedback por Categorias (`match_coach.py`) — `COMPLETED` (`backend/app/coaching/match_coach.py`, `frontend/src/types.ts`)
+- **AUTO-TASK-02:** Auto-Análise Automática no Upload de Demo Pessoal (`intel.py`) — `COMPLETED` (`backend/app/routers/intel.py`, `backend/app/services/demo_parser.py`)
+- **AUTO-TASK-03:** Notificação Imediata Pós-Upload na UI — `COMPLETED` (`frontend/src/App.tsx`)
+- **AUTO-TASK-04:** Painel de Categorias no `MatchDetailCoach.tsx` — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
+- **STOR-TASK-13:** Testes Unitários & Build Completo — `COMPLETED` (`43 passed`, `tsc -b frontend` & `vite build` OK)
+- **STOR-TASK-14:** Lista de Melhorias Futuras (Coaching IA & App) — `COMPLETED` (entregue no relatório final)
