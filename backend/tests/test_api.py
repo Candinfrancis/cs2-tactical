@@ -614,3 +614,41 @@ def test_persist_round_frames_for_replay(client: TestClient) -> None:
     resp = client.get(f"/api/analytics/matches/{match_id}/rounds/1/replay")
     assert resp.status_code == 200
     assert len(resp.json()["frames"]) == 2
+
+
+def test_simulation_scenario_schema_validation() -> None:
+    from app.coaching.simulation_schema import SimulationScenario
+
+    scenario = SimulationScenario(
+        match_id=1,
+        round_num=4,
+        map_slug="mirage",
+        side="TR",
+        title_pt="Execução A com Smoke Window + CT",
+        summary_pt="Lançar smoke CT e flash de suporte antes da entrada por Ramp.",
+        target_zone="A Site",
+        duration_sec=14.0,
+        players=[
+            {
+                "id": "p1",
+                "label": "Tu (Entry)",
+                "role": "YOU",
+                "keyframes": [{"t": 0.0, "x": 70.0, "y": 64.0}, {"t": 6.0, "x": 57.0, "y": 74.0}],
+            }
+        ],
+        utilities=[
+            {
+                "type": "SMOKE",
+                "from_x": 78.0,
+                "from_y": 58.0,
+                "to_x": 45.0,
+                "to_y": 81.0,
+                "throw_sec": 1.0,
+                "detonate_sec": 3.0,
+                "duration_sec": 15.0,
+                "note_pt": "Smoke Ticket / CT",
+            }
+        ],
+    )
+    assert scenario.map_slug == "mirage"
+    assert scenario.utilities[0].type == "SMOKE"
