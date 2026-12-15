@@ -695,3 +695,11 @@ def test_simulate_match_endpoint_and_cache(client: TestClient) -> None:
     r2 = client.post(f"/api/coaching/matches/{match_id}/simulate", json=payload)
     assert r2.status_code == 200
     assert r2.json()["cached"] is True
+
+
+def test_ai_models_list_endpoint(client: TestClient) -> None:
+    resp = client.get("/api/intel/ai/models")
+    assert resp.status_code == 200
+    data = resp.json()
+    assert "models" in data
+    assert len(data["models"]) >= 1

@@ -1,14 +1,92 @@
 import base64
 import json
 import logging
+from pathlib import Path
 from typing import Any
 
 import httpx
 
-from app.config import settings
+from app.config import BASE_DIR, settings
 from app.models import EconomyRecommendationOut, EconomyRequest
 
 logger = logging.getLogger("cs2_copilot")
+
+
+async def list_available_ai_models() -> dict[str, Any]:
+    """Lists models accessible by the active API key (fetches live from Gemini when configured)."""
+    provider = settings.ai_provider.lower().strip()
+    models: list[dict[str, str]] = []
+
+    if provider == "gemini" and settings.gemini_api_key:
+        try:
+            async with httpx.AsyncClient(timeout=12.0) as client:
+                res = await client.get(
+                    "https://generativelanguage.googleapis.com/v1beta/models",
+                    headers={"x-goog-api-key": settings.gemini_api_key},
+                )
+                res.raise_for_status()
+                for m in res.json().get("models", []):
+                    name = str(m.get("name", "")).replace("models/", "")
+                    methods = m.get("supportedGenerationMethods", [])
+                    if (
+                        "generateContent" in methods
+                        and "gemini" in name
+                        and not any(
+                            skip in name
+                            for skip in ("tts", "image", "transcribe", "robotics", "computer-use", "nano-banana")
+                        )
+                    ):
+                        models.append(
+                            {
+                                "id": name,
+                                "display_name": str(m.get("displayName") or name),
+                            }
+                        )
+        except Exception as exc:
+            logger.warning("list_gemini_models_failed error=%s", exc)
+
+    if not models:
+        models = [
+            {"id": settings.ai_model, "display_name": settings.ai_model},
+            {"id": "gemini-flash-lite-latest", "display_name": "Gemini Flash-Lite Latest"},
+            {"id": "gemini-flash-latest", "display_name": "Gemini Flash Latest"},
+            {"id": "gemini-2.5-flash", "display_name": "Gemini 2.5 Flash"},
+            {"id": "gemini-2.5-pro", "display_name": "Gemini 2.5 Pro"},
+        ]
+        # deduplicate while preserving order
+        seen: set[str] = set()
+        models = [m for m in models if not (m["id"] in seen or seen.add(m["id"]))]
+
+    return {
+        "provider": provider,
+        "active_model": settings.ai_model,
+        "models": models,
+    }
+
+
+def set_active_ai_model(model_id: str) -> dict[str, Any]:
+    """Updates active AI model in runtime settings and persists AI_MODEL to .env if present."""
+    cleaned = model_id.strip()
+    if not cleaned:
+        raise ValueError("Model ID cannot be empty")
+    settings.ai_model = cleaned
+
+    env_path = Path(BASE_DIR) / ".env"
+    if env_path.exists():
+        lines = env_path.read_text(encoding="utf-8").splitlines()
+        updated = False
+        out_lines: list[str] = []
+        for line in lines:
+            if line.startswith("AI_MODEL="):
+                out_lines.append(f"AI_MODEL={cleaned}")
+                updated = True
+            else:
+                out_lines.append(line)
+        if not updated:
+            out_lines.append(f"AI_MODEL={cleaned}")
+        env_path.write_text("\n".join(out_lines) + "\n", encoding="utf-8")
+
+    return {"provider": settings.ai_provider, "active_model": settings.ai_model}
 
 
 def ai_status() -> dict[str, Any]:

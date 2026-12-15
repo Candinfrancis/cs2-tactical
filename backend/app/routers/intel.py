@@ -5,7 +5,12 @@ from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 
 from app.db import get_db
 from app.models import SideType
-from app.services.ai_provider import ai_status, catalog_screenshot_with_vision
+from app.services.ai_provider import (
+    ai_status,
+    catalog_screenshot_with_vision,
+    list_available_ai_models,
+    set_active_ai_model,
+)
 from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
 from app.services.jobs import enqueue_background_job, get_job, list_jobs
 from app.services.post_match import build_coaching_report
@@ -17,6 +22,19 @@ router = APIRouter(prefix="/api/intel", tags=["Local Demo Intel & AI"])
 @router.get("/ai/status")
 def get_ai_and_faceit_status() -> dict[str, Any]:
     return ai_status()
+
+
+@router.get("/ai/models")
+async def get_ai_models() -> dict[str, Any]:
+    return await list_available_ai_models()
+
+
+@router.post("/ai/model")
+def change_ai_model(payload: dict[str, Any]) -> dict[str, Any]:
+    model_id = str(payload.get("model") or "").strip()
+    if not model_id:
+        raise HTTPException(status_code=400, detail="Missing 'model' field")
+    return set_active_ai_model(model_id)
 
 
 @router.get("/pro-meta/{map_slug}")

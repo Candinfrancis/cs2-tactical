@@ -1,4 +1,6 @@
-import { BarChart3, Bot, FileArchive, Trophy, Wifi, WifiOff } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { BarChart3, Bot, Cpu, FileArchive, Trophy, Wifi, WifiOff } from 'lucide-react';
+import { api } from '../api';
 import type { WsStatus } from '../hooks/useCopilotSocket';
 
 export type ActiveView = 'dashboard' | 'my-demos' | 'pro-library' | 'coach';
@@ -25,6 +27,28 @@ export function TopBar({
   playerName,
   onPlayerNameChange,
 }: TopBarProps) {
+  const [models, setModels] = useState<Array<{ id: string; display_name: string }>>([]);
+  const [activeModel, setActiveModel] = useState<string>('');
+
+  useEffect(() => {
+    api
+      .getAiModels()
+      .then((res) => {
+        setModels(res.models);
+        setActiveModel(res.active_model);
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleModelChange = async (nextModel: string) => {
+    setActiveModel(nextModel);
+    try {
+      await api.setAiModel(nextModel);
+    } catch {
+      // ignore transient errors
+    }
+  };
+
   return (
     <header className="border-b border-slate-800/90 bg-[#0b0e15]/95 backdrop-blur-md sticky top-0 z-30">
       <div className="max-w-[1920px] mx-auto px-4 py-2.5 flex flex-wrap items-center gap-3 justify-between">
@@ -64,8 +88,26 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Right: Player CS2 Name + WebSocket Status */}
+        {/* Right: AI Model Selector + Player CS2 Name + WebSocket Status */}
         <div className="flex items-center gap-2">
+          {models.length > 0 && (
+            <div className="flex items-center gap-1 bg-[#07090e] border border-slate-800 rounded-lg px-2 py-1">
+              <Cpu className="w-3.5 h-3.5 text-violet-400 shrink-0" />
+              <select
+                value={activeModel}
+                onChange={(e) => handleModelChange(e.target.value)}
+                title="Escolher modelo Gemini acessível pela tua API key"
+                className="bg-transparent text-[11px] font-semibold text-slate-200 focus:outline-none max-w-[165px]"
+              >
+                {models.map((m) => (
+                  <option key={m.id} value={m.id} className="bg-[#0b0e15] text-slate-100">
+                    {m.display_name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
+
           <input
             type="text"
             value={playerName}

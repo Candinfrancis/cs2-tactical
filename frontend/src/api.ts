@@ -91,6 +91,19 @@ export const api = {
 
   getAiStatus: () => request<AiStatus>('/api/intel/ai/status'),
 
+  getAiModels: () =>
+    request<{
+      provider: string;
+      active_model: string;
+      models: Array<{ id: string; display_name: string }>;
+    }>('/api/intel/ai/models'),
+
+  setAiModel: (model: string) =>
+    request<{ provider: string; active_model: string }>('/api/intel/ai/model', {
+      method: 'POST',
+      body: JSON.stringify({ model }),
+    }),
+
   getCoachingReport: (mapSlug?: string, useAi = false) => {
     const params = new URLSearchParams();
     if (mapSlug) params.set('map_slug', mapSlug);
