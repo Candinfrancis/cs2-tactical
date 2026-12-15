@@ -1,6 +1,8 @@
+import asyncio
 import base64
 import json
 import logging
+import time
 from pathlib import Path
 from typing import Any
 
@@ -11,37 +13,76 @@ from app.models import EconomyRecommendationOut, EconomyRequest
 
 logger = logging.getLogger("cs2_copilot")
 
+_SHARED_HTTP_CLIENT: httpx.AsyncClient | None = None
+_MODELS_CACHE: dict[str, Any] = {"ts": 0.0, "provider": "", "models": []}
+_MODELS_TTL_SEC = 600.0
+
+
+def _get_http_client() -> httpx.AsyncClient:
+    """Returns a shared persistent AsyncClient with keep-alive connection pooling."""
+    global _SHARED_HTTP_CLIENT
+    if _SHARED_HTTP_CLIENT is None or _SHARED_HTTP_CLIENT.is_closed:
+        _SHARED_HTTP_CLIENT = httpx.AsyncClient(
+            timeout=25.0,
+            limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
+        )
+    return _SHARED_HTTP_CLIENT
+
+
+async def _post_with_retry(url: str, *, headers: dict[str, str], json_payload: dict[str, Any]) -> httpx.Response:
+    """Posts JSON using the pooled HTTP client with 1 lightweight retry on 429/503."""
+    client = _get_http_client()
+    res = await client.post(url, headers=headers, json=json_payload)
+    if res.status_code in (429, 503):
+        await asyncio.sleep(0.8)
+        res = await client.post(url, headers=headers, json=json_payload)
+    res.raise_for_status()
+    return res
+
 
 async def list_available_ai_models() -> dict[str, Any]:
-    """Lists models accessible by the active API key (fetches live from Gemini when configured)."""
+    """Lists models accessible by the active API key with a 10-minute in-memory TTL cache."""
     provider = settings.ai_provider.lower().strip()
+    now = time.monotonic()
+    if (
+        _MODELS_CACHE["models"]
+        and _MODELS_CACHE["provider"] == provider
+        and (now - float(_MODELS_CACHE["ts"])) < _MODELS_TTL_SEC
+    ):
+        return {
+            "provider": provider,
+            "active_model": settings.ai_model,
+            "cached": True,
+            "models": _MODELS_CACHE["models"],
+        }
+
     models: list[dict[str, str]] = []
 
     if provider == "gemini" and settings.gemini_api_key:
         try:
-            async with httpx.AsyncClient(timeout=12.0) as client:
-                res = await client.get(
-                    "https://generativelanguage.googleapis.com/v1beta/models",
-                    headers={"x-goog-api-key": settings.gemini_api_key},
-                )
-                res.raise_for_status()
-                for m in res.json().get("models", []):
-                    name = str(m.get("name", "")).replace("models/", "")
-                    methods = m.get("supportedGenerationMethods", [])
-                    if (
-                        "generateContent" in methods
-                        and "gemini" in name
-                        and not any(
-                            skip in name
-                            for skip in ("tts", "image", "transcribe", "robotics", "computer-use", "nano-banana")
-                        )
-                    ):
-                        models.append(
-                            {
-                                "id": name,
-                                "display_name": str(m.get("displayName") or name),
-                            }
-                        )
+            client = _get_http_client()
+            res = await client.get(
+                "https://generativelanguage.googleapis.com/v1beta/models",
+                headers={"x-goog-api-key": settings.gemini_api_key},
+            )
+            res.raise_for_status()
+            for m in res.json().get("models", []):
+                name = str(m.get("name", "")).replace("models/", "")
+                methods = m.get("supportedGenerationMethods", [])
+                if (
+                    "generateContent" in methods
+                    and "gemini" in name
+                    and not any(
+                        skip in name
+                        for skip in ("tts", "image", "transcribe", "robotics", "computer-use", "nano-banana")
+                    )
+                ):
+                    models.append(
+                        {
+                            "id": name,
+                            "display_name": str(m.get("displayName") or name),
+                        }
+                    )
         except Exception as exc:
             logger.warning("list_gemini_models_failed error=%s", exc)
 
@@ -53,13 +94,17 @@ async def list_available_ai_models() -> dict[str, Any]:
             {"id": "gemini-2.5-flash", "display_name": "Gemini 2.5 Flash"},
             {"id": "gemini-2.5-pro", "display_name": "Gemini 2.5 Pro"},
         ]
-        # deduplicate while preserving order
         seen: set[str] = set()
         models = [m for m in models if not (m["id"] in seen or seen.add(m["id"]))]
+    else:
+        _MODELS_CACHE["ts"] = now
+        _MODELS_CACHE["provider"] = provider
+        _MODELS_CACHE["models"] = models
 
     return {
         "provider": provider,
         "active_model": settings.ai_model,
+        "cached": False,
         "models": models,
     }
 
@@ -147,12 +192,10 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
                     "maxOutputTokens": 700,
                 },
             }
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                res = await client.post(url, headers=headers, json=payload)
-                res.raise_for_status()
-                data = res.json()
-                text = data["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(text)
+            res = await _post_with_retry(url, headers=headers, json_payload=payload)
+            data = res.json()
+            text = data["candidates"][0]["content"]["parts"][0]["text"]
+            return json.loads(text)
 
         if provider == "anthropic":
             model = model_override or settings.ai_model
@@ -167,11 +210,11 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
                 "system": system_prompt + "\nRespond ONLY with valid JSON, no markdown fences.",
                 "messages": [{"role": "user", "content": user_text}],
             }
-            async with httpx.AsyncClient(timeout=25.0) as client:
-                res = await client.post("https://api.anthropic.com/v1/messages", headers=headers, json=payload)
-                res.raise_for_status()
-                text = res.json()["content"][0]["text"]
-                return json.loads(text)
+            res = await _post_with_retry(
+                "https://api.anthropic.com/v1/messages", headers=headers, json_payload=payload
+            )
+            text = res.json()["content"][0]["text"]
+            return json.loads(text)
 
         # OpenAI / OpenRouter / Ollama compatible endpoint
         base_url, api_key, default_model = _resolve_openai_compat()
@@ -190,11 +233,11 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
                 {"role": "user", "content": user_text},
             ],
         }
-        async with httpx.AsyncClient(timeout=25.0) as client:
-            res = await client.post(f"{base_url}/chat/completions", headers=headers, json=payload)
-            res.raise_for_status()
-            content = res.json()["choices"][0]["message"]["content"]
-            return json.loads(content)
+        res = await _post_with_retry(
+            f"{base_url}/chat/completions", headers=headers, json_payload=payload
+        )
+        content = res.json()["choices"][0]["message"]["content"]
+        return json.loads(content)
     except Exception as exc:
         logger.warning("llm_call_failed provider=%s error=%s", provider, exc)
         return None

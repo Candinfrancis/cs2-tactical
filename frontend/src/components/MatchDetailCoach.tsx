@@ -76,7 +76,8 @@ export function MatchDetailCoach({
         }
       })
       .catch(() => {});
-  }, [matchId, onSelectMatch]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const effectivePlayer = (matchPlayerOverride ?? playerName).trim();
 

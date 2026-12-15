@@ -78,9 +78,9 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **STOR-TASK-07:** Cálculo de Previsão de Sucesso (%) — `COMPLETED` (`backend/app/coaching/duel_predictor.py`, `backend/app/coaching/simulator.py`)
 - **STOR-TASK-08:** Gerador de Trocas de Tiros (`shot_exchanges`) — `COMPLETED` (`backend/app/coaching/duel_predictor.py`, `backend/app/coaching/simulator.py`)
 - **STOR-TASK-09:** Visualização de Tiros & Previsão na UI — `COMPLETED` (`frontend/src/components/TacticalSimulatorModal.tsx`)
-- **STOR-TASK-10:** Connection Pooling & Retry/Backoff no `ai_provider.py` — `PENDING`
-- **STOR-TASK-11:** Cache TTL em `/api/intel/ai/models` — `PENDING`
-- **STOR-TASK-12:** Auditoria de Chamadas Duplicadas no Frontend — `PENDING`
+- **STOR-TASK-10:** Connection Pooling & Retry/Backoff no `ai_provider.py` — `COMPLETED` (`backend/app/services/ai_provider.py`)
+- **STOR-TASK-11:** Cache TTL em `/api/intel/ai/models` — `COMPLETED` (`backend/app/services/ai_provider.py`)
+- **STOR-TASK-12:** Auditoria de Chamadas Duplicadas no Frontend — `COMPLETED` (`frontend/src/components/MatchDetailCoach.tsx`)
 - **ECON-TASK-01:** Extração de Compras & Tier Económico por Ronda (Migração v12) — `PENDING`
 - **ECON-TASK-02:** Padrões Económicos & Sucesso dos Pros por Budget — `PENDING`
 - **ECON-TASK-03:** Injetar Armas & Budget no Dossiê do Coach IA — `PENDING`
