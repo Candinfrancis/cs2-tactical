@@ -62,6 +62,7 @@ export function TacticalSimulatorModal({
   const [error, setError] = useState<string | null>(null);
 
   const [playing, setPlaying] = useState(true);
+  const [loop, setLoop] = useState(false);
   const [speed, setSpeed] = useState<number>(1);
   const [currentTime, setCurrentTime] = useState(0);
   const rafRef = useRef<number | null>(null);
@@ -118,7 +119,12 @@ export function TacticalSimulatorModal({
         const dt = ((ts - lastTsRef.current) / 1000) * speed;
         setCurrentTime((prev) => {
           const next = prev + dt;
-          return next >= maxDuration ? 0 : next;
+          if (next >= maxDuration) {
+            if (loop) return 0;
+            setPlaying(false);
+            return maxDuration;
+          }
+          return next;
         });
       }
       lastTsRef.current = ts;
@@ -129,7 +135,7 @@ export function TacticalSimulatorModal({
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       lastTsRef.current = null;
     };
-  }, [playing, speed, maxDuration, loading]);
+  }, [playing, loop, speed, maxDuration, loading]);
 
   // Compute interpolated real-round players from replay frames
   const realPlayersAtTime = useMemo(() => {
@@ -560,11 +566,18 @@ export function TacticalSimulatorModal({
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setPlaying((p) => !p)}
+                    onClick={() => {
+                      if (!playing && currentTime >= maxDuration - 0.05) {
+                        setCurrentTime(0);
+                      }
+                      setPlaying((p) => !p);
+                    }}
                     className="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-bold text-white flex items-center gap-1.5"
                   >
                     {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                    <span>{playing ? 'Pausa' : 'Play'}</span>
+                    <span>
+                      {playing ? 'Pausa' : currentTime >= maxDuration - 0.05 ? 'Ver Novamente' : 'Play'}
+                    </span>
                   </button>
                   <button
                     type="button"
@@ -583,6 +596,17 @@ export function TacticalSimulatorModal({
                 </div>
 
                 <div className="flex items-center gap-1 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => setLoop((l) => !l)}
+                    className={`px-2 py-0.5 rounded font-semibold border mr-1 ${
+                      loop
+                        ? 'bg-emerald-600/30 text-emerald-300 border-emerald-500/50'
+                        : 'bg-slate-900 text-slate-400 border-slate-700'
+                    }`}
+                  >
+                    Loop
+                  </button>
                   {[0.5, 1, 2].map((spd) => (
                     <button
                       key={spd}
@@ -616,6 +640,29 @@ export function TacticalSimulatorModal({
               {activeCaption && (
                 <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/30 px-3 py-2 text-xs text-emerald-200">
                   {activeCaption}
+                </div>
+              )}
+
+              {currentTime >= maxDuration - 0.05 && (
+                <div className="rounded-lg bg-sky-500/15 border border-sky-500/40 px-3 py-2 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="font-bold text-sky-300 mr-1.5">Resultado Final:</span>
+                    <span className="text-slate-100">
+                      {mode === 'real'
+                        ? `Fim do replay real da Ronda ${roundNum} (${maxDuration.toFixed(1)}s).`
+                        : scenario?.outcome_pt || scenario?.summary_pt}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCurrentTime(0);
+                      setPlaying(true);
+                    }}
+                    className="px-2.5 py-1 rounded bg-sky-600 hover:bg-sky-500 text-white text-[11px] font-bold shrink-0"
+                  >
+                    ↻ Ver Novamente
+                  </button>
                 </div>
               )}
             </div>
