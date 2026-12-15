@@ -34,7 +34,7 @@ class Settings(BaseSettings):
     ollama_base_url: str = "http://localhost:11434/v1"
 
     # Player Profile & Demo Auto-Watcher (100% Offline-First)
-    player_nickname: str = ""
+    player_nickname: str = "XGundiX"
     demos_watch_dir: str = ""
     demos_auto_watch_enabled: bool = True
 

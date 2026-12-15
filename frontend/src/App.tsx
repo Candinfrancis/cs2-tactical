@@ -14,9 +14,10 @@ export default function App() {
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
   const [playerName, setPlayerName] = useState<string>(() => {
     try {
-      return window.localStorage.getItem('cs2_coach_player_name') ?? '';
+      const saved = window.localStorage.getItem('cs2_coach_player_name');
+      return saved && saved.trim() ? saved : 'XGundiX';
     } catch {
-      return '';
+      return 'XGundiX';
     }
   });
   const [callouts, setCallouts] = useState<Callout[]>([]);

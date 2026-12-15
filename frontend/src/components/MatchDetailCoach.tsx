@@ -35,6 +35,7 @@ export function MatchDetailCoach({
 }: MatchDetailCoachProps) {
   const [matches, setMatches] = useState<MatchOption[]>([]);
   const [demoFilter, setDemoFilter] = useState<'mine' | 'pro'>('mine');
+  const [matchPlayerOverride, setMatchPlayerOverride] = useState<string | null>(null);
   const [compare, setCompare] = useState<MatchCompareResponse | null>(null);
   const [mistakes, setMistakes] = useState<DemoMistake[]>([]);
   const [heatmapPoints, setHeatmapPoints] = useState<DemoEventXY[]>([]);
@@ -70,6 +71,12 @@ export function MatchDetailCoach({
       .catch(() => {});
   }, [matchId, onSelectMatch]);
 
+  const effectivePlayer = (matchPlayerOverride ?? playerName).trim();
+
+  useEffect(() => {
+    setMatchPlayerOverride(null);
+  }, [matchId]);
+
   useEffect(() => {
     if (matchId === null) return;
     let active = true;
@@ -79,7 +86,7 @@ export function MatchDetailCoach({
     setError(null);
 
     Promise.all([
-      api.getMatchCompare(matchId, playerName || undefined),
+      api.getMatchCompare(matchId, effectivePlayer || undefined),
       api.getMatchMistakes(matchId),
       api.getMatchHeatmap(matchId),
     ])
@@ -100,14 +107,14 @@ export function MatchDetailCoach({
     return () => {
       active = false;
     };
-  }, [matchId, playerName]);
+  }, [matchId, effectivePlayer]);
 
   const handleRunAnalysis = async () => {
     if (matchId === null) return;
     setAnalyzing(true);
     setError(null);
     try {
-      const res = await api.analyzeMatchAi(matchId, playerName || undefined);
+      const res = await api.analyzeMatchAi(matchId, effectivePlayer || undefined);
       setAnalysis(res);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao gerar análise IA');
@@ -124,7 +131,7 @@ export function MatchDetailCoach({
     setChatMessages((prev) => [...prev, { role: 'user', text: q }]);
     setChatLoading(true);
     try {
-      const reply = await api.chatMatchAi(matchId, q, playerName || undefined);
+      const reply = await api.chatMatchAi(matchId, q, effectivePlayer || undefined);
       setChatMessages((prev) => [
         ...prev,
         { role: 'assistant', text: reply.answer_pt, rounds: reply.referenced_rounds },
@@ -222,9 +229,24 @@ export function MatchDetailCoach({
             )}
           </select>
           {compare && (
-            <span className="text-xs text-slate-400">
-              Jogador: <strong className="text-sky-300">{compare.player_name}</strong>
-            </span>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-semibold text-slate-400">Jogador:</label>
+              {compare.scoreboard && compare.scoreboard.length > 0 ? (
+                <select
+                  value={compare.player_name}
+                  onChange={(e) => setMatchPlayerOverride(e.target.value)}
+                  className="bg-[#090d16] border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-sky-300 font-bold"
+                >
+                  {compare.scoreboard.map((row) => (
+                    <option key={row.player_name} value={row.player_name}>
+                      {row.player_name} ({row.kills}/{row.deaths})
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <strong className="text-xs text-sky-300">{compare.player_name}</strong>
+              )}
+            </div>
           )}
         </div>
 
