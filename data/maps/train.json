@@ -1,0 +1,105 @@
+{
+  "map_slug": "train",
+  "callouts": [
+    {
+      "name_en": "T Spawn",
+      "aliases_en": ["T Base"],
+      "name_pt": "Base TR",
+      "description_pt": "Zona inicial dos Terroristas no lado esquerdo do mapa.",
+      "radar_x": 12.0,
+      "radar_y": 54.0,
+      "side_relevance": "TR",
+      "tip_pt": "Define cedo quem pressiona T Main, Ivy ou B Halls."
+    },
+    {
+      "name_en": "CT Spawn",
+      "aliases_en": ["CT Base"],
+      "name_pt": "Base CT",
+      "description_pt": "Zona inicial dos CTs à direita, com rotação rápida para A e B.",
+      "radar_x": 85.0,
+      "radar_y": 52.0,
+      "side_relevance": "CT",
+      "tip_pt": "Controla o timing para Heaven B ou Z Connector."
+    },
+    {
+      "name_en": "T Main",
+      "aliases_en": ["A Main"],
+      "name_pt": "Principal A (T Main)",
+      "description_pt": "Saída principal dos TRs para o bombsite A.",
+      "radar_x": 38.0,
+      "radar_y": 46.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Evitar peeks secos contra AWP em Old Bomb / Back Six."
+    },
+    {
+      "name_en": "Ivy",
+      "aliases_en": [],
+      "name_pt": "Ivy",
+      "description_pt": "Corredor longo exterior na parte superior do bombsite A.",
+      "radar_x": 50.0,
+      "radar_y": 14.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Controlar Ivy abre flanco para Old Bomb e Back A."
+    },
+    {
+      "name_en": "Popdog",
+      "aliases_en": ["Ladder Room", "Long Dog"],
+      "name_pt": "Popdog",
+      "description_pt": "Passagem vertical com escada que liga T Side a A Site e Z.",
+      "radar_x": 45.0,
+      "radar_y": 58.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Usar HE/Molotov ao descer para forçar o CT a recuar."
+    },
+    {
+      "name_en": "A Site",
+      "aliases_en": ["Bomb A"],
+      "name_pt": "Bombsite A",
+      "description_pt": "Zona aberta com comboios entre T Main, Ivy e Z Connector.",
+      "radar_x": 58.0,
+      "radar_y": 40.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Smokar Z Connector e Sandwich antes de plantar."
+    },
+    {
+      "name_en": "Z Connector",
+      "aliases_en": ["Z", "Connector"],
+      "name_pt": "Conector Z",
+      "description_pt": "Ligação central dos CTs entre o bombsite A e o bombsite B.",
+      "radar_x": 66.0,
+      "radar_y": 52.0,
+      "side_relevance": "CT",
+      "tip_pt": "Ponto chave de rotação e informação sonora."
+    },
+    {
+      "name_en": "B Ramp",
+      "aliases_en": ["Brown Halls"],
+      "name_pt": "Rampa B",
+      "description_pt": "Entrada principal dos TRs para o bombsite B (Upper e Lower).",
+      "radar_x": 46.0,
+      "radar_y": 78.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Dividir atenção entre Upper B e Lower Ramp."
+    },
+    {
+      "name_en": "B Site",
+      "aliases_en": ["Bomb B"],
+      "name_pt": "Bombsite B",
+      "description_pt": "Bombsite interior com comboios, Heaven e Oil.",
+      "radar_x": 65.0,
+      "radar_y": 76.0,
+      "side_relevance": "BOTH",
+      "tip_pt": "Limpar Heaven e Oil antes de avançar para o plant."
+    },
+    {
+      "name_en": "Heaven",
+      "aliases_en": ["B Heaven"],
+      "name_pt": "Heaven B",
+      "description_pt": "Passadiço elevado no fundo do bombsite B.",
+      "radar_x": 74.0,
+      "radar_y": 70.0,
+      "side_relevance": "CT",
+      "tip_pt": "Posição forte de retake; manter molotov para atrasar defuse."
+    }
+  ]
+}
