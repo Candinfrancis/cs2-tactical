@@ -387,6 +387,30 @@ export interface SimUtilityAction {
   note_pt: string;
 }
 
+export interface SimShotExchange {
+  t: number;
+  shooter_role: 'YOU' | 'TEAMMATE' | 'ENEMY';
+  from_x: number;
+  from_y: number;
+  to_x: number;
+  to_y: number;
+  hit: boolean;
+  headshot: boolean;
+  weapon: string;
+}
+
+export interface WinPrediction {
+  real_win_pct: number;
+  simulated_win_pct: number;
+  delta_pct: number;
+  weapon_used: string;
+  budget_tier: string;
+  player_accuracy_pct: number;
+  player_hs_pct: number;
+  player_spray_pct: number;
+  factors_pt: string[];
+}
+
 export interface SimulationScenario {
   match_id: number;
   round_num: number;
@@ -405,6 +429,8 @@ export interface SimulationScenario {
   routes: SimRoute[];
   utilities: SimUtilityAction[];
   captions: Array<{ t: number; text_pt: string }>;
+  shot_exchanges?: SimShotExchange[];
+  win_prediction?: WinPrediction | null;
 }
 
 export interface RoundReplayResponse {

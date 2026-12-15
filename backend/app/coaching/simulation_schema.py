@@ -49,6 +49,30 @@ class SimCaption(BaseModel):
     text_pt: str
 
 
+class SimShotExchange(BaseModel):
+    t: float = Field(..., ge=0.0, le=60.0)
+    shooter_role: Literal["YOU", "TEAMMATE", "ENEMY"] = "YOU"
+    from_x: float = Field(..., ge=0.0, le=100.0)
+    from_y: float = Field(..., ge=0.0, le=100.0)
+    to_x: float = Field(..., ge=0.0, le=100.0)
+    to_y: float = Field(..., ge=0.0, le=100.0)
+    hit: bool = True
+    headshot: bool = False
+    weapon: str = "AK-47"
+
+
+class WinPrediction(BaseModel):
+    real_win_pct: float = Field(..., ge=0.0, le=100.0)
+    simulated_win_pct: float = Field(..., ge=0.0, le=100.0)
+    delta_pct: float = 0.0
+    weapon_used: str = "AK-47"
+    budget_tier: str = "FULL_BUY"
+    player_accuracy_pct: float = 0.0
+    player_hs_pct: float = 0.0
+    player_spray_pct: float = 0.0
+    factors_pt: list[str] = Field(default_factory=list)
+
+
 class SimulationScenario(BaseModel):
     match_id: int
     round_num: int = 1
@@ -67,6 +91,8 @@ class SimulationScenario(BaseModel):
     routes: list[SimRoute] = Field(default_factory=list)
     utilities: list[SimUtilityAction] = Field(default_factory=list)
     captions: list[SimCaption] = Field(default_factory=list)
+    shot_exchanges: list[SimShotExchange] = Field(default_factory=list)
+    win_prediction: WinPrediction | None = None
 
 
 class SimulateMatchRequest(BaseModel):

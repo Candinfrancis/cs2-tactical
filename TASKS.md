@@ -74,7 +74,7 @@ Focus: **Personal CS2 Demo Analytics, High-Level Pro Comparison & AI Coaching (1
 - **STOR-TASK-03:** Aplicar Política de Retenção Pós-Parse — `COMPLETED` (`backend/app/services/demo_parser.py`)
 - **STOR-TASK-04:** Endpoints de Auditoria & Limpeza em Lote — `COMPLETED` (`backend/app/routers/intel.py`, `backend/tests/test_api.py`)
 - **STOR-TASK-05:** Painel de Espaço em Disco na UI — `COMPLETED` (`frontend/src/api.ts`, `frontend/src/components/DemoLibraryManager.tsx`)
-- **STOR-TASK-06:** Schema `SimShotExchange` & `WinPrediction` — `PENDING`
+- **STOR-TASK-06:** Schema `SimShotExchange` & `WinPrediction` — `COMPLETED` (`backend/app/coaching/simulation_schema.py`, `frontend/src/types.ts`)
 - **STOR-TASK-07:** Cálculo de Previsão de Sucesso (%) — `PENDING`
 - **STOR-TASK-08:** Gerador de Trocas de Tiros (`shot_exchanges`) — `PENDING`
 - **STOR-TASK-09:** Visualização de Tiros & Previsão na UI — `PENDING`
