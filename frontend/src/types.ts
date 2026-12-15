@@ -319,25 +319,21 @@ export interface DemoEventXY {
   is_headshot: number;
 }
 
-export interface DuelFocusTrack {
+export interface DuelPoint {
   player_name: string;
-  role: 'YOU' | 'ENEMY' | 'TEAMMATE';
   side: string;
-  points: Array<{ t_sec: number; x: number; y: number }>;
+  x: number;
+  y: number;
+  callout: string;
+  weapon?: string;
 }
 
 export interface DuelFocusResponse {
   event: DemoEventXY;
   round_num: number;
-  window_sec: number;
-  t_start?: number;
-  t_end?: number;
-  t_event: number;
-  tracks: DuelFocusTrack[];
-  window_events: Array<DemoEventXY & { t_sec?: number }>;
-  verdict_status: 'BOM' | 'MELHORAR' | 'ARRISCADO';
+  you_point: DuelPoint;
+  opponent_point: DuelPoint | null;
   verdict_pt: string;
-  trade_tip_pt: string;
 }
 
 export interface MatchCategoryFeedback {

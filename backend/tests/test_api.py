@@ -1281,7 +1281,6 @@ def test_pro_position_anchors_strict_map_and_side(client: TestClient) -> None:
 def test_duel_focus_endpoint_with_multiple_enemies_and_trade_tip(client: TestClient) -> None:
     from app.analytics.normalizer import NormalizedDemo, NormalizedPlayer, NormalizedRound
     from app.analytics.persistence import persist_normalized_demo
-    from app.analytics.round_replay import persist_round_frames
     from app.db import get_db
 
     demo = NormalizedDemo(
@@ -1291,24 +1290,11 @@ def test_duel_focus_endpoint_with_multiple_enemies_and_trade_tip(client: TestCli
         players=[
             NormalizedPlayer(steamid="s1", name="XGundiX", team="TR"),
             NormalizedPlayer(steamid="s2", name="Enemy1", team="CT"),
-            NormalizedPlayer(steamid="s3", name="Enemy2", team="CT"),
         ],
         rounds=[NormalizedRound(round_num=1, winner_side="CT")],
     )
     with get_db() as conn:
         mid = persist_normalized_demo(conn, demo, source="demo_upload", analyzed_player="XGundiX")
-        persist_round_frames(
-            conn,
-            mid,
-            [
-                (1, 4.0, "XGundiX", "TR", 60.0, 55.0, 0.0, 1),
-                (1, 8.0, "XGundiX", "TR", 52.0, 50.0, 0.0, 1),
-                (1, 4.0, "Enemy1", "CT", 44.0, 44.0, 0.0, 1),
-                (1, 8.0, "Enemy1", "CT", 48.0, 48.0, 0.0, 1),
-                (1, 6.0, "Enemy2", "CT", 42.0, 52.0, 0.0, 1),
-                (1, 9.0, "Enemy2", "CT", 46.0, 51.0, 0.0, 1),
-            ],
-        )
         cur = conn.execute(
             """
             INSERT INTO demo_events_xy (match_id, round_num, tick, event_type, player_name, side, weapon, callout, radar_x, radar_y)
@@ -1317,13 +1303,18 @@ def test_duel_focus_endpoint_with_multiple_enemies_and_trade_tip(client: TestCli
             (mid,),
         )
         ev_id = int(cur.lastrowid)
+        conn.execute(
+            """
+            INSERT INTO demo_events_xy (match_id, round_num, tick, event_type, player_name, side, weapon, callout, radar_x, radar_y)
+            VALUES (?, 1, 512, 'KILL', 'Enemy1', 'CT', 'awp', 'Window', 40.0, 44.0)
+            """,
+            (mid,),
+        )
 
-    res = client.get(f"/api/analytics/matches/{mid}/duel-focus", params={"event_id": ev_id, "window_sec": 8})
+    res = client.get(f"/api/analytics/matches/{mid}/duel-focus", params={"event_id": ev_id})
     assert res.status_code == 200
     data = res.json()
-    assert data["verdict_status"] == "ARRISCADO"
-    assert "2 inimigos" in data["verdict_pt"]
-    assert data["trade_tip_pt"]
-    roles = [t["role"] for t in data["tracks"]]
-    assert "YOU" in roles
-    assert roles.count("ENEMY") == 2
+    assert data["you_point"]["callout"] == "Mid"
+    assert data["opponent_point"]["player_name"] == "Enemy1"
+    assert data["opponent_point"]["callout"] == "Window"
+    assert "Enemy1" in data["verdict_pt"]

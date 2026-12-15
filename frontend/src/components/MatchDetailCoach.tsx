@@ -136,46 +136,14 @@ export function MatchDetailCoach({
   const [fbComment, setFbComment] = useState('');
   const [fbStatus, setFbStatus] = useState<string | null>(null);
   const [duelFocus, setDuelFocus] = useState<DuelFocusResponse | null>(null);
-  const [duelWindowSec, setDuelWindowSec] = useState<5 | 8 | 10>(8);
   const [duelLoading, setDuelLoading] = useState(false);
-  const [duelTime, setDuelTime] = useState(0);
-  const [duelPlaying, setDuelPlaying] = useState(true);
 
-  const duelMinT = duelFocus?.t_start ?? Math.min(...(duelFocus?.tracks.flatMap((t) => t.points.map((p) => p.t_sec)) ?? [0]));
-  const duelMaxT = duelFocus?.t_end ?? Math.max(...(duelFocus?.tracks.flatMap((t) => t.points.map((p) => p.t_sec)) ?? [1]));
-
-  useEffect(() => {
-    if (!duelFocus || !duelPlaying) return;
-    let rafId: number;
-    let lastTs: number | null = null;
-    const step = (ts: number) => {
-      if (lastTs !== null) {
-        const dt = (ts - lastTs) / 1000;
-        setDuelTime((prev) => {
-          const next = prev + dt;
-          if (next >= duelMaxT) {
-            setDuelPlaying(false);
-            return duelMaxT;
-          }
-          return next;
-        });
-      }
-      lastTs = ts;
-      rafId = requestAnimationFrame(step);
-    };
-    rafId = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(rafId);
-  }, [duelFocus, duelPlaying, duelMaxT]);
-
-  const handleOpenDuelFocus = async (eventId: number, winSec: 5 | 8 | 10 = duelWindowSec) => {
+  const handleOpenDuelFocus = async (eventId: number) => {
     if (matchId === null) return;
     setDuelLoading(true);
     try {
-      const res = await api.getMatchDuelFocus(matchId, eventId, winSec);
+      const res = await api.getMatchDuelFocus(matchId, eventId);
       setDuelFocus(res);
-      const startT = res.t_start ?? Math.min(...res.tracks.flatMap((t) => t.points.map((p) => p.t_sec)), 0);
-      setDuelTime(startT);
-      setDuelPlaying(true);
     } catch {
       // ignore
     } finally {
@@ -478,261 +446,100 @@ export function MatchDetailCoach({
 
                 {duelFocus && (
                   <svg viewBox="0 0 100 100" className="absolute inset-0 w-full h-full pointer-events-none">
-                    <defs>
-                      <marker id="duelArrowYou" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
-                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#34d399" />
-                      </marker>
-                      <marker id="duelArrowEnemy" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
-                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#f43f5e" />
-                      </marker>
-                      <marker id="duelArrowMate" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="3.5" markerHeight="3.5" orient="auto-start-reverse">
-                        <path d="M 0 1 L 8 5 L 0 9 z" fill="#38bdf8" />
-                      </marker>
-                    </defs>
-                    {duelFocus.tracks.map((tr, idx) => {
-                      if (tr.points.length === 0) return null;
-                      const stroke =
-                        tr.role === 'YOU'
-                          ? '#34d399'
-                          : tr.role === 'TEAMMATE'
-                            ? '#38bdf8'
-                            : idx % 2 === 1
-                              ? '#f43f5e'
-                              : '#fb923c';
-                      const marker =
-                        tr.role === 'YOU'
-                          ? 'url(#duelArrowYou)'
-                          : tr.role === 'TEAMMATE'
-                            ? 'url(#duelArrowMate)'
-                            : 'url(#duelArrowEnemy)';
-                      const poly = tr.points.map((p) => `${p.x},${p.y}`).join(' ');
-                      // Interpolate animated position at duelTime
-                      let curX = tr.points[0].x;
-                      let curY = tr.points[0].y;
-                      if (duelTime >= tr.points[tr.points.length - 1].t_sec) {
-                        curX = tr.points[tr.points.length - 1].x;
-                        curY = tr.points[tr.points.length - 1].y;
-                      } else {
-                        for (let i = 0; i < tr.points.length - 1; i++) {
-                          const a = tr.points[i];
-                          const b = tr.points[i + 1];
-                          if (duelTime >= a.t_sec && duelTime <= b.t_sec) {
-                            const alpha = (duelTime - a.t_sec) / Math.max(0.01, b.t_sec - a.t_sec);
-                            curX = a.x + (b.x - a.x) * alpha;
-                            curY = a.y + (b.y - a.y) * alpha;
-                            break;
-                          }
-                        }
-                      }
-                      const diedNow = duelFocus.window_events.some(
-                        (ev) =>
-                          ev.event_type === 'DEATH' &&
-                          ev.player_name.toLowerCase() === tr.player_name.toLowerCase() &&
-                          duelTime >= (ev.t_sec ?? duelFocus.t_event)
-                      );
-                      return (
-                        <g key={`${tr.player_name}-${idx}`}>
-                          {tr.points.length >= 2 && (
-                            <polyline
-                              fill="none"
-                              stroke={stroke}
-                              strokeWidth="0.65"
-                              strokeDasharray="1.2 0.9"
-                              strokeOpacity="0.45"
-                              points={poly}
-                              markerEnd={marker}
-                            />
-                          )}
-                          {diedNow ? (
-                            <g opacity="0.8">
-                              <line x1={curX - 1.5} y1={curY - 1.5} x2={curX + 1.5} y2={curY + 1.5} stroke="#f43f5e" strokeWidth="0.7" />
-                              <line x1={curX + 1.5} y1={curY - 1.5} x2={curX - 1.5} y2={curY + 1.5} stroke="#f43f5e" strokeWidth="0.7" />
-                            </g>
-                          ) : (
-                            <circle cx={curX} cy={curY} r="2.1" fill={stroke} stroke="#ffffff" strokeWidth="0.45" />
-                          )}
-                          <text x={curX} y={Math.max(4, curY - 2.8)} textAnchor="middle" fontSize="2.3" fill="#f8fafc" fontWeight="bold">
-                            {tr.role === 'YOU' ? 'Tu' : tr.player_name}
-                          </text>
-                        </g>
-                      );
-                    })}
-                    {duelFocus.window_events.map((ev) => {
-                      const evT = ev.t_sec ?? duelFocus.t_event;
-                      if (duelTime < evT) return null;
-                      const isRecent = duelTime <= evT + 1.0;
-                      if (ev.event_type === 'SMOKE') {
-                        if (duelTime > evT + 14.0) return null;
-                        return (
-                          <g key={`wev-${ev.id}`}>
-                            <circle cx={ev.radar_x} cy={ev.radar_y} r="3.2" fill="#94a3b8" fillOpacity="0.55" stroke="#f8fafc" strokeWidth="0.35" strokeDasharray="0.8 0.5" />
-                            <text x={ev.radar_x} y={ev.radar_y + 0.5} textAnchor="middle" fontSize="1.5" fill="#fff" fontWeight="bold">SMOKE</text>
-                          </g>
-                        );
-                      }
-                      if (ev.event_type === 'MOLOTOV') {
-                        if (duelTime > evT + 7.0) return null;
-                        return (
-                          <g key={`wev-${ev.id}`}>
-                            <circle cx={ev.radar_x} cy={ev.radar_y} r="2.6" fill="#f97316" fillOpacity="0.5" stroke="#fb923c" strokeWidth="0.35" />
-                            <text x={ev.radar_x} y={ev.radar_y + 0.5} textAnchor="middle" fontSize="1.4" fill="#ffedd5" fontWeight="bold">MOLO</text>
-                          </g>
-                        );
-                      }
-                      if (ev.event_type === 'FLASH' || ev.event_type === 'HE') {
-                        if (duelTime > evT + 1.8) return null;
-                        const col = ev.event_type === 'FLASH' ? '#fde047' : '#c084fc';
-                        return (
-                          <g key={`wev-${ev.id}`}>
-                            <circle cx={ev.radar_x} cy={ev.radar_y} r={isRecent ? '3.0' : '1.8'} fill={col} fillOpacity="0.35" stroke={col} strokeWidth="0.45" />
-                            <text x={ev.radar_x} y={ev.radar_y + 0.45} textAnchor="middle" fontSize="1.4" fill="#fff" fontWeight="bold">{ev.event_type}</text>
-                          </g>
-                        );
-                      }
-                      return (
-                        <g key={`wev-${ev.id}`}>
-                          {isRecent && (
-                            <circle
-                              cx={ev.radar_x}
-                              cy={ev.radar_y}
-                              r="3.6"
-                              fill="none"
-                              stroke={ev.event_type === 'KILL' ? '#34d399' : '#f43f5e'}
-                              strokeWidth="0.55"
-                              strokeOpacity="0.85"
-                            />
-                          )}
-                          <circle
-                            cx={ev.radar_x}
-                            cy={ev.radar_y}
-                            r="1.3"
-                            fill={ev.event_type === 'KILL' ? '#10b981' : '#f43f5e'}
-                            stroke="#ffffff"
-                            strokeWidth="0.4"
-                          />
-                          {isRecent && (
-                            <text
-                              x={ev.radar_x}
-                              y={Math.max(4, ev.radar_y - 4.0)}
-                              textAnchor="middle"
-                              fontSize="1.6"
-                              fill={ev.event_type === 'KILL' ? '#6ee7b7' : '#fda4af'}
-                              fontWeight="bold"
-                            >
-                              {ev.event_type === 'KILL' ? 'KILL' : 'MORTE'}
-                            </text>
-                          )}
-                        </g>
-                      );
-                    })}
+                    {duelFocus.opponent_point && (
+                      <line
+                        x1={duelFocus.you_point.x}
+                        y1={duelFocus.you_point.y}
+                        x2={duelFocus.opponent_point.x}
+                        y2={duelFocus.opponent_point.y}
+                        stroke="#cbd5e1"
+                        strokeWidth="0.6"
+                        strokeDasharray="1.5 1"
+                        strokeOpacity="0.8"
+                      />
+                    )}
+                    {/* YOU */}
+                    <circle
+                      cx={duelFocus.you_point.x}
+                      cy={duelFocus.you_point.y}
+                      r="2.2"
+                      fill="#34d399"
+                      stroke="#ffffff"
+                      strokeWidth="0.5"
+                    />
+                    <text
+                      x={duelFocus.you_point.x}
+                      y={Math.max(4, duelFocus.you_point.y - 3)}
+                      textAnchor="middle"
+                      fontSize="2.3"
+                      fill="#6ee7b7"
+                      fontWeight="bold"
+                    >
+                      Tu ({duelFocus.you_point.callout})
+                    </text>
+
+                    {/* OPPONENT (who you killed or who killed you) */}
+                    {duelFocus.opponent_point && (
+                      <>
+                        <circle
+                          cx={duelFocus.opponent_point.x}
+                          cy={duelFocus.opponent_point.y}
+                          r="2.2"
+                          fill="#f43f5e"
+                          stroke="#ffffff"
+                          strokeWidth="0.5"
+                        />
+                        <text
+                          x={duelFocus.opponent_point.x}
+                          y={Math.max(4, duelFocus.opponent_point.y - 3)}
+                          textAnchor="middle"
+                          fontSize="2.3"
+                          fill="#fda4af"
+                          fontWeight="bold"
+                        >
+                          {duelFocus.opponent_point.player_name} ({duelFocus.opponent_point.callout})
+                        </text>
+                      </>
+                    )}
                   </svg>
                 )}
               </div>
 
               {/* Radar Legend */}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400 pt-0.5">
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> {duelFocus ? 'Tu / Kill' : 'Kill'}</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> {duelFocus ? 'Inimigo / Morte (✕)' : 'Morte'}</span>
-                {duelFocus && <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-sky-400 inline-block" /> Colega</span>}
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-200 inline-block" /> Smoke</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-400 inline-block" /> Molotov</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-300 inline-block" /> Flash</span>
-                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block" /> HE</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-emerald-400 inline-block" /> {duelFocus ? 'Tu' : 'Kill'}</span>
+                <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-rose-500 inline-block" /> {duelFocus ? 'Quem mataste / te matou' : 'Morte'}</span>
+                {!duelFocus && (
+                  <>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-slate-200 inline-block" /> Smoke</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-orange-400 inline-block" /> Molotov</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-yellow-300 inline-block" /> Flash</span>
+                    <span className="flex items-center gap-1"><span className="w-2 h-2 rounded-full bg-purple-400 inline-block" /> HE</span>
+                  </>
+                )}
               </div>
 
               {duelFocus ? (
-                <div className="rounded-lg bg-[#090d16] border border-sky-500/40 p-3 space-y-2 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span
-                        className={`px-2 py-0.5 rounded font-bold text-[10px] border ${
-                          duelFocus.verdict_status === 'BOM'
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                            : duelFocus.verdict_status === 'MELHORAR'
-                              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                              : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                        }`}
-                      >
-                        {duelFocus.verdict_status}
-                      </span>
-                      <span className="font-bold text-white">
-                        Ronda {duelFocus.round_num} • {duelFocus.event.callout || 'Mapa'} ({duelFocus.event.event_type})
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {([5, 8, 10] as const).map((w) => (
-                        <button
-                          key={w}
-                          type="button"
-                          onClick={() => {
-                            setDuelWindowSec(w);
-                            handleOpenDuelFocus(duelFocus.event.id, w);
-                          }}
-                          className={`px-1.5 py-0.5 rounded text-[10px] font-mono border ${
-                            duelWindowSec === w
-                              ? 'bg-sky-600 text-white border-sky-500'
-                              : 'bg-slate-900 text-slate-400 border-slate-700'
-                          }`}
-                        >
-                          {w}s
-                        </button>
-                      ))}
-                      <button
-                        type="button"
-                        onClick={() => setDuelFocus(null)}
-                        className="ml-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold"
-                      >
-                        × Heatmap Completo
-                      </button>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                <div className="rounded-lg bg-[#090d16] border border-sky-500/40 p-3 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-white">
+                      Ronda {duelFocus.round_num} • {duelFocus.event.event_type}
+                    </span>
                     <button
                       type="button"
-                      onClick={() => {
-                        if (!duelPlaying && duelTime >= duelMaxT - 0.05) {
-                          setDuelTime(duelMinT);
-                        }
-                        setDuelPlaying((p) => !p);
-                      }}
-                      className="px-2.5 py-0.5 rounded bg-sky-600 hover:bg-sky-500 text-white text-[10px] font-bold"
+                      onClick={() => setDuelFocus(null)}
+                      className="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 text-[10px] font-bold"
                     >
-                      {duelPlaying ? '⏸ Pausa' : duelTime >= duelMaxT - 0.05 ? '↻ Ver Novamente' : '▶ Play'}
+                      × Voltar ao Heatmap Completo
                     </button>
-                    <input
-                      type="range"
-                      min={duelMinT}
-                      max={Math.max(duelMinT + 0.5, duelMaxT)}
-                      step={0.1}
-                      value={duelTime}
-                      onChange={(e) => {
-                        setDuelPlaying(false);
-                        setDuelTime(Number(e.target.value));
-                      }}
-                      className="flex-1 accent-sky-500"
-                    />
-                    <span className="text-[10px] font-mono text-slate-400">
-                      {Math.max(0, duelTime - duelMinT).toFixed(1)}s / {Math.max(0.5, duelMaxT - duelMinT).toFixed(1)}s
-                    </span>
                   </div>
                   <p className="text-slate-200 leading-snug">{duelFocus.verdict_pt}</p>
-                  <p className="text-sky-300 leading-snug">
-                    <span className="font-bold">Como melhorar a trade: </span>
-                    {duelFocus.trade_tip_pt}
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 text-[10px] text-slate-400">
-                    {duelFocus.tracks.map((tr, i) => (
-                      <span key={i} className="px-1.5 py-0.5 rounded bg-slate-900 border border-slate-800">
-                        {tr.role === 'YOU' ? '🟢 Tu' : tr.role === 'TEAMMATE' ? `🔵 ${tr.player_name}` : `🔴 ${tr.player_name}`}
-                      </span>
-                    ))}
-                  </div>
                 </div>
               ) : (
                 <p className="text-[11px] text-slate-500">
                   {duelLoading
-                    ? 'A carregar caminho do duelo...'
-                    : `${visiblePoints.length} eventos X/Y visíveis no radar — clica numa Kill ou Morte para ver o caminho (5-10s).`}
+                    ? 'A localizar adversário...'
+                    : `${visiblePoints.length} eventos X/Y visíveis no radar — clica numa Kill ou Morte para ver onde estava o adversário.`}
                 </p>
               )}
             </div>
