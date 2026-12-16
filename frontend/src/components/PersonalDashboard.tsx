@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import type { ProBenchmarkV2, SessionsFatigueResponse } from '../types';
 
@@ -52,49 +52,35 @@ interface TrendCategory {
 export function PersonalDashboard({
   selectedMap,
   playerName,
-  refreshVersion = 0,
   onOpenMatch,
   onNavigateDemos,
 }: PersonalDashboardProps) {
-  const [matches, setMatches] = useState<MatchRow[]>([]);
-  const [history, setHistory] = useState<HistoryMatch[]>([]);
-  const [benchmarks, setBenchmarks] = useState<ProBenchmarkV2[]>([]);
-  const [trends, setTrends] = useState<TrendCategory[]>([]);
-  const [sessionsData, setSessionsData] = useState<SessionsFatigueResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { data, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ['personal-dashboard', selectedMap, playerName],
+    queryFn: async () => {
+      const [mRows, hist, proRows, trendRes, sessRes] = await Promise.all([
+        api.getAnalyticsMatches(undefined, 20),
+        api.getAnalyticsHistory(playerName || undefined, 12),
+        api.getProBenchmarks(selectedMap),
+        api.getAnalyticsTrends(playerName || undefined, 20).catch(() => ({ categories: [] })),
+        api.getAnalyticsSessions(playerName || undefined, 14).catch(() => null),
+      ]);
+      return {
+        matches: mRows as MatchRow[],
+        history: (hist.timeline ?? hist.matches ?? []) as HistoryMatch[],
+        benchmarks: proRows as ProBenchmarkV2[],
+        trends: (trendRes.categories ?? []) as TrendCategory[],
+        sessionsData: sessRes as SessionsFatigueResponse | null,
+      };
+    },
+  });
 
-  useEffect(() => {
-    let active = true;
-    setLoading(true);
-    Promise.all([
-      api.getAnalyticsMatches(undefined, 20),
-      api.getAnalyticsHistory(playerName || undefined, 12),
-      api.getProBenchmarks(selectedMap),
-      api.getAnalyticsTrends(playerName || undefined, 20).catch(() => ({ categories: [] })),
-      api.getAnalyticsSessions(playerName || undefined, 14).catch(() => null),
-    ])
-      .then(([mRows, hist, proRows, trendRes, sessRes]) => {
-        if (!active) return;
-        setMatches(mRows);
-        const rawHist = hist.timeline ?? hist.matches ?? [];
-        setHistory(rawHist);
-        setBenchmarks(proRows);
-        setTrends(trendRes.categories ?? []);
-        setSessionsData(sessRes);
-        setError(null);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setError(err instanceof Error ? err.message : 'Erro ao carregar dashboard');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [selectedMap, playerName, refreshVersion]);
+  const matches = data?.matches ?? [];
+  const history = data?.history ?? [];
+  const benchmarks = data?.benchmarks ?? [];
+  const trends = data?.trends ?? [];
+  const sessionsData = data?.sessionsData ?? null;
+  const error = queryError instanceof Error ? queryError.message : queryError ? 'Erro ao carregar dashboard' : null;
 
   const myMatches = matches.filter((m) => (m.demo_type ?? 'mine') === 'mine');
   const wins = myMatches.filter((m) => m.result === 'WIN').length;

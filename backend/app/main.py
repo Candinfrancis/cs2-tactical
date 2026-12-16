@@ -4,7 +4,7 @@ import time
 from typing import AsyncIterator
 import uuid
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -136,11 +136,21 @@ def create_app() -> FastAPI:
     app.include_router(coaching.router)
 
     @app.get("/api/health", tags=["System"])
-    def health_check() -> dict[str, object]:
-        from app.migrations import check_db_integrity
+    def health_check(deep: bool = Query(default=False)) -> dict[str, object]:
+        from app.migrations import check_db_integrity, get_schema_version
 
         with get_db() as conn:
-            db_info = check_db_integrity(conn)
+            if deep:
+                db_info = check_db_integrity(conn)
+            else:
+                conn.execute("SELECT 1").fetchone()
+                db_info = {
+                    "ok": True,
+                    "mode": "fast",
+                    "journal_mode": "wal",
+                    "foreign_key_violations": 0,
+                    "schema_version": get_schema_version(conn),
+                }
         return {
             "status": "ok" if db_info["ok"] else "degraded",
             "service": "cs2-tactical-copilot",

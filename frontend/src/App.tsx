@@ -1,4 +1,5 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { PersonalDashboard } from './components/PersonalDashboard';
@@ -24,6 +25,7 @@ interface AutoCoachNotice {
 }
 
 export default function App() {
+  const queryClient = useQueryClient();
   const [maps, setMaps] = useState<MapSummary[]>([]);
   const [selectedMap, setSelectedMap] = useState<string>('mirage');
   const [activeView, setActiveView] = useState<ActiveView>('dashboard');
@@ -79,12 +81,13 @@ export default function App() {
       const res = event.payload.result as Record<string, unknown> | undefined;
       if (status === 'COMPLETED') {
         setDataVersion((v) => v + 1);
+        queryClient.invalidateQueries();
         if (res?.auto_coach) {
           setAutoCoachNotice(res.auto_coach as AutoCoachNotice);
         }
       }
     }
-  }, []);
+  }, [queryClient]);
 
   const wsStatus = useCopilotSocket(handleWsEvent);
   const currentMapName =
