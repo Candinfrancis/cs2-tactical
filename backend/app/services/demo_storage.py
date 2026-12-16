@@ -1,4 +1,3 @@
-from compression import zstd
 import shutil
 import sqlite3
 from pathlib import Path
@@ -16,6 +15,8 @@ def compress_demo_to_zst(
     """Compresses a raw `.dem` file into `.dem.zst` using Python 3.14 stdlib zstd."""
     if raw_dem.suffix.lower() != ".dem":
         return raw_dem
+    from compression import zstd  # Python 3.14+ stdlib
+
     target = raw_dem.with_suffix(".dem.zst")
     if not target.exists():
         tmp_target = raw_dem.with_suffix(".dem.zst.tmp")
