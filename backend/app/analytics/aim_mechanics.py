@@ -76,14 +76,15 @@ def _to_records(df: Any) -> list[dict[str, Any]]:
 def extract_aim_mechanics_from_demo(
     demo_file: Path,
     tickrate: int = 64,
+    parser: Any | None = None,
 ) -> dict[str, dict[str, Any]]:
     """Extracts per-player TTD, Crosshair Placement Error, and Counter-Strafe stats using demoparser2."""
-    try:
-        from demoparser2 import DemoParser  # type: ignore[import-not-found]
-    except Exception:
-        return {}
-
-    parser = DemoParser(str(demo_file))
+    if parser is None:
+        try:
+            from demoparser2 import DemoParser  # type: ignore[import-not-found]
+        except Exception:
+            return {}
+        parser = DemoParser(str(demo_file))
     events = dict(parser.parse_events(["weapon_fire", "player_hurt"]))
     fires = _to_records(events.get("weapon_fire"))
     hurts = _to_records(events.get("player_hurt"))

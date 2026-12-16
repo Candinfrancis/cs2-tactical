@@ -1,11 +1,69 @@
+import asyncio
 import json
 import sqlite3
-from typing import Any
+from typing import Any, AsyncIterator
 
 from app.analytics.trends import build_longitudinal_memory_block
 from app.coaching.dossier import build_match_ai_dossier
 from app.coaching.feedback_tuning import build_few_shot_examples_block, build_prompt_tuning_block
-from app.services.ai_provider import _call_llm_json
+from app.config import settings
+from app.services.ai_provider import _call_llm_json, stream_llm_text
+
+
+MATCH_COACH_RESPONSE_SCHEMA: dict[str, Any] = {
+    "type": "OBJECT",
+    "properties": {
+        "summary_pt": {"type": "STRING"},
+        "what_you_did_well": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "top_critical_mistakes": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "round": {"type": "INTEGER"},
+                    "callout": {"type": "STRING"},
+                    "issue_pt": {"type": "STRING"},
+                    "fix_pt": {"type": "STRING"},
+                },
+                "required": ["round", "callout", "issue_pt", "fix_pt"],
+            },
+        },
+        "pro_comparison_insights": {"type": "ARRAY", "items": {"type": "STRING"}},
+        "categories": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "name": {"type": "STRING"},
+                    "status": {"type": "STRING", "enum": ["BOM", "MELHORAR", "CRÍTICO"]},
+                    "summary_pt": {"type": "STRING"},
+                    "tip_pt": {"type": "STRING"},
+                },
+                "required": ["name", "status", "summary_pt", "tip_pt"],
+            },
+        },
+        "training_plan": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "focus": {"type": "STRING"},
+                    "drill": {"type": "STRING"},
+                    "duration_min": {"type": "INTEGER"},
+                },
+                "required": ["focus", "drill", "duration_min"],
+            },
+        },
+    },
+    "required": [
+        "summary_pt",
+        "what_you_did_well",
+        "top_critical_mistakes",
+        "pro_comparison_insights",
+        "categories",
+        "training_plan",
+    ],
+}
 
 
 SYSTEM_PROMPT = """Tu és um Coach Profissional de Counter-Strike 2 (FACEIT Nível 10 / Pro).
@@ -230,7 +288,7 @@ async def analyze_match_with_ai(
     force_refresh: bool = False,
 ) -> dict[str, Any] | None:
     """Generates structured match coaching report via LLM if configured (cached in DB to save tokens)."""
-    dossier = build_match_ai_dossier(conn, match_id, player_name=player_name)
+    dossier = await asyncio.to_thread(build_match_ai_dossier, conn, match_id, player_name)
     if not dossier:
         return None
 
@@ -257,6 +315,8 @@ async def analyze_match_with_ai(
     llm_result = await _call_llm_json(
         SYSTEM_PROMPT + tuning_block + few_shot_block + longitudinal.get("prompt_block", ""),
         json.dumps(dossier, ensure_ascii=False),
+        max_tokens=3200,
+        response_schema=MATCH_COACH_RESPONSE_SCHEMA,
     )
     if llm_result and isinstance(llm_result, dict) and "summary_pt" in llm_result:
         report: dict[str, Any] = {
@@ -368,7 +428,7 @@ async def answer_match_chat_question(
     player_name: str | None = None,
 ) -> dict[str, Any] | None:
     """Interactive Q&A about a specific parsed match using its compact AI dossier."""
-    dossier = build_match_ai_dossier(conn, match_id, player_name=player_name)
+    dossier = await asyncio.to_thread(build_match_ai_dossier, conn, match_id, player_name)
     if not dossier:
         return None
 
@@ -380,6 +440,8 @@ async def answer_match_chat_question(
     llm_result = await _call_llm_json(
         CHAT_SYSTEM_PROMPT + tuning_block,
         json.dumps({"dossier": dossier, "question": question}, ensure_ascii=False),
+        model_override=settings.ai_fast_model.strip() or None,
+        max_tokens=1024,
     )
     if llm_result and isinstance(llm_result, dict) and "answer_pt" in llm_result:
         return {
@@ -392,3 +454,45 @@ async def answer_match_chat_question(
         }
 
     return _deterministic_chat_answer(dossier, question)
+
+
+async def stream_match_chat_question(
+    conn: sqlite3.Connection,
+    match_id: int,
+    question: str,
+    player_name: str | None = None,
+) -> AsyncIterator[str]:
+    """Yields SSE-formatted JSON chunks for interactive match chat (with deterministic fallback)."""
+    dossier = await asyncio.to_thread(build_match_ai_dossier, conn, match_id, player_name)
+    if not dossier:
+        yield f"data: {json.dumps({'error': 'Match not found'})}\n\n"
+        return
+
+    tuning_block = build_prompt_tuning_block(
+        conn,
+        str(dossier["match"]["player_name"] or ""),
+        str(dossier["match"]["map_slug"]),
+    )
+    stream_prompt = (
+        "Tu és um Coach Profissional de Counter-Strike 2. Responde diretamente em Português de Portugal (PT-PT) "
+        "usando APENAS os números reais do dossiê JSON. Sê objetivo, prático e conciso."
+        + tuning_block
+    )
+
+    emitted = False
+    async for delta in stream_llm_text(
+        stream_prompt,
+        json.dumps({"dossier": dossier, "question": question}, ensure_ascii=False),
+        model_override=settings.ai_fast_model.strip() or None,
+        max_tokens=1024,
+    ):
+        emitted = True
+        yield f"data: {json.dumps({'delta': delta}, ensure_ascii=False)}\n\n"
+
+    if not emitted:
+        det = _deterministic_chat_answer(dossier, question)
+        yield f"data: {json.dumps({'delta': det['answer_pt']}, ensure_ascii=False)}\n\n"
+        yield f"data: {json.dumps({'done': True, 'source': 'deterministic_engine', 'referenced_rounds': det['referenced_rounds']}, ensure_ascii=False)}\n\n"
+        return
+
+    yield f"data: {json.dumps({'done': True, 'source': 'llm'}, ensure_ascii=False)}\n\n"

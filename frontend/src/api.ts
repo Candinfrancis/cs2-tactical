@@ -399,6 +399,52 @@ export const api = {
       body: JSON.stringify({ question, player_name: playerName?.trim() || null }),
     }),
 
+  streamMatchChatAi: async (
+    matchId: number,
+    question: string,
+    playerName: string | undefined,
+    onDelta: (delta: string) => void,
+    onDone?: (rounds?: number[]) => void
+  ): Promise<void> => {
+    const res = await fetch(`/api/coaching/matches/${matchId}/chat/stream`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, player_name: playerName?.trim() || null }),
+    });
+    if (!res.ok || !res.body) {
+      throw new Error(`HTTP ${res.status}`);
+    }
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n\n');
+      buffer = lines.pop() ?? '';
+      for (const block of lines) {
+        const dataLine = block
+          .split('\n')
+          .find((l) => l.startsWith('data:'));
+        if (!dataLine) continue;
+        try {
+          const parsed = JSON.parse(dataLine.slice(5).trim()) as {
+            delta?: string;
+            done?: boolean;
+            referenced_rounds?: number[];
+            error?: string;
+          };
+          if (parsed.error) throw new Error(parsed.error);
+          if (parsed.delta) onDelta(parsed.delta);
+          if (parsed.done && onDone) onDone(parsed.referenced_rounds);
+        } catch {
+          // ignore partial JSON frames
+        }
+      }
+    }
+  },
+
   getJobs: () => request<BackgroundJobInfo[]>('/api/intel/jobs'),
 
   getWatcherStatus: () =>

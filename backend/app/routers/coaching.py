@@ -1,6 +1,6 @@
 from typing import Any
 from fastapi import APIRouter, HTTPException, Query
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from pydantic import BaseModel
 
 from app.coaching.dossier import build_match_ai_dossier
@@ -21,7 +21,11 @@ from app.coaching.engine import (
     tactical_coach_advice,
     team_coach_advice,
 )
-from app.coaching.match_coach import analyze_match_with_ai, answer_match_chat_question
+from app.coaching.match_coach import (
+    analyze_match_with_ai,
+    answer_match_chat_question,
+    stream_match_chat_question,
+)
 from app.coaching.practice_cfg import generate_practice_cfg, generate_single_lineup_cfg
 from app.coaching.simulation_schema import SimulateMatchRequest
 from app.coaching.simulator import generate_match_simulation
@@ -142,6 +146,24 @@ async def coaching_match_chat(
     if not reply:
         raise HTTPException(status_code=404, detail=f"Match {match_id} not found")
     return reply
+
+
+@router.post("/matches/{match_id}/chat/stream")
+async def coaching_match_chat_stream(
+    match_id: int,
+    payload: dict[str, Any],
+) -> StreamingResponse:
+    question = str(payload.get("question") or "").strip() or "Onde posso melhorar nesta partida?"
+    player_name = payload.get("player_name")
+
+    async def _gen():
+        with get_db() as conn:
+            async for chunk in stream_match_chat_question(
+                conn, match_id, question=question, player_name=player_name
+            ):
+                yield chunk
+
+    return StreamingResponse(_gen(), media_type="text/event-stream")
 
 
 @router.post("/matches/{match_id}/simulate")

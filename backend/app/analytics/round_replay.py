@@ -14,6 +14,7 @@ def extract_round_frames_from_demo(
     map_slug: str,
     sample_step_ticks: int = 32,
     tickrate: int = 64,
+    parser: Any | None = None,
 ) -> list[tuple[int, float, str, str, float, float, float, int, float | None]]:
     """
     Extracts sampled player positions (0.5s steps at 64 tick) per round from a CS2 demo.
@@ -22,7 +23,8 @@ def extract_round_frames_from_demo(
     from demoparser2 import DemoParser  # type: ignore[import-not-found]
 
     decompressed = _ensure_decompressed(demo_file)
-    parser = DemoParser(str(decompressed))
+    if parser is None:
+        parser = DemoParser(str(decompressed))
 
     events = dict(parser.parse_events(["round_freeze_end", "round_end"]))
     freeze_ends = events.get("round_freeze_end")

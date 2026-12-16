@@ -15,11 +15,13 @@ from app.logging_config import logger
 from app.routers import analytics, coaching, faceit, intel, maps, stats, tactical, ws_router
 from app.seed import seed_database
 from app.services.demo_watcher import demo_watcher_loop
+from app.services.jobs import cleanup_stale_jobs
 
 
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     init_db()
+    cleanup_stale_jobs()
     with get_db() as conn:
         count = conn.execute("SELECT COUNT(*) FROM maps").fetchone()[0]
     if count == 0:

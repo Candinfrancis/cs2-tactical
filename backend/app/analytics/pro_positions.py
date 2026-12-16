@@ -14,15 +14,16 @@ def aggregate_pro_positions_from_demo(
     conn: sqlite3.Connection,
     demo_file: Path,
     map_slug: str,
+    parser: Any | None = None,
 ) -> int:
     """Extracts Pro player frames and aggregates them into pro_position_anchors by (map, side, time_bucket, callout)."""
-    frames = extract_round_frames_from_demo(demo_file, map_slug)
+    frames = extract_round_frames_from_demo(demo_file, map_slug, parser=parser)
     if not frames:
         return 0
 
     callout_coords = load_map_callout_coords(conn, map_slug)
     buckets: dict[tuple[str, int, str], list[tuple[float, float, float, int]]] = {}
-    for _rnum, t_sec, _pname, side, rx, ry, yaw, is_alive in frames:
+    for _rnum, t_sec, _pname, side, rx, ry, yaw, is_alive, *_ in frames:
         if side not in ("CT", "TR") or t_sec > 45.0:
             continue
         tb = int(t_sec // 3) * 3

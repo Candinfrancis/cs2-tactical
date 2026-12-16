@@ -448,12 +448,13 @@ def normalize_raw_events(
     )
 
 
-def extract_normalized_demo(demo_file: Path) -> NormalizedDemo:
+def extract_normalized_demo(demo_file: Path, parser: Any | None = None) -> NormalizedDemo:
     """Single-pass extraction from a real `.dem` or `.dem.gz` file using demoparser2."""
     from demoparser2 import DemoParser  # type: ignore[import-not-found]
 
     decompressed = _ensure_decompressed(demo_file)
-    parser = DemoParser(str(decompressed))
+    if parser is None:
+        parser = DemoParser(str(decompressed))
     header = parser.parse_header()
     raw_map = str(header.get("map_name", "unknown"))
 

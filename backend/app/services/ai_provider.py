@@ -4,7 +4,7 @@ import json
 import logging
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, AsyncIterator
 
 import httpx
 
@@ -166,7 +166,14 @@ def _resolve_openai_compat() -> tuple[str, str, str]:
     return "https://api.openai.com/v1", settings.openai_api_key, settings.ai_model
 
 
-async def _call_llm_json(system_prompt: str, user_content: Any, model_override: str | None = None) -> dict[str, Any] | None:
+async def _call_llm_json(
+    system_prompt: str,
+    user_content: Any,
+    model_override: str | None = None,
+    max_tokens: int = 2400,
+    response_schema: dict[str, Any] | None = None,
+    vision_image: tuple[str, str] | None = None,
+) -> dict[str, Any] | None:
     """Provider-agnostic structured JSON LLM call (Gemini, OpenAI, OpenRouter, Ollama, Anthropic)."""
     status = ai_status()
     if not status["ai_configured"]:
@@ -183,14 +190,21 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
                 "x-goog-api-key": settings.gemini_api_key,
                 "Content-Type": "application/json",
             }
+            parts: list[dict[str, Any]] = [{"text": user_text}]
+            if vision_image is not None:
+                mime_type, b64 = vision_image
+                parts.append({"inlineData": {"mimeType": mime_type, "data": b64}})
+            gen_cfg: dict[str, Any] = {
+                "responseMimeType": "application/json",
+                "temperature": 0.2,
+                "maxOutputTokens": max_tokens,
+            }
+            if response_schema is not None:
+                gen_cfg["responseSchema"] = response_schema
             payload = {
                 "systemInstruction": {"parts": [{"text": system_prompt}]},
-                "contents": [{"role": "user", "parts": [{"text": user_text}]}],
-                "generationConfig": {
-                    "responseMimeType": "application/json",
-                    "temperature": 0.2,
-                    "maxOutputTokens": 700,
-                },
+                "contents": [{"role": "user", "parts": parts}],
+                "generationConfig": gen_cfg,
             }
             res = await _post_with_retry(url, headers=headers, json_payload=payload)
             data = res.json()
@@ -204,11 +218,18 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
                 "anthropic-version": "2023-06-01",
                 "content-type": "application/json",
             }
+            anth_content: Any = user_text
+            if vision_image is not None:
+                mime_type, b64 = vision_image
+                anth_content = [
+                    {"type": "image", "source": {"type": "base64", "media_type": mime_type, "data": b64}},
+                    {"type": "text", "text": user_text},
+                ]
             payload = {
                 "model": model,
-                "max_tokens": 650,
+                "max_tokens": max_tokens,
                 "system": system_prompt + "\nRespond ONLY with valid JSON, no markdown fences.",
-                "messages": [{"role": "user", "content": user_text}],
+                "messages": [{"role": "user", "content": anth_content}],
             }
             res = await _post_with_retry(
                 "https://api.anthropic.com/v1/messages", headers=headers, json_payload=payload
@@ -223,14 +244,21 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
+        oai_content: Any = user_text
+        if vision_image is not None:
+            mime_type, b64 = vision_image
+            oai_content = [
+                {"type": "text", "text": user_text},
+                {"type": "image_url", "image_url": {"url": f"data:{mime_type};base64,{b64}"}},
+            ]
         payload = {
             "model": model,
             "response_format": {"type": "json_object"},
             "temperature": 0.2,
-            "max_tokens": 700,
+            "max_tokens": max_tokens,
             "messages": [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_text},
+                {"role": "user", "content": oai_content},
             ],
         }
         res = await _post_with_retry(
@@ -241,6 +269,89 @@ async def _call_llm_json(system_prompt: str, user_content: Any, model_override: 
     except Exception as exc:
         logger.warning("llm_call_failed provider=%s error=%s", provider, exc)
         return None
+
+
+async def stream_llm_text(
+    system_prompt: str,
+    user_content: Any,
+    model_override: str | None = None,
+    max_tokens: int = 1024,
+) -> AsyncIterator[str]:
+    """Streams plain-text/markdown tokens from Gemini or OpenAI-compatible providers."""
+    status = ai_status()
+    if not status["ai_configured"]:
+        return
+
+    provider = status["ai_provider"]
+    user_text = user_content if isinstance(user_content, str) else json.dumps(user_content, ensure_ascii=False)
+    client = _get_http_client()
+
+    try:
+        if provider == "gemini":
+            model = model_override or settings.ai_model or "gemini-flash-lite-latest"
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:streamGenerateContent?alt=sse"
+            headers = {
+                "x-goog-api-key": settings.gemini_api_key,
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "systemInstruction": {"parts": [{"text": system_prompt}]},
+                "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+                "generationConfig": {"temperature": 0.25, "maxOutputTokens": max_tokens},
+            }
+            async with client.stream("POST", url, headers=headers, json=payload) as resp:
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    raw = line[5:].strip()
+                    if not raw or raw == "[DONE]":
+                        continue
+                    try:
+                        chunk = json.loads(raw)
+                        parts = chunk.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                        for pt in parts:
+                            txt = pt.get("text")
+                            if txt:
+                                yield str(txt)
+                    except Exception:
+                        continue
+            return
+
+        if provider in ("openai", "openrouter", "ollama"):
+            base_url, api_key, default_model = _resolve_openai_compat()
+            model = model_override or default_model
+            headers = {
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+            }
+            payload = {
+                "model": model,
+                "stream": True,
+                "temperature": 0.25,
+                "max_tokens": max_tokens,
+                "messages": [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_text},
+                ],
+            }
+            async with client.stream("POST", f"{base_url}/chat/completions", headers=headers, json=payload) as resp:
+                resp.raise_for_status()
+                async for line in resp.aiter_lines():
+                    if not line.startswith("data:"):
+                        continue
+                    raw = line[5:].strip()
+                    if not raw or raw == "[DONE]":
+                        continue
+                    try:
+                        chunk = json.loads(raw)
+                        delta = chunk.get("choices", [{}])[0].get("delta", {}).get("content")
+                        if delta:
+                            yield str(delta)
+                    except Exception:
+                        continue
+    except Exception as exc:
+        logger.warning("llm_stream_failed provider=%s error=%s", provider, exc)
 
 
 async def enrich_economy_with_ai(
@@ -311,7 +422,6 @@ async def catalog_screenshot_with_vision(
         }
 
     b64 = base64.b64encode(image_bytes).decode("ascii")
-    data_url = f"data:{mime_type};base64,{b64}"
 
     system_prompt = (
         "És um analista de Counter-Strike 2. Analisa o screenshot de treino de utilitários e "
@@ -322,15 +432,13 @@ async def catalog_screenshot_with_vision(
         "throw_type (JUMPTHROW|W_JUMPTHROW|LEFT_CLICK|RIGHT_CLICK|LEFT_RIGHT_CLICK|RUNNING|WALK_JUMPTHROW), "
         "title (string em PT), instructions_pt (string curta e prática em PT)."
     )
-    user_content = [
-        {
-            "type": "text",
-            "text": f"Identifica esta lineup de CS2.{f' Dica de mapa: {map_hint}.' if map_hint else ''}",
-        },
-        {"type": "image_url", "image_url": {"url": data_url}},
-    ]
+    prompt_text = f"Identifica esta lineup de CS2.{f' Dica de mapa: {map_hint}.' if map_hint else ''}"
 
     result = await _call_llm_json(
-        system_prompt, user_content, model_override=settings.ai_vision_model
+        system_prompt,
+        prompt_text,
+        model_override=settings.ai_vision_model,
+        max_tokens=1024,
+        vision_image=(mime_type, b64),
     )
     return {"status": "ok", "suggestion": result}

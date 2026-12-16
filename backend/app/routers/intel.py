@@ -1,8 +1,10 @@
 import json
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, File, Form, HTTPException, Query, UploadFile
 
+from app.config import settings
 from app.db import get_db
 from app.models import SideType
 from app.services.ai_provider import (
@@ -162,15 +164,31 @@ async def upload_and_parse_demo(
     mode: str = Form(default="player_profile"),
     player_name: str | None = Form(default=None),
 ) -> dict[str, Any]:
-    """Saves an uploaded `.dem`/`.dem.gz` to data/demos/ (or data/demos/pro/) and queues async parsing."""
+    """Saves an uploaded `.dem`/`.dem.gz`/`.dem.zst` via 1 MB streaming chunks and queues async parsing."""
+    raw_name = Path((file.filename or "match.dem").replace("\\", "/")).name
+    if not raw_name or raw_name in (".", ".."):
+        raise HTTPException(status_code=400, detail="Invalid demo filename")
+    lower_name = raw_name.lower()
+    if not lower_name.endswith((".dem", ".dem.gz", ".dem.zst", ".zst")):
+        raise HTTPException(status_code=400, detail="Unsupported file extension. Expected .dem, .dem.gz, or .dem.zst")
+
     target_dir = (DEMOS_DIR / "pro") if mode == "pro_benchmark" else DEMOS_DIR
     target_dir.mkdir(parents=True, exist_ok=True)
-    safe_name = (file.filename or "match.dem").replace("\\", "/").split("/")[-1]
+    safe_name = raw_name
     dest = target_dir / safe_name
-    content = await file.read()
-    if not content:
+
+    total_bytes = 0
+    with dest.open("wb") as out_fp:
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            out_fp.write(chunk)
+            total_bytes += len(chunk)
+
+    if total_bytes == 0:
+        dest.unlink(missing_ok=True)
         raise HTTPException(status_code=400, detail="Empty demo file")
-    dest.write_bytes(content)
 
     def _runner() -> dict[str, Any]:
         with get_db() as conn:

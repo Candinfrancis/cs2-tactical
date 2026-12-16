@@ -116,12 +116,14 @@ def upsert_pro_real_utility(
 def extract_pro_utilities_from_demo(
     conn: sqlite3.Connection,
     demo_file: Path,
+    parser: Any | None = None,
 ) -> dict[str, int]:
     """Extracts real Smoke, Flash, and Molotov throws (from_xy -> to_xy) from a Pro demo."""
     from demoparser2 import DemoParser  # type: ignore[import-not-found]
 
     decompressed = _ensure_decompressed(demo_file)
-    parser = DemoParser(str(decompressed))
+    if parser is None:
+        parser = DemoParser(str(decompressed))
     header = parser.parse_header()
     raw_map = str(header.get("map_name", "unknown")).lower().replace("de_", "")
     map_slug = "dust2" if raw_map in ("dust_2", "dustii") else raw_map

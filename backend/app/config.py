@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     # Provider-agnostic AI settings (used in Phase 3)
     ai_provider: str = "openai"
     ai_model: str = "gpt-4o-mini"
+    ai_fast_model: str = ""
     ai_vision_model: str = "gpt-4o"
     ai_whisper_model: str = "whisper-1"
     openai_api_key: str = ""

@@ -207,7 +207,7 @@ def _parse_decompressed_demo(
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.weapon_stats import upsert_demo_weapon_stats
 
-        norm_demo = extract_normalized_demo(demo_path)
+        norm_demo = extract_normalized_demo(demo_path, parser=parser)
         match_id = persist_normalized_demo(
             conn,
             norm_demo,
@@ -229,7 +229,7 @@ def _parse_decompressed_demo(
             from app.analytics.round_replay import extract_round_frames_from_demo, persist_round_frames
             from app.analytics.team_spacing import compute_and_persist_team_spacing
 
-            frames = extract_round_frames_from_demo(demo_path, norm_demo.map_slug)
+            frames = extract_round_frames_from_demo(demo_path, norm_demo.map_slug, parser=parser)
             persist_round_frames(conn, match_id, frames)
             compute_and_persist_team_spacing(conn, match_id)
         except Exception:
@@ -237,7 +237,7 @@ def _parse_decompressed_demo(
         try:
             from app.analytics.aim_mechanics import extract_aim_mechanics_from_demo, persist_aim_mechanics
 
-            mech = extract_aim_mechanics_from_demo(demo_path)
+            mech = extract_aim_mechanics_from_demo(demo_path, parser=parser)
             if mech:
                 persist_aim_mechanics(conn, match_id, mech)
         except Exception:
@@ -269,7 +269,7 @@ def _parse_decompressed_demo(
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
 
-        norm_demo = extract_normalized_demo(demo_path)
+        norm_demo = extract_normalized_demo(demo_path, parser=parser)
         norm_demo.match_id = f"pro:{norm_demo.match_id}"
         pro_match_id = persist_normalized_demo(
             conn,
@@ -291,13 +291,13 @@ def _parse_decompressed_demo(
         try:
             from app.analytics.pro_utilities import extract_pro_utilities_from_demo
 
-            extract_pro_utilities_from_demo(conn, demo_path)
+            extract_pro_utilities_from_demo(conn, demo_path, parser=parser)
         except Exception:
             pass
         try:
             from app.analytics.pro_positions import aggregate_pro_positions_from_demo
 
-            aggregate_pro_positions_from_demo(conn, demo_path, map_slug)
+            aggregate_pro_positions_from_demo(conn, demo_path, map_slug, parser=parser)
         except Exception:
             pass
 

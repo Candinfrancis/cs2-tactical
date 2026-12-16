@@ -8,6 +8,23 @@ from app.logging_config import logger
 from app.models import WsEvent
 from app.ws import ws_manager
 
+_ACTIVE_TASKS: set[asyncio.Task[Any]] = set()
+
+
+def cleanup_stale_jobs() -> int:
+    """Marks any jobs left in RUNNING/PENDING after a server restart as FAILED."""
+    with get_db() as conn:
+        cur = conn.execute(
+            """
+            UPDATE background_jobs
+            SET status = 'FAILED',
+                error = 'Servidor reiniciado durante a execução',
+                finished_at = datetime('now')
+            WHERE status IN ('PENDING', 'RUNNING')
+            """
+        )
+        return cur.rowcount
+
 
 def create_job_record(job_type: str, payload: dict[str, Any]) -> dict[str, Any]:
     job_id = uuid.uuid4().hex[:16]
@@ -93,7 +110,9 @@ def enqueue_background_job(
     payload: dict[str, Any],
     fn: Callable[[], dict[str, Any]],
 ) -> dict[str, Any]:
-    """Persists a PENDING job and schedules off-thread execution without blocking the event loop."""
+    """Persists a PENDING job and schedules off-thread execution with strong task reference."""
     job = create_job_record(job_type, payload)
-    asyncio.create_task(_execute_job(job["id"], fn))
+    task = asyncio.create_task(_execute_job(job["id"], fn))
+    _ACTIVE_TASKS.add(task)
+    task.add_done_callback(_ACTIVE_TASKS.discard)
     return job
