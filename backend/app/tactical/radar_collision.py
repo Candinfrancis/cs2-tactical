@@ -94,13 +94,23 @@ def _load_radar_mask(map_slug: str) -> Optional[tuple[int, int, bytearray]]:
 
         prev_row = row
         row_off = y * w
-        for x in range(w):
-            px = x * bpp
-            r, g, b = row[px], row[px + 1], row[px + 2]
-            a = row[px + 3] if bpp == 4 else 255
-            # Open/walkable radar floor is visible (alpha > 40) and not pitch-black wall/void
-            is_open = 1 if (a > 40 and (r + g + b) > 55) else 0
-            mask[row_off + x] = is_open
+        try:
+            import numpy as np
+
+            arr = np.frombuffer(row, dtype=np.uint8).reshape(w, bpp)
+            rgb_sum = arr[:, 0].astype(np.uint16) + arr[:, 1].astype(np.uint16) + arr[:, 2].astype(np.uint16)
+            if bpp == 4:
+                is_open_arr = ((arr[:, 3] > 40) & (rgb_sum > 55)).astype(np.uint8)
+            else:
+                is_open_arr = (rgb_sum > 55).astype(np.uint8)
+            mask[row_off : row_off + w] = is_open_arr.tobytes()
+        except Exception:
+            for x in range(w):
+                px = x * bpp
+                r, g, b = row[px], row[px + 1], row[px + 2]
+                a = row[px + 3] if bpp == 4 else 255
+                is_open = 1 if (a > 40 and (r + g + b) > 55) else 0
+                mask[row_off + x] = is_open
 
     _WALKABLE_CACHE[slug] = (w, h, mask)
     return _WALKABLE_CACHE[slug]

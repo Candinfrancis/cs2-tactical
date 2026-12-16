@@ -71,27 +71,54 @@ def extract_round_frames_from_demo(
     df = parser.parse_ticks(["X", "Y", "Z", "yaw", "is_alive", "team_num", "total_rounds_played"], ticks=sampled_ticks)
     rows: list[tuple[int, float, str, str, float, float, float, int, float | None]] = []
     dead_seen: set[tuple[int, str]] = set()
-    for rec in _to_records(df):
-        tick = int(rec.get("tick") or 0)
+
+    if df is not None and hasattr(df, "columns"):
+        n_rows = len(df)
+        cols = set(df.columns)
+        col_list = lambda c: df[c].tolist() if c in cols else [None] * n_rows
+        ticks_c = col_list("tick")
+        x_c = col_list("X")
+        y_c = col_list("Y")
+        z_c = col_list("Z")
+        yaw_c = col_list("yaw")
+        alive_c = col_list("is_alive")
+        team_c = col_list("team_num")
+        trp_c = col_list("total_rounds_played")
+        name_c = df["name"].tolist() if "name" in cols else (df["steamid"].tolist() if "steamid" in cols else [None] * n_rows)
+        row_iter = zip(ticks_c, x_c, y_c, z_c, yaw_c, alive_c, team_c, trp_c, name_c)
+    else:
+        row_iter = (
+            (
+                r.get("tick"),
+                r.get("X"),
+                r.get("Y"),
+                r.get("Z"),
+                r.get("yaw"),
+                r.get("is_alive"),
+                r.get("team_num"),
+                r.get("total_rounds_played"),
+                r.get("name") or r.get("steamid"),
+            )
+            for r in _to_records(df)
+        )
+
+    for tick_raw, x, y, z_raw, yaw_raw, alive_raw, team_raw, trp, name_raw in row_iter:
+        tick = int(tick_raw or 0)
         if tick not in tick_to_round_t:
             continue
         fallback_round, t_sec = tick_to_round_t[tick]
-        trp = rec.get("total_rounds_played")
         round_num = (int(trp) + 1) if (trp is not None and trp == trp) else fallback_round
-        x = rec.get("X")
-        y = rec.get("Y")
         if x is None or y is None or x != x or y != y:
             continue
         rx, ry = world_xy_to_radar_pct(map_slug, float(x), float(y))
-        yaw_raw = rec.get("yaw")
         yaw = round(float(yaw_raw), 1) if yaw_raw is not None and yaw_raw == yaw_raw else 0.0
-        side = normalize_side(rec.get("team_num"))
+        side = normalize_side(team_raw)
         if side not in ("CT", "TR"):
             continue
-        name = str(rec.get("name") or rec.get("steamid") or "").strip()
+        name = str(name_raw or "").strip()
         if not name:
             continue
-        is_alive = 1 if bool(rec.get("is_alive")) else 0
+        is_alive = 1 if bool(alive_raw) else 0
         key = (round_num, name.lower())
         if is_alive == 0:
             if key in dead_seen:
@@ -99,7 +126,6 @@ def extract_round_frames_from_demo(
             dead_seen.add(key)
         else:
             dead_seen.discard(key)
-        z_raw = rec.get("Z")
         world_z = round(float(z_raw), 1) if z_raw is not None and z_raw == z_raw else None
         rows.append((round_num, t_sec, name, side, rx, ry, yaw, is_alive, world_z))
 

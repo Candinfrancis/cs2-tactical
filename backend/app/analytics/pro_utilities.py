@@ -136,14 +136,40 @@ def extract_pro_utilities_from_demo(
         )
     )
 
-    # Extract real ballistic grenade trajectories when available
+    # Extract real ballistic grenade trajectories using columnar iteration (zero dict allocation)
     traj_by_entity: dict[int, list[dict[str, Any]]] = {}
     try:
         gdf = parser.parse_grenades()
-        grows = gdf.to_dict(orient="records") if hasattr(gdf, "to_dict") else (list(gdf) if gdf else [])
-        for gr in grows:
-            eid = gr.get("entity_id") or gr.get("grenade_entity_id") or gr.get("entityid")
-            gx, gy, gz, gtick = gr.get("X"), gr.get("Y"), gr.get("Z"), gr.get("tick")
+        if gdf is not None and hasattr(gdf, "columns"):
+            n_g = len(gdf)
+            gcols = set(gdf.columns)
+            eid_col = (
+                gdf["entity_id"].tolist()
+                if "entity_id" in gcols
+                else (
+                    gdf["grenade_entity_id"].tolist()
+                    if "grenade_entity_id" in gcols
+                    else (gdf["entityid"].tolist() if "entityid" in gcols else [None] * n_g)
+                )
+            )
+            gx_col = gdf["X"].tolist() if "X" in gcols else [None] * n_g
+            gy_col = gdf["Y"].tolist() if "Y" in gcols else [None] * n_g
+            gz_col = gdf["Z"].tolist() if "Z" in gcols else [None] * n_g
+            gt_col = gdf["tick"].tolist() if "tick" in gcols else [None] * n_g
+            g_iter = zip(eid_col, gx_col, gy_col, gz_col, gt_col)
+        else:
+            grows = list(gdf) if gdf else []
+            g_iter = (
+                (
+                    gr.get("entity_id") or gr.get("grenade_entity_id") or gr.get("entityid"),
+                    gr.get("X"),
+                    gr.get("Y"),
+                    gr.get("Z"),
+                    gr.get("tick"),
+                )
+                for gr in grows
+            )
+        for eid, gx, gy, gz, gtick in g_iter:
             if eid is None or None in (gx, gy, gtick):
                 continue
             if any(v != v for v in (gx, gy)):

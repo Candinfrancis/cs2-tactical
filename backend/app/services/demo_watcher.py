@@ -101,35 +101,69 @@ def _scan_and_parse_once() -> list[dict[str, object]]:
     return results
 
 
+async def _broadcast_parsed_items(parsed_items: list[dict[str, object]]) -> None:
+    for item in parsed_items:
+        if item.get("auto_coach"):
+            await ws_manager.broadcast(
+                WsEvent(
+                    type="JOB_UPDATED",
+                    payload={
+                        "id": f"watcher-{item.get('match_id')}",
+                        "status": "COMPLETED",
+                        "result": item,
+                    },
+                )
+            )
+        else:
+            await ws_manager.broadcast(
+                WsEvent(
+                    type="COMMAND_RESULT",
+                    payload={
+                        "intent": "UNKNOWN",
+                        "message_pt": f"[Auto-Watcher] {item.get('message_pt', 'Demo analisada!')}",
+                    },
+                )
+            )
+
+
 async def demo_watcher_loop(interval_seconds: int = 15) -> None:
-    """Background loop that auto-parses any newly dropped .dem/.dem.gz/.dem.zst files."""
-    while True:
-        try:
-            parsed_items = await asyncio.to_thread(_scan_and_parse_once)
-            for item in parsed_items:
-                if item.get("auto_coach"):
-                    await ws_manager.broadcast(
-                        WsEvent(
-                            type="JOB_UPDATED",
-                            payload={
-                                "id": f"watcher-{item.get('match_id')}",
-                                "status": "COMPLETED",
-                                "result": item,
-                            },
-                        )
-                    )
-                else:
-                    await ws_manager.broadcast(
-                        WsEvent(
-                            type="COMMAND_RESULT",
-                            payload={
-                                "intent": "UNKNOWN",
-                                "message_pt": f"[Auto-Watcher] {item.get('message_pt', 'Demo analisada!')}",
-                            },
-                        )
-                    )
-        except asyncio.CancelledError:
-            break
-        except Exception:
-            pass
-        await asyncio.sleep(interval_seconds)
+    """Event-driven watcher (Rust watchfiles) with polling fallback for new .dem/.dem.gz/.dem.zst files."""
+    DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    PRO_DEMOS_DIR.mkdir(parents=True, exist_ok=True)
+    watch_dirs = [DEMOS_DIR, PRO_DEMOS_DIR]
+    if settings.demos_watch_dir:
+        extra = Path(settings.demos_watch_dir)
+        if extra.exists() and extra.is_dir():
+            watch_dirs.append(extra)
+
+    try:
+        parsed_items = await asyncio.to_thread(_scan_and_parse_once)
+        await _broadcast_parsed_items(parsed_items)
+    except asyncio.CancelledError:
+        return
+    except Exception:
+        pass
+
+    try:
+        from watchfiles import awatch
+
+        async for _changes in awatch(*watch_dirs, debounce=1500, recursive=False):
+            try:
+                parsed_items = await asyncio.to_thread(_scan_and_parse_once)
+                await _broadcast_parsed_items(parsed_items)
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                pass
+    except asyncio.CancelledError:
+        return
+    except ImportError:
+        while True:
+            try:
+                await asyncio.sleep(interval_seconds)
+                parsed_items = await asyncio.to_thread(_scan_and_parse_once)
+                await _broadcast_parsed_items(parsed_items)
+            except asyncio.CancelledError:
+                break
+            except Exception:
+                pass
