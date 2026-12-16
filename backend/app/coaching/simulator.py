@@ -5,6 +5,7 @@ from typing import Any
 
 from app.analytics.pro_positions import find_best_pro_position
 from app.analytics.round_economy import get_round_economy_context
+from app.analytics.round_replay import load_round_frames
 from app.coaching.duel_predictor import (
     compute_win_prediction,
     generate_shot_exchanges,
@@ -61,15 +62,7 @@ def _build_round_grounded_scenario(
     improvement_text: str,
 ) -> dict[str, Any] | None:
     """Builds a 2D simulation strictly grounded on real walkable round_player_frames from that round."""
-    frame_rows = conn.execute(
-        """
-        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
-        FROM round_player_frames
-        WHERE match_id = ? AND round_num = ? AND t_sec <= 45.0
-        ORDER BY t_sec ASC
-        """,
-        (match_id, round_num),
-    ).fetchall()
+    frame_rows = load_round_frames(conn, match_id, round_num=round_num, max_t_sec=45.0)
     if not frame_rows:
         return None
 

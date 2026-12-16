@@ -33,6 +33,15 @@ def _to_float(val: Any, default: float = 0.0) -> float:
         return default
 
 
+def _to_opt_float(val: Any) -> float | None:
+    if val is None or val != val:
+        return None
+    try:
+        return float(val)
+    except (TypeError, ValueError):
+        return None
+
+
 def _to_bool(val: Any) -> bool:
     if isinstance(val, bool):
         return val
@@ -270,10 +279,10 @@ def normalize_raw_events(
                 attacker_y=_to_float(row.get("attacker_Y") or row.get("attacker_y")),
                 victim_x=_to_float(row.get("user_X") or row.get("victim_x")),
                 victim_y=_to_float(row.get("user_Y") or row.get("victim_y")),
-                attacker_z=_to_float(row.get("attacker_Z")) if row.get("attacker_Z") is not None else None,
-                victim_z=_to_float(row.get("user_Z")) if row.get("user_Z") is not None else None,
-                attacker_yaw=_to_float(row.get("attacker_yaw")) if row.get("attacker_yaw") is not None else None,
-                victim_yaw=_to_float(row.get("user_yaw")) if row.get("user_yaw") is not None else None,
+                attacker_z=_to_opt_float(row.get("attacker_Z")),
+                victim_z=_to_opt_float(row.get("user_Z")),
+                attacker_yaw=_to_opt_float(row.get("attacker_yaw")),
+                victim_yaw=_to_opt_float(row.get("user_yaw")),
                 round_t_sec=_calc_round_t(rnum_clean, k_tick),
             )
         )

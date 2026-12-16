@@ -1,4 +1,6 @@
+import json
 import sqlite3
+import zlib
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +68,7 @@ def extract_round_frames_from_demo(
 
     df = parser.parse_ticks(["X", "Y", "Z", "yaw", "is_alive", "team_num", "total_rounds_played"], ticks=sampled_ticks)
     rows: list[tuple[int, float, str, str, float, float, float, int, float | None]] = []
+    dead_seen: set[tuple[int, str]] = set()
     for rec in _to_records(df):
         tick = int(rec.get("tick") or 0)
         if tick not in tick_to_round_t:
@@ -87,6 +90,13 @@ def extract_round_frames_from_demo(
         if not name:
             continue
         is_alive = 1 if bool(rec.get("is_alive")) else 0
+        key = (round_num, name.lower())
+        if is_alive == 0:
+            if key in dead_seen:
+                continue
+            dead_seen.add(key)
+        else:
+            dead_seen.discard(key)
         z_raw = rec.get("Z")
         world_z = round(float(z_raw), 1) if z_raw is not None and z_raw == z_raw else None
         rows.append((round_num, t_sec, name, side, rx, ry, yaw, is_alive, world_z))
@@ -99,24 +109,149 @@ def persist_round_frames(
     match_id: int,
     frames: list[tuple[Any, ...]],
 ) -> int:
-    """Idempotently stores sampled round player frames for a match."""
+    """Idempotently stores sampled round player frames as compressed per-round zlib blobs."""
+    conn.execute("DELETE FROM round_replay_blobs WHERE match_id = ?", (match_id,))
     conn.execute("DELETE FROM round_player_frames WHERE match_id = ?", (match_id,))
     if not frames:
         return 0
-    normalized = [
-        (*f, None) if len(f) == 8 else f[:9]
-        for f in frames
-    ]
+
+    by_round: dict[int, list[dict[str, Any]]] = {}
+    for f in frames:
+        rnum = int(f[0])
+        wz = f[8] if len(f) > 8 else None
+        by_round.setdefault(rnum, []).append(
+            {
+                "t": float(f[1]),
+                "p": str(f[2]),
+                "s": str(f[3]),
+                "x": float(f[4]),
+                "y": float(f[5]),
+                "yaw": float(f[6]),
+                "a": int(f[7]),
+                "z": float(wz) if wz is not None else None,
+            }
+        )
+
+    blob_rows: list[tuple[int, int, bytes, int]] = []
+    for rnum, rframes in sorted(by_round.items()):
+        raw_bytes = json.dumps(rframes, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        blob_rows.append((match_id, rnum, zlib.compress(raw_bytes, level=6), len(rframes)))
+
     conn.executemany(
         """
-        INSERT INTO round_player_frames (
-            match_id, round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
-        )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        INSERT INTO round_replay_blobs (match_id, round_num, payload_z, frames_count)
+        VALUES (?, ?, ?, ?)
         """,
-        [(match_id, *f) for f in normalized],
+        blob_rows,
     )
-    return len(normalized)
+    return len(frames)
+
+
+def load_round_frames(
+    conn: sqlite3.Connection,
+    match_id: int,
+    round_num: int | None = None,
+    max_t_sec: float | None = None,
+    only_alive: bool = False,
+) -> list[dict[str, Any]]:
+    """Loads round frames from compressed blobs, falling back transparently to legacy round_player_frames."""
+    clauses = ["match_id = ?"]
+    params: list[Any] = [match_id]
+    if round_num is not None:
+        clauses.append("round_num = ?")
+        params.append(round_num)
+
+    blob_rows = conn.execute(
+        f"SELECT round_num, payload_z FROM round_replay_blobs WHERE {' AND '.join(clauses)} ORDER BY round_num ASC",
+        tuple(params),
+    ).fetchall()
+
+    out: list[dict[str, Any]] = []
+    if blob_rows:
+        for br in blob_rows:
+            rnum = int(br["round_num"])
+            items = json.loads(zlib.decompress(br["payload_z"]).decode("utf-8"))
+            for it in items:
+                t_sec = float(it["t"])
+                is_alive = int(it["a"])
+                if max_t_sec is not None and t_sec > max_t_sec:
+                    continue
+                if only_alive and is_alive != 1:
+                    continue
+                out.append(
+                    {
+                        "round_num": rnum,
+                        "t_sec": t_sec,
+                        "player_name": it["p"],
+                        "side": it["s"],
+                        "radar_x": float(it["x"]),
+                        "radar_y": float(it["y"]),
+                        "yaw": float(it["yaw"]),
+                        "is_alive": is_alive,
+                        "world_z": it.get("z"),
+                    }
+                )
+        out.sort(key=lambda r: (r["round_num"], r["t_sec"], str(r["player_name"])))
+        return out
+
+    # Fallback for legacy matches stored in round_player_frames
+    if max_t_sec is not None:
+        clauses.append("t_sec <= ?")
+        params.append(max_t_sec)
+    if only_alive:
+        clauses.append("is_alive = 1")
+
+    rows = conn.execute(
+        f"""
+        SELECT round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
+        FROM round_player_frames
+        WHERE {' AND '.join(clauses)}
+        ORDER BY round_num ASC, t_sec ASC, player_name ASC
+        """,
+        tuple(params),
+    ).fetchall()
+    return [dict(r) for r in rows]
+
+
+def compact_legacy_round_frames(conn: sqlite3.Connection) -> dict[str, int]:
+    """Migrates legacy round_player_frames rows into compressed round_replay_blobs and deletes old rows."""
+    match_ids = [
+        int(r[0])
+        for r in conn.execute("SELECT DISTINCT match_id FROM round_player_frames").fetchall()
+    ]
+    compacted_rows = 0
+    compacted_rounds = 0
+    for mid in match_ids:
+        rows = conn.execute(
+            """
+            SELECT round_num, t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
+            FROM round_player_frames
+            WHERE match_id = ?
+            ORDER BY round_num ASC, t_sec ASC
+            """,
+            (mid,),
+        ).fetchall()
+        if not rows:
+            continue
+        frames = [
+            (
+                int(r["round_num"]),
+                float(r["t_sec"]),
+                str(r["player_name"]),
+                str(r["side"]),
+                float(r["radar_x"]),
+                float(r["radar_y"]),
+                float(r["yaw"]),
+                int(r["is_alive"]),
+                r["world_z"],
+            )
+            for r in rows
+        ]
+        compacted_rows += len(frames)
+        compacted_rounds += len({f[0] for f in frames})
+        persist_round_frames(conn, mid, frames)
+
+    return {"compacted_matches": len(match_ids), "compacted_rounds": compacted_rounds, "compacted_rows": compacted_rows}
 
 
 def get_round_replay_data(
@@ -132,15 +267,7 @@ def get_round_replay_data(
     if not match_row:
         return None
 
-    frame_rows = conn.execute(
-        """
-        SELECT t_sec, player_name, side, radar_x, radar_y, yaw, is_alive, world_z
-        FROM round_player_frames
-        WHERE match_id = ? AND round_num = ?
-        ORDER BY t_sec ASC, player_name ASC
-        """,
-        (match_id, round_num),
-    ).fetchall()
+    frame_rows = load_round_frames(conn, match_id, round_num=round_num)
 
     # Group frames by t_sec
     by_t: dict[float, list[dict[str, Any]]] = {}

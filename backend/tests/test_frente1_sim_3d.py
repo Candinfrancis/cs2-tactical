@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 
 from app.analytics.duel_focus import classify_duel_angle, get_duel_focus
+from app.analytics.normalizer import normalize_raw_events
 from app.analytics.pro_utilities import upsert_pro_real_utility
 from app.coaching.utility_planner import plan_tactical_utilities
 from app.config import settings
@@ -145,3 +146,32 @@ def test_duel_focus_angle_classification_and_fov(db_conn) -> None:
     assert focus["duel_angle_classification"] == "BACKSTAB"
     assert focus["you_point"]["yaw"] == 0.0
     assert focus["opponent_point"]["yaw"] == 0.0
+
+
+def test_normalizer_nan_yaw_and_z_stay_none() -> None:
+    nan = float("nan")
+    demo = normalize_raw_events(
+        match_id="m_nan",
+        map_slug="de_mirage",
+        raw_kills=[
+            {
+                "tick": 1200,
+                "round_num": 1,
+                "attacker_name": "P1",
+                "user_name": "P2",
+                "attacker_team_name": "CT",
+                "user_team_name": "TR",
+                "weapon": "ak47",
+                "attacker_Z": nan,
+                "user_Z": nan,
+                "attacker_yaw": nan,
+                "user_yaw": nan,
+            }
+        ],
+    )
+    assert len(demo.kills) == 1
+    k = demo.kills[0]
+    assert k.attacker_z is None
+    assert k.victim_z is None
+    assert k.attacker_yaw is None
+    assert k.victim_yaw is None

@@ -126,19 +126,67 @@ def build_prompt_tuning_block(
     )
 
 
+def build_few_shot_examples_block(
+    conn: sqlite3.Connection,
+    player_name: str | None = None,
+    map_slug: str | None = None,
+    limit: int = 2,
+) -> str:
+    """Selects up to 2 positive-rated coaching snippets as few-shot style examples."""
+    clauses = ["rating = 1", "TRIM(context_snippet) != ''", "target_type = 'match_review'"]
+    params: list[Any] = []
+    if player_name and player_name.strip():
+        clauses.append("(LOWER(player_name) = LOWER(?) OR player_name = '')")
+        params.append(player_name.strip())
+    if map_slug and map_slug.strip():
+        clauses.append("(LOWER(map_slug) = LOWER(?) OR map_slug = '')")
+        params.append(map_slug.strip())
+    params.append(limit)
+
+    rows = conn.execute(
+        f"""
+        SELECT map_slug, comment_pt, context_snippet
+        FROM ai_coaching_feedback
+        WHERE {' AND '.join(clauses)}
+        ORDER BY CASE WHEN LOWER(map_slug) = LOWER(?) THEN 0 ELSE 1 END, id DESC
+        LIMIT ?
+        """,
+        tuple(params[:-1] + [map_slug or "", params[-1]]),
+    ).fetchall()
+    if not rows:
+        return ""
+
+    examples: list[str] = []
+    for idx, r in enumerate(rows, start=1):
+        snippet = str(r["context_snippet"]).strip()[:320]
+        examples.append(f"Exemplo {idx} ({str(r['map_slug'] or 'geral').upper()}): {snippet}")
+
+    return (
+        "\n\nEXEMPLOS APROVADOS PELO UTILIZADOR (segue este estilo objetivo e numérico):\n"
+        + "\n".join(examples)
+    )
+
+
 def export_feedback_jsonl(conn: sqlite3.Connection, player_name: str | None = None) -> str:
-    """Exports positive-rated coaching snippets as JSONL for Supervised Fine-Tuning."""
+    """Exports positive-rated coaching pairs (full dossier -> approved JSON analysis) for Gemini SFT."""
+    from app.coaching.dossier import build_match_ai_dossier
+    from app.coaching.match_coach import SYSTEM_PROMPT
+
     params: list[Any] = []
     pfilter = ""
     if player_name and player_name.strip():
-        pfilter = "AND LOWER(player_name) = LOWER(?)"
+        pfilter = "AND LOWER(f.player_name) = LOWER(?)"
         params.append(player_name.strip())
+
     rows = conn.execute(
         f"""
-        SELECT map_slug, target_type, comment_pt, context_snippet
-        FROM ai_coaching_feedback
-        WHERE rating = 1 AND TRIM(context_snippet) != '' {pfilter}
-        ORDER BY id DESC
+        SELECT f.match_id, f.player_name, f.map_slug, f.target_type, f.comment_pt, f.context_snippet,
+               a.payload_json
+        FROM ai_coaching_feedback f
+        LEFT JOIN match_ai_analyses a
+            ON a.match_id = f.match_id AND LOWER(a.player_name) = LOWER(f.player_name)
+        WHERE f.rating = 1 AND (TRIM(f.context_snippet) != '' OR a.payload_json IS NOT NULL) {pfilter}
+        ORDER BY f.id DESC
         LIMIT 200
         """,
         tuple(params),
@@ -146,16 +194,27 @@ def export_feedback_jsonl(conn: sqlite3.Connection, player_name: str | None = No
 
     lines: list[str] = []
     for r in rows:
+        mid = r["match_id"]
+        pname = str(r["player_name"] or "").strip() or None
+        payload_json = r["payload_json"]
+        if mid is not None and payload_json and r["target_type"] == "match_review":
+            dossier = build_match_ai_dossier(conn, int(mid), player_name=pname)
+            if dossier:
+                user_text = f"{SYSTEM_PROMPT}\n\nDOSSIÊ:\n{json.dumps(dossier, ensure_ascii=False)}"
+                model_text = str(payload_json)
+            else:
+                user_text = f"Mapa: {r['map_slug']} | Tipo: {r['target_type']} | Nota: {r['comment_pt']}"
+                model_text = str(r["context_snippet"])
+        else:
+            user_text = f"Mapa: {r['map_slug']} | Tipo: {r['target_type']} | Nota: {r['comment_pt']}"
+            model_text = str(r["context_snippet"])
+
+        if not model_text.strip():
+            continue
         record = {
             "contents": [
-                {
-                    "role": "user",
-                    "parts": [{"text": f"Mapa: {r['map_slug']} | Tipo: {r['target_type']} | Nota: {r['comment_pt']}"}],
-                },
-                {
-                    "role": "model",
-                    "parts": [{"text": str(r["context_snippet"])}],
-                },
+                {"role": "user", "parts": [{"text": user_text}]},
+                {"role": "model", "parts": [{"text": model_text}]},
             ]
         }
         lines.append(json.dumps(record, ensure_ascii=False))

@@ -10,7 +10,7 @@ from app.services.demo_parser import DEMOS_DIR
 
 def compress_demo_to_zst(
     raw_dem: Path,
-    level: int = 6,
+    level: int = 12,
     delete_source: bool = True,
 ) -> Path:
     """Compresses a raw `.dem` file into `.dem.zst` using Python 3.14 stdlib zstd."""
@@ -27,9 +27,18 @@ def compress_demo_to_zst(
     return target
 
 
-def apply_storage_policy(raw_path: Path, mode: str | None = None) -> dict[str, Any]:
+def apply_storage_policy(
+    raw_path: Path,
+    mode: str | None = None,
+    is_pro: bool = False,
+) -> dict[str, Any]:
     """Applies retention/compression policy (`compress_zst`, `db_only`, `keep_raw`) after a successful parse."""
-    policy = (mode or settings.demo_storage_mode or "compress_zst").lower().strip()
+    if mode:
+        policy = mode.lower().strip()
+    elif is_pro:
+        policy = "db_only"
+    else:
+        policy = (settings.demo_storage_mode or "compress_zst").lower().strip()
     if not raw_path.exists():
         return {"policy": policy, "saved_mb": 0.0, "final_path": str(raw_path)}
 
@@ -42,7 +51,7 @@ def apply_storage_policy(raw_path: Path, mode: str | None = None) -> dict[str, A
             "final_path": "",
         }
     if policy == "compress_zst" and raw_path.suffix.lower() == ".dem":
-        compressed = compress_demo_to_zst(raw_path, level=6, delete_source=True)
+        compressed = compress_demo_to_zst(raw_path, level=12, delete_source=True)
         new_bytes = compressed.stat().st_size if compressed.exists() else orig_bytes
         return {
             "policy": policy,
@@ -99,7 +108,24 @@ def optimize_demos_storage(
     conn: sqlite3.Connection,
     action: str = "compress_zst",
 ) -> dict[str, Any]:
-    """Batch-compresses raw `.dem` files to `.dem.zst` or removes parsed `.dem` files (`db_only`)."""
+    """Batch-compresses raw `.dem` files, removes parsed `.dem` files (`db_only`), or compacts DB (`compact_db`)."""
+    if action == "compact_db":
+        from app.analytics.round_replay import compact_legacy_round_frames
+
+        comp_res = compact_legacy_round_frames(conn)
+        conn.commit()
+        try:
+            conn.execute("VACUUM")
+        except Exception:
+            pass
+        return {
+            "action": action,
+            "processed_files": comp_res.get("compacted_rounds", 0),
+            "compacted_rows": comp_res.get("compacted_rows", 0),
+            "freed_mb": 0.0,
+            "summary": get_demos_storage_summary(),
+        }
+
     pro_dir = DEMOS_DIR / "pro"
     parsed_paths = {
         Path(str(r[0])).name
@@ -119,7 +145,7 @@ def optimize_demos_storage(
                     freed_bytes += orig
                     processed += 1
             else:
-                out = compress_demo_to_zst(p, level=6, delete_source=True)
+                out = compress_demo_to_zst(p, level=12, delete_source=True)
                 new_sz = out.stat().st_size if out.exists() else orig
                 freed_bytes += max(0, orig - new_sz)
                 processed += 1

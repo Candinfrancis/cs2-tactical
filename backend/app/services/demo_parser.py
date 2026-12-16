@@ -142,7 +142,9 @@ def parse_demo_file(
     if result.get("status") == "parsed":
         from app.services.demo_storage import apply_storage_policy
 
-        result["storage_policy"] = apply_storage_policy(raw_path)
+        result["storage_policy"] = apply_storage_policy(
+            raw_path, is_pro=(mode == "pro_benchmark")
+        )
     return result
 
 
@@ -263,7 +265,6 @@ def _parse_decompressed_demo(
         )
     else:
         # Pro / Top Performer Benchmark Mode -> update pro_benchmarks_v2 & pro_meta_benchmarks
-        from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
         from app.analytics.normalizer import extract_normalized_demo
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
@@ -279,7 +280,6 @@ def _parse_decompressed_demo(
             analyzed_player=target_player_name,
         )
         persisted_match_id = pro_match_id
-        persist_demo_mistakes_and_xy(conn, pro_match_id, norm_demo, target_player_name=None)
         aggregate_pro_demo_to_benchmarks(conn, norm_demo)
         try:
             from app.analytics.round_economy import aggregate_pro_economy_patterns, persist_round_economy

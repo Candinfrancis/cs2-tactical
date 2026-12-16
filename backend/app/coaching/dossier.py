@@ -107,6 +107,47 @@ def build_match_ai_dossier(
     economy_ctx = get_round_economy_context(conn, match_id, comp["player_name"])
     longitudinal = build_longitudinal_memory_block(conn, comp["player_name"], comp["map_slug"])
 
+    # Split player's Kills / Deaths / HS% by side (CT vs TR)
+    side_rows = conn.execute(
+        """
+        SELECT side, event_type, COUNT(*) AS cnt, SUM(COALESCE(is_headshot, 0)) AS hs_cnt
+        FROM demo_events_xy
+        WHERE match_id = ? AND LOWER(player_name) = LOWER(?) AND event_type IN ('KILL', 'DEATH')
+        GROUP BY side, event_type
+        """,
+        (match_id, comp["player_name"]),
+    ).fetchall()
+    side_split: dict[str, dict[str, Any]] = {}
+    for s in ("CT", "TR"):
+        k_row = next((r for r in side_rows if str(r["side"]).upper() == s and r["event_type"] == "KILL"), None)
+        d_row = next((r for r in side_rows if str(r["side"]).upper() == s and r["event_type"] == "DEATH"), None)
+        sk = int(k_row["cnt"]) if k_row else 0
+        sd = int(d_row["cnt"]) if d_row else 0
+        shs = int(k_row["hs_cnt"] or 0) if k_row else 0
+        if sk > 0 or sd > 0:
+            side_split[s] = {
+                "kills": sk,
+                "deaths": sd,
+                "kd": round(sk / max(1, sd), 2),
+                "hs_pct": round((shs / max(1, sk)) * 100.0, 1) if sk > 0 else 0.0,
+            }
+
+    # Deaths grouped by economy tier
+    econ_death_rows = conn.execute(
+        """
+        SELECT COALESCE(rpe.budget_tier, 'UNKNOWN') AS tier, COUNT(*) AS deaths
+        FROM demo_events_xy e
+        LEFT JOIN round_player_economy rpe
+            ON rpe.match_id = e.match_id
+           AND rpe.round_num = e.round_num
+           AND LOWER(rpe.player_name) = LOWER(e.player_name)
+        WHERE e.match_id = ? AND LOWER(e.player_name) = LOWER(?) AND e.event_type = 'DEATH'
+        GROUP BY tier
+        """,
+        (match_id, comp["player_name"]),
+    ).fetchall()
+    deaths_by_economy = {str(r["tier"]): int(r["deaths"]) for r in econ_death_rows if str(r["tier"]) != "UNKNOWN"}
+
     return {
         "match": {
             "match_id": match_id,
@@ -141,5 +182,7 @@ def build_match_ai_dossier(
         "round_economy": economy_ctx.get("rounds", [])[:24],
         "pro_economy_patterns": economy_ctx.get("pro_patterns", [])[:8],
         "pro_positions_summary": get_pro_positions_summary(conn, comp["map_slug"]),
+        "side_split": side_split,
+        "deaths_by_economy": deaths_by_economy,
         "longitudinal_highlights": longitudinal.get("highlights_pt", []),
     }

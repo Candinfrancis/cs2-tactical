@@ -59,16 +59,15 @@ def _scan_and_parse_once() -> list[dict[str, object]]:
                     continue
                 _seen_files.add(sig)
 
-                # Ensure file is inside DEMOS_DIR or pass full path via copy if external
+                # Check DB deduplication BEFORE copying bytes from external DEMOS_WATCH_DIR
                 target_name = fpath.name
-                if fpath.parent not in (DEMOS_DIR, PRO_DEMOS_DIR):
-                    dest = DEMOS_DIR / fpath.name
-                    if not dest.exists():
-                        dest.write_bytes(fpath.read_bytes())
-
                 with get_db() as conn:
                     if _is_already_in_db(conn, target_name):
                         continue
+                    if fpath.parent not in (DEMOS_DIR, PRO_DEMOS_DIR):
+                        dest = DEMOS_DIR / fpath.name
+                        if not dest.exists():
+                            dest.write_bytes(fpath.read_bytes())
                     res = parse_demo_file(
                         conn,
                         filename=target_name,

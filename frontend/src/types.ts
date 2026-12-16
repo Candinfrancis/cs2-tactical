@@ -537,6 +537,7 @@ export interface RoundReplayResponse {
       x: number;
       y: number;
       yaw: number;
+      z?: number | null;
       is_alive: boolean;
     }>;
   }>;

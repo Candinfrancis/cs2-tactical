@@ -4,7 +4,7 @@ from typing import Any
 
 from app.analytics.trends import build_longitudinal_memory_block
 from app.coaching.dossier import build_match_ai_dossier
-from app.coaching.feedback_tuning import build_prompt_tuning_block
+from app.coaching.feedback_tuning import build_few_shot_examples_block, build_prompt_tuning_block
 from app.services.ai_provider import _call_llm_json
 
 
@@ -248,12 +248,14 @@ async def analyze_match_with_ai(
             except Exception:
                 pass
 
-    tuning_block = build_prompt_tuning_block(conn, resolved_player, str(dossier["match"]["map_slug"]))
+    map_slug = str(dossier["match"]["map_slug"])
+    tuning_block = build_prompt_tuning_block(conn, resolved_player, map_slug)
+    few_shot_block = build_few_shot_examples_block(conn, resolved_player, map_slug)
     longitudinal = build_longitudinal_memory_block(
-        conn, resolved_player, str(dossier["match"]["map_slug"])
+        conn, resolved_player, map_slug
     )
     llm_result = await _call_llm_json(
-        SYSTEM_PROMPT + tuning_block + longitudinal.get("prompt_block", ""),
+        SYSTEM_PROMPT + tuning_block + few_shot_block + longitudinal.get("prompt_block", ""),
         json.dumps(dossier, ensure_ascii=False),
     )
     if llm_result and isinstance(llm_result, dict) and "summary_pt" in llm_result:

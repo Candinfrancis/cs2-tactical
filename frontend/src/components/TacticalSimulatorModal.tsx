@@ -174,6 +174,7 @@ export function TacticalSimulatorModal({
         x: pa.x + (pb.x - pa.x) * alpha,
         y: pa.y + (pb.y - pa.y) * alpha,
         yaw: pa.yaw,
+        z: pa.z ?? pb.z ?? null,
         isAlive: pa.is_alive,
         isYou: pa.player_name.toLowerCase() === playerName.toLowerCase(),
       };
@@ -293,8 +294,13 @@ export function TacticalSimulatorModal({
           <div className="lg:col-span-7 space-y-3">
             <div className="relative aspect-square w-full max-w-[560px] mx-auto rounded-xl overflow-hidden bg-[#06080d] border border-slate-800 select-none">
               {(() => {
-                const youActor = scenario?.players.find((p) => p.role === 'YOU');
-                const youZ = youActor ? interpolateKeyframes(youActor.keyframes, currentTime).z : null;
+                const youZ =
+                  mode === 'real'
+                    ? (realPlayersAtTime.find((p) => p.isYou)?.z ?? null)
+                    : (() => {
+                        const youActor = scenario?.players.find((p) => p.role === 'YOU');
+                        return youActor ? interpolateKeyframes(youActor.keyframes, currentTime).z : null;
+                      })();
                 const isLower =
                   youZ != null &&
                   ((mapSlug === 'nuke' && youZ < -495) || (mapSlug === 'vertigo' && youZ < 11700));
@@ -942,8 +948,12 @@ export function TacticalSimulatorModal({
                             onClick={async () => {
                               try {
                                 const res = await api.getPracticeLineupCfg(u.utility_id!);
-                                if (navigator.clipboard) {
-                                  await navigator.clipboard.writeText(res.console_one_liner);
+                                try {
+                                  if (navigator.clipboard) {
+                                    await navigator.clipboard.writeText(res.console_one_liner);
+                                  }
+                                } catch {
+                                  // Clipboard permission may be denied; still proceed with .cfg download
                                 }
                                 const blob = new Blob([res.cfg_text], { type: 'text/plain;charset=utf-8' });
                                 const url = URL.createObjectURL(blob);
@@ -955,7 +965,7 @@ export function TacticalSimulatorModal({
                                 setCopiedUtilIdx(i);
                                 setTimeout(() => setCopiedUtilIdx(null), 3000);
                               } catch {
-                                // ignore clipboard/download error
+                                // ignore API fetch error
                               }
                             }}
                             className="px-2 py-0.5 rounded bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-500/40 text-emerald-200 text-[10px] font-semibold transition"

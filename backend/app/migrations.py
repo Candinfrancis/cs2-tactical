@@ -477,6 +477,22 @@ def _m018_pro_utility_setpos(conn: sqlite3.Connection) -> None:
             conn.execute(f"ALTER TABLE pro_real_utilities ADD COLUMN {col} {col_def}")
 
 
+def _m019_round_replay_blobs(conn: sqlite3.Connection) -> None:
+    """Adds compressed per-round replay blobs to replace ~40k raw frame rows per match."""
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS round_replay_blobs (
+            match_id INTEGER NOT NULL,
+            round_num INTEGER NOT NULL,
+            payload_z BLOB NOT NULL,
+            frames_count INTEGER NOT NULL DEFAULT 0,
+            PRIMARY KEY (match_id, round_num),
+            FOREIGN KEY (match_id) REFERENCES matches(id) ON DELETE CASCADE
+        );
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -496,6 +512,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (16, "016_events_round_t_sec", _m016_events_round_t_sec),
     (17, "017_z_and_trajectories", _m017_z_and_trajectories),
     (18, "018_pro_utility_setpos", _m018_pro_utility_setpos),
+    (19, "019_round_replay_blobs", _m019_round_replay_blobs),
 ]
 
 

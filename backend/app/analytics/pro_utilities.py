@@ -129,7 +129,7 @@ def extract_pro_utilities_from_demo(
     callout_coords = load_map_callout_coords(conn, map_slug)
     events = dict(
         parser.parse_events(
-            ["smokegrenade_detonate", "flashbang_detonate", "inferno_startburn"],
+            ["smokegrenade_detonate", "flashbang_detonate", "inferno_startburn", "weapon_fire"],
             player=["X", "Y", "Z", "pitch", "yaw", "team_name"],
         )
     )
@@ -140,7 +140,7 @@ def extract_pro_utilities_from_demo(
         gdf = parser.parse_grenades()
         grows = gdf.to_dict(orient="records") if hasattr(gdf, "to_dict") else (list(gdf) if gdf else [])
         for gr in grows:
-            eid = gr.get("entity_id") or gr.get("grenade_entity_id")
+            eid = gr.get("entity_id") or gr.get("grenade_entity_id") or gr.get("entityid")
             gx, gy, gz, gtick = gr.get("X"), gr.get("Y"), gr.get("Z"), gr.get("tick")
             if eid is None or None in (gx, gy, gtick):
                 continue
@@ -152,12 +152,47 @@ def extract_pro_utilities_from_demo(
     except Exception:
         traj_by_entity = {}
 
-    def _build_trajectory_json(entity_id: Any) -> str:
+    # Index grenade weapon_fire events by thrower for fallback throw_tick lookup
+    nade_fires_by_player: dict[str, list[dict[str, Any]]] = {}
+    wf_df = events.get("weapon_fire")
+    if wf_df is not None:
+        wf_rows = wf_df.to_dict(orient="records") if hasattr(wf_df, "to_dict") else list(wf_df)
+        for wf in wf_rows:
+            w = str(wf.get("weapon") or "").lower()
+            if not any(g in w for g in ("smoke", "flash", "molotov", "incgrenade")):
+                continue
+            pname = str(wf.get("user_name") or "").strip().lower()
+            ftick = wf.get("tick")
+            if pname and ftick is not None:
+                nade_fires_by_player.setdefault(pname, []).append(wf)
+    for plist in nade_fires_by_player.values():
+        plist.sort(key=lambda x: int(x["tick"]))
+
+    # Collect throw ticks from trajectories so we sample exact thrower pos + pitch/yaw at throw time
+    throw_ticks_needed: set[int] = set()
+    for pts in traj_by_entity.values():
+        if pts:
+            throw_ticks_needed.add(min(p["tick"] for p in pts))
+
+    thrower_state_by_tick: dict[tuple[int, str], dict[str, Any]] = {}
+    if throw_ticks_needed:
+        try:
+            tdf = parser.parse_ticks(["X", "Y", "Z", "pitch", "yaw"], ticks=sorted(throw_ticks_needed))
+            trows = tdf.to_dict(orient="records") if hasattr(tdf, "to_dict") else (list(tdf) if tdf else [])
+            for tr in trows:
+                t_val = int(tr.get("tick") or 0)
+                t_name = str(tr.get("name") or tr.get("player_name") or "").strip().lower()
+                if t_val and t_name:
+                    thrower_state_by_tick[(t_val, t_name)] = tr
+        except Exception:
+            thrower_state_by_tick = {}
+
+    def _build_trajectory_json(entity_id: Any) -> tuple[str, int | None]:
         if entity_id is None:
-            return "[]"
+            return "[]", None
         pts = traj_by_entity.get(int(entity_id))
         if not pts or len(pts) < 2:
-            return "[]"
+            return "[]", None
         pts_sorted = sorted(pts, key=lambda p: p["tick"])
         t0 = pts_sorted[0]["tick"]
         tspan = max(1, pts_sorted[-1]["tick"] - t0)
@@ -177,7 +212,7 @@ def extract_pro_utilities_from_demo(
                     "z": round(sp["z"], 1),
                 }
             )
-        return json.dumps(out)
+        return json.dumps(out), t0
 
     mapping = [
         ("smokegrenade_detonate", "SMOKE"),
@@ -194,7 +229,37 @@ def extract_pro_utilities_from_demo(
             side = normalize_side(r.get("user_team_name"))
             if side not in ("CT", "TR"):
                 continue
-            ux, uy = r.get("user_X"), r.get("user_Y")
+
+            eid = r.get("entityid") or r.get("entity_id") or r.get("grenade_entity_id")
+            traj_str, throw_tick = _build_trajectory_json(eid)
+            pname_lower = str(r.get("user_name") or "").strip().lower()
+            det_tick = int(r.get("tick") or 0)
+
+            # Resolve exact throw-time position & angles (fallback to recent grenade weapon_fire, then event)
+            throw_src: dict[str, Any] | None = None
+            if throw_tick is not None and pname_lower:
+                throw_src = thrower_state_by_tick.get((throw_tick, pname_lower))
+            if throw_src is None and pname_lower and det_tick > 0:
+                recent_fires = [
+                    wf for wf in nade_fires_by_player.get(pname_lower, [])
+                    if 0 < (det_tick - int(wf["tick"])) <= 384
+                ]
+                if recent_fires:
+                    wf = recent_fires[-1]
+                    throw_src = {
+                        "X": wf.get("user_X"),
+                        "Y": wf.get("user_Y"),
+                        "Z": wf.get("user_Z"),
+                        "pitch": wf.get("user_pitch"),
+                        "yaw": wf.get("user_yaw"),
+                    }
+
+            ux = (throw_src.get("X") if throw_src else None) or r.get("user_X")
+            uy = (throw_src.get("Y") if throw_src else None) or r.get("user_Y")
+            uz = (throw_src.get("Z") if throw_src else None) or r.get("user_Z")
+            upitch = (throw_src.get("pitch") if throw_src else None) or r.get("user_pitch")
+            uyaw = (throw_src.get("yaw") if throw_src else None) or r.get("user_yaw")
+
             tx, ty = r.get("x"), r.get("y")
             if None in (ux, uy, tx, ty):
                 continue
@@ -209,9 +274,6 @@ def extract_pro_utilities_from_demo(
                 continue
             c_from = nearest_callout(from_rx, from_ry, callout_coords)
             c_to = nearest_callout(to_rx, to_ry, callout_coords)
-            uz = r.get("user_Z")
-            upitch, uyaw = r.get("user_pitch"), r.get("user_yaw")
-            traj_str = _build_trajectory_json(r.get("entityid") or r.get("entity_id"))
             upsert_pro_real_utility(
                 conn,
                 map_slug=map_slug,

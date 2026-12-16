@@ -4,6 +4,8 @@ import math
 import sqlite3
 from typing import Any
 
+from app.analytics.round_replay import load_round_frames
+
 
 TRADABLE_MAX_UNITS = 650.0
 ISOLATED_MIN_UNITS = 900.0
@@ -48,15 +50,7 @@ def compute_and_persist_team_spacing(conn: sqlite3.Connection, match_id: int) ->
     if not deaths:
         return 0
 
-    frames = conn.execute(
-        """
-        SELECT round_num, t_sec, player_name, side, radar_x, radar_y, is_alive
-        FROM round_player_frames
-        WHERE match_id = ? AND is_alive = 1
-        ORDER BY round_num ASC, t_sec ASC
-        """,
-        (match_id,),
-    ).fetchall()
+    frames = load_round_frames(conn, match_id, only_alive=True)
     if not frames:
         return 0
 
