@@ -34,6 +34,7 @@ export function DemoLibraryManager({
   const [isDragging, setIsDragging] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [optimizing, setOptimizing] = useState(false);
+  const [queuingPending, setQueuingPending] = useState(false);
   const [storageInfo, setStorageInfo] = useState<{
     total_mb: number;
     raw_dem_count: number;
@@ -158,11 +159,26 @@ export function DemoLibraryManager({
     }
   };
 
+  const handleParsePending = async () => {
+    setQueuingPending(true);
+    setError(null);
+    try {
+      const res = await api.parsePendingDemos(mode, playerName || undefined);
+      setStatusMsg(res.message_pt);
+      await loadData();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao analisar demos pendentes');
+    } finally {
+      setQueuingPending(false);
+    }
+  };
+
   const folderDemos = localDemos.filter((d) => {
     const normPath = d.path.replace(/\\/g, '/').toLowerCase();
     const isProFolder = normPath.includes('/pro/') || d.filename.toLowerCase().startsWith('pro/');
     return mode === 'pro' ? isProFolder : !isProFolder;
   });
+  const pendingDemos = folderDemos.filter((d) => !d.is_parsed);
 
   return (
     <div className="max-w-[1920px] mx-auto p-4 space-y-4">
@@ -315,9 +331,21 @@ export function DemoLibraryManager({
         <div className="lg:col-span-7 space-y-4">
           {/* Local Disk Demos */}
           <div className="rounded-xl bg-[#0e131e] border border-slate-800 p-4 space-y-3">
-            <h3 className="text-sm font-bold text-white">
-              Ficheiros Locais ({mode === 'mine' ? 'data/demos/' : 'data/demos/pro/'})
-            </h3>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-bold text-white">
+                Ficheiros Locais ({mode === 'mine' ? 'data/demos/' : 'data/demos/pro/'})
+              </h3>
+              <button
+                type="button"
+                disabled={queuingPending || pendingDemos.length === 0}
+                onClick={handleParsePending}
+                className="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-xs font-bold text-white transition"
+              >
+                {queuingPending
+                  ? 'A colocar em fila...'
+                  : `Analisar Pendentes (${pendingDemos.length})`}
+              </button>
+            </div>
             {folderDemos.length === 0 ? (
               <p className="text-xs text-slate-500">
                 Sem ficheiros nesta pasta. Faz upload acima ou copia ficheiros .dem/.dem.gz diretamente para a pasta.
@@ -329,16 +357,25 @@ export function DemoLibraryManager({
                     key={d.path}
                     className="py-2 flex items-center justify-between gap-3 text-xs"
                   >
-                    <div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-white">{d.filename}</span>
-                      <span className="text-slate-500 ml-2 font-mono">{d.size_mb} MB</span>
+                      <span className="text-slate-500 font-mono">{d.size_mb} MB</span>
+                      {d.is_parsed ? (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300">
+                          Analisada
+                        </span>
+                      ) : (
+                        <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300">
+                          Pendente
+                        </span>
+                      )}
                     </div>
                     <button
                       type="button"
                       onClick={() => handleParseExisting(d.filename)}
                       className="px-3 py-1 rounded-lg bg-slate-800 hover:bg-sky-600 text-slate-200 hover:text-white font-semibold transition"
                     >
-                      Analisar Agora
+                      {d.is_parsed ? 'Re-analisar' : 'Analisar Agora'}
                     </button>
                   </div>
                 ))}

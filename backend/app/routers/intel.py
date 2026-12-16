@@ -15,6 +15,7 @@ from app.services.ai_provider import (
 )
 from app.services.demo_parser import DEMOS_DIR, list_local_demos, parse_demo_file
 from app.services.demo_storage import get_demos_storage_summary, optimize_demos_storage
+from app.services.demo_watcher import _strip_compressed_ext, get_parsed_demo_names
 from app.services.jobs import enqueue_background_job, get_job, list_jobs
 from app.services.post_match import build_coaching_report
 
@@ -89,7 +90,13 @@ def get_pro_meta_for_map(
 
 @router.get("/demos")
 def get_available_demos() -> list[dict[str, Any]]:
-    return list_local_demos()
+    demos = list_local_demos()
+    with get_db() as conn:
+        parsed_names = get_parsed_demo_names(conn)
+    for d in demos:
+        fname = str(d["filename"]).lower()
+        d["is_parsed"] = fname in parsed_names or _strip_compressed_ext(fname) in parsed_names
+    return demos
 
 
 @router.get("/demos/storage")
@@ -136,6 +143,105 @@ async def parse_local_demo_async(
         payload={"filename": filename, "player_name": player_name, "mode": mode},
         fn=_runner,
     )
+
+
+@router.post("/demos/parse-pending", status_code=202)
+async def parse_pending_local_demos(
+    scope: str = Query(default="all", pattern="^(all|mine|pro)$"),
+    player_name: str | None = Query(default=None),
+    auto_coach: bool = Query(default=False),
+) -> dict[str, Any]:
+    """Queues all local demos in data/demos/ and/or data/demos/pro/ that are not yet in the DB."""
+    demos = list_local_demos()
+    with get_db() as conn:
+        parsed_names = get_parsed_demo_names(conn)
+        active_rows = conn.execute(
+            "SELECT payload FROM background_jobs WHERE status IN ('PENDING', 'RUNNING')"
+        ).fetchall()
+
+    active_filenames: set[str] = set()
+    for row in active_rows:
+        try:
+            payload = json.loads(row["payload"] or "{}")
+            fn = str(payload.get("filename") or "").strip().lower()
+            if fn:
+                active_filenames.add(fn)
+        except Exception:
+            continue
+
+    queued_files: list[str] = []
+    job_ids: list[str] = []
+    skipped_count = 0
+
+    for d in demos:
+        demo_type = str(d.get("demo_type") or "mine")
+        if scope != "all" and demo_type != scope:
+            continue
+
+        fname = str(d["filename"])
+        lower_fname = fname.lower()
+        already_parsed = (
+            lower_fname in parsed_names or _strip_compressed_ext(lower_fname) in parsed_names
+        )
+        if already_parsed or lower_fname in active_filenames:
+            skipped_count += 1
+            continue
+
+        mode = "pro_benchmark" if demo_type == "pro" else "player_profile"
+        target_player = None if mode == "pro_benchmark" else (player_name or settings.player_nickname or None)
+
+        def _make_runner(fn_name: str, fn_mode: str, fn_player: str | None):
+            def _runner() -> dict[str, Any]:
+                with get_db() as conn:
+                    res = parse_demo_file(
+                        conn,
+                        filename=fn_name,
+                        target_player_name=fn_player,
+                        mode=fn_mode,
+                    )
+                    if auto_coach and fn_mode == "player_profile" and res.get("match_id"):
+                        try:
+                            import asyncio
+                            from app.coaching.match_coach import analyze_match_with_ai
+
+                            asyncio.run(
+                                analyze_match_with_ai(
+                                    conn,
+                                    int(res["match_id"]),
+                                    player_name=fn_player or settings.player_nickname,
+                                )
+                            )
+                        except Exception:
+                            pass
+                    return res
+
+            return _runner
+
+        job = enqueue_background_job(
+            job_type="demo_parse",
+            payload={"filename": fname, "player_name": target_player, "mode": mode},
+            fn=_make_runner(fname, mode, target_player),
+        )
+        active_filenames.add(lower_fname)
+        queued_files.append(fname)
+        job_ids.append(str(job["id"]))
+
+    queued_count = len(queued_files)
+    if queued_count == 0:
+        message_pt = f"Nenhuma demo pendente encontrada ({skipped_count} já analisadas ou em fila)."
+    else:
+        message_pt = (
+            f"{queued_count} demo(s) pendente(s) colocada(s) em fila de análise "
+            f"({skipped_count} já analisadas)."
+        )
+
+    return {
+        "queued_count": queued_count,
+        "skipped_count": skipped_count,
+        "queued_files": queued_files,
+        "job_ids": job_ids,
+        "message_pt": message_pt,
+    }
 
 
 @router.get("/jobs")

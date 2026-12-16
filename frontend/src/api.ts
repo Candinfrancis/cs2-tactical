@@ -114,6 +114,16 @@ export const api = {
 
   listLocalDemos: () => request<LocalDemoFile[]>('/api/intel/demos'),
 
+  parsePendingDemos: (scope: 'all' | 'mine' | 'pro', playerName?: string, autoCoach = false) => {
+    const params = new URLSearchParams({ scope });
+    if (playerName?.trim()) params.set('player_name', playerName.trim());
+    if (autoCoach) params.set('auto_coach', 'true');
+    return request<import('./types').ParsePendingResponse>(
+      `/api/intel/demos/parse-pending?${params.toString()}`,
+      { method: 'POST' }
+    );
+  },
+
   parseLocalDemo: (filename: string, playerName?: string, mode: 'player_profile' | 'pro_benchmark' = 'player_profile') => {
     const params = new URLSearchParams({ filename, mode });
     if (playerName?.trim()) params.set('player_name', playerName.trim());

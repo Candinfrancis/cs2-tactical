@@ -25,13 +25,41 @@ def get_watcher_status() -> dict[str, object]:
     }
 
 
-def _is_already_in_db(conn: object, filename: str) -> bool:
-    base_dem = filename[:-4] if filename.endswith(".zst") else (filename[:-3] if filename.endswith(".gz") else filename)
+def _strip_compressed_ext(filename: str) -> str:
+    lower = filename.lower()
+    if lower.endswith(".zst"):
+        return filename[:-4]
+    if lower.endswith(".gz"):
+        return filename[:-3]
+    return filename
+
+
+def get_parsed_demo_names(conn: object) -> set[str]:
+    """Returns a set of lowercased demo filenames (and base .dem names) already stored in matches."""
+    rows = conn.execute(  # type: ignore[attr-defined]
+        "SELECT demo_path FROM matches WHERE demo_path IS NOT NULL AND demo_path != ''"
+    ).fetchall()
+    parsed: set[str] = set()
+    for r in rows:
+        raw = str(r["demo_path"]).replace("\\", "/").strip()
+        if not raw:
+            continue
+        name = raw.rsplit("/", 1)[-1].lower()
+        parsed.add(name)
+        parsed.add(_strip_compressed_ext(name))
+    return parsed
+
+
+def is_demo_already_in_db(conn: object, filename: str) -> bool:
+    base_dem = _strip_compressed_ext(filename)
     row = conn.execute(  # type: ignore[attr-defined]
         "SELECT id FROM matches WHERE demo_path LIKE ? OR demo_path LIKE ? LIMIT 1",
         (f"%{filename}", f"%{base_dem}"),
     ).fetchone()
     return row is not None
+
+
+_is_already_in_db = is_demo_already_in_db
 
 
 def _scan_and_parse_once() -> list[dict[str, object]]:

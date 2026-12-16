@@ -160,8 +160,18 @@ export interface AiStatus {
 
 export interface LocalDemoFile {
   filename: string;
+  demo_type?: 'mine' | 'pro';
   size_mb: number;
   path: string;
+  is_parsed?: boolean;
+}
+
+export interface ParsePendingResponse {
+  queued_count: number;
+  skipped_count: number;
+  queued_files: string[];
+  job_ids: string[];
+  message_pt: string;
 }
 
 export interface CoachingReport {
