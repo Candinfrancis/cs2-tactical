@@ -1,6 +1,15 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-hud-bg: #090b10;
+  --color-hud-panel: #111621;
+  --color-hud-card: #171e2c;
+  --color-hud-border: #253047;
+  --color-hud-ct: #38bdf8;
+  --color-hud-tr: #f59e0b;
+  --color-hud-accent: #22c55e;
+  --font-mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+}
 
 @layer base {
   body {
