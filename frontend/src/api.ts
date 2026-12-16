@@ -338,21 +338,23 @@ export const api = {
     return request<ProBenchmarkV2[]>(`/api/analytics/pro-benchmarks${qs ? `?${qs}` : ''}`);
   },
 
-  getMatchCompare: (matchId: number, playerName?: string) => {
+  getMatchCompare: (matchId: number, playerName?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams();
     if (playerName?.trim()) params.set('player_name', playerName.trim());
     const qs = params.toString();
     return request<MatchCompareResponse>(
-      `/api/analytics/matches/${matchId}/compare${qs ? `?${qs}` : ''}`
+      `/api/analytics/matches/${matchId}/compare${qs ? `?${qs}` : ''}`,
+      { signal }
     );
   },
 
-  getMatchMistakes: (matchId: number, severity?: string) => {
+  getMatchMistakes: (matchId: number, severity?: string, signal?: AbortSignal) => {
     const params = new URLSearchParams();
     if (severity) params.set('severity', severity);
     const qs = params.toString();
     return request<DemoMistake[]>(
-      `/api/analytics/matches/${matchId}/mistakes${qs ? `?${qs}` : ''}`
+      `/api/analytics/matches/${matchId}/mistakes${qs ? `?${qs}` : ''}`,
+      { signal }
     );
   },
 
@@ -366,7 +368,8 @@ export const api = {
     matchId: number,
     eventType?: string,
     budgetTier?: string,
-    timeWindow?: string
+    timeWindow?: string,
+    signal?: AbortSignal
   ) => {
     const params = new URLSearchParams();
     if (eventType) params.set('event_type', eventType);
@@ -374,7 +377,8 @@ export const api = {
     if (timeWindow && timeWindow !== 'ALL') params.set('time_window', timeWindow);
     const qs = params.toString();
     return request<DemoEventXY[]>(
-      `/api/analytics/matches/${matchId}/heatmap${qs ? `?${qs}` : ''}`
+      `/api/analytics/matches/${matchId}/heatmap${qs ? `?${qs}` : ''}`,
+      { signal }
     );
   },
 

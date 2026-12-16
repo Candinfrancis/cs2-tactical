@@ -493,6 +493,18 @@ def _m019_round_replay_blobs(conn: sqlite3.Connection) -> None:
     )
 
 
+def _m020_perf_composite_indexes(conn: sqlite3.Connection) -> None:
+    """Adds composite indexes for heatmap economy join and session fatigue queries."""
+    conn.executescript(
+        """
+        CREATE INDEX IF NOT EXISTS idx_demo_events_xy_match_round_player
+            ON demo_events_xy(match_id, round_num, player_name);
+        CREATE INDEX IF NOT EXISTS idx_matches_type_played
+            ON matches(demo_type, played_at);
+        """
+    )
+
+
 MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (1, "001_initial_schema", _m001_initial_schema),
     (2, "002_performance_indexes", _m002_performance_indexes),
@@ -513,6 +525,7 @@ MIGRATIONS: list[tuple[int, str, MigrationFn]] = [
     (17, "017_z_and_trajectories", _m017_z_and_trajectories),
     (18, "018_pro_utility_setpos", _m018_pro_utility_setpos),
     (19, "019_round_replay_blobs", _m019_round_replay_blobs),
+    (20, "020_perf_composite_indexes", _m020_perf_composite_indexes),
 ]
 
 

@@ -5,6 +5,7 @@ import type { ProBenchmarkV2, SessionsFatigueResponse } from '../types';
 interface PersonalDashboardProps {
   selectedMap: string;
   playerName: string;
+  refreshVersion?: number;
   onOpenMatch: (matchId: number) => void;
   onNavigateDemos: () => void;
 }
@@ -51,6 +52,7 @@ interface TrendCategory {
 export function PersonalDashboard({
   selectedMap,
   playerName,
+  refreshVersion = 0,
   onOpenMatch,
   onNavigateDemos,
 }: PersonalDashboardProps) {
@@ -92,7 +94,7 @@ export function PersonalDashboard({
     return () => {
       active = false;
     };
-  }, [selectedMap, playerName]);
+  }, [selectedMap, playerName, refreshVersion]);
 
   const myMatches = matches.filter((m) => (m.demo_type ?? 'mine') === 'mine');
   const wins = myMatches.filter((m) => m.result === 'WIN').length;

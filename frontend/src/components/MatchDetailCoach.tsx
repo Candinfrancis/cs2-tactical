@@ -1,7 +1,10 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { api } from '../api';
 import { HeatmapPanel } from './HeatmapPanel';
-import { TacticalSimulatorModal } from './TacticalSimulatorModal';
+
+const TacticalSimulatorModal = lazy(() =>
+  import('./TacticalSimulatorModal').then((m) => ({ default: m.TacticalSimulatorModal }))
+);
 import type {
   Callout,
   DemoEventXY,
@@ -14,6 +17,7 @@ import type {
 interface MatchDetailCoachProps {
   matchId: number | null;
   playerName: string;
+  refreshVersion?: number;
   onSelectMatch: (matchId: number) => void;
 }
 
@@ -35,6 +39,7 @@ interface ChatMessage {
 export function MatchDetailCoach({
   matchId,
   playerName,
+  refreshVersion = 0,
   onSelectMatch,
 }: MatchDetailCoachProps) {
   const [matches, setMatches] = useState<MatchOption[]>([]);
@@ -84,7 +89,7 @@ export function MatchDetailCoach({
       })
       .catch(() => {});
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [refreshVersion]);
 
   const effectivePlayer = (matchPlayerOverride ?? playerName).trim();
 
@@ -96,15 +101,16 @@ export function MatchDetailCoach({
   useEffect(() => {
     if (matchId === null) return;
     let active = true;
+    const controller = new AbortController();
     setLoading(true);
     setAnalysis(null);
     setChatMessages([]);
     setError(null);
 
     Promise.all([
-      api.getMatchCompare(matchId, effectivePlayer || undefined),
-      api.getMatchMistakes(matchId),
-      api.getMatchHeatmap(matchId),
+      api.getMatchCompare(matchId, effectivePlayer || undefined, controller.signal),
+      api.getMatchMistakes(matchId, undefined, controller.signal),
+      api.getMatchHeatmap(matchId, undefined, undefined, undefined, controller.signal),
     ])
       .then(([comp, mList, xyList]) => {
         if (!active) return;
@@ -116,7 +122,7 @@ export function MatchDetailCoach({
         }).catch(() => {});
       })
       .catch((err) => {
-        if (!active) return;
+        if (!active || (err instanceof DOMException && err.name === 'AbortError')) return;
         setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes da demo');
       })
       .finally(() => {
@@ -125,6 +131,7 @@ export function MatchDetailCoach({
 
     return () => {
       active = false;
+      controller.abort();
     };
   }, [matchId, effectivePlayer]);
 
@@ -1005,15 +1012,17 @@ export function MatchDetailCoach({
       )}
 
       {simTarget && compare && (
-        <TacticalSimulatorModal
-          matchId={compare.match_id}
-          mapSlug={compare.map_slug}
-          playerName={compare.player_name}
-          roundNum={simTarget.roundNum}
-          callout={simTarget.callout}
-          improvementText={simTarget.improvementText}
-          onClose={() => setSimTarget(null)}
-        />
+        <Suspense fallback={null}>
+          <TacticalSimulatorModal
+            matchId={compare.match_id}
+            mapSlug={compare.map_slug}
+            playerName={compare.player_name}
+            roundNum={simTarget.roundNum}
+            callout={simTarget.callout}
+            improvementText={simTarget.improvementText}
+            onClose={() => setSimTarget(null)}
+          />
+        </Suspense>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ from app.models import WsEvent
 from app.ws import ws_manager
 
 _ACTIVE_TASKS: set[asyncio.Task[Any]] = set()
+_JOB_SEMAPHORE = asyncio.Semaphore(2)
 
 
 def cleanup_stale_jobs() -> int:
@@ -76,7 +77,8 @@ async def _execute_job(job_id: str, fn: Callable[[], dict[str, Any]]) -> None:
             (job_id,),
         )
     try:
-        result = await asyncio.to_thread(fn)
+        async with _JOB_SEMAPHORE:
+            result = await asyncio.to_thread(fn)
         with get_db() as conn:
             conn.execute(
                 """

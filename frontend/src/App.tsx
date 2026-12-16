@@ -1,13 +1,18 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { api } from './api';
-import { DemoLibraryManager } from './components/DemoLibraryManager';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { MatchDetailCoach } from './components/MatchDetailCoach';
 import { PersonalDashboard } from './components/PersonalDashboard';
 import { TacticalRadar } from './components/TacticalRadar';
 import { type ActiveView, TopBar } from './components/TopBar';
 import { useCopilotSocket } from './hooks/useCopilotSocket';
 import type { Callout, MapSummary, MatchCategoryFeedback, WsEvent } from './types';
+
+const MatchDetailCoach = lazy(() =>
+  import('./components/MatchDetailCoach').then((m) => ({ default: m.MatchDetailCoach }))
+);
+const DemoLibraryManager = lazy(() =>
+  import('./components/DemoLibraryManager').then((m) => ({ default: m.DemoLibraryManager }))
+);
 
 interface AutoCoachNotice {
   match_id: number;
@@ -192,66 +197,68 @@ export default function App() {
       </div>
 
       <ErrorBoundary>
-        {activeView === 'dashboard' && (
-          <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div className="lg:col-span-4">
-              <TacticalRadar mapSlug={selectedMap} mapName={currentMapName} callouts={callouts} />
-            </div>
-            <div className="lg:col-span-8">
-              <PersonalDashboard
-                key={`dash-${dataVersion}`}
-                selectedMap={selectedMap}
+        <Suspense fallback={<div className="p-6 text-xs text-slate-400 font-mono">A carregar vista...</div>}>
+          {activeView === 'dashboard' && (
+            <main className="flex-1 max-w-[1920px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+              <div className="lg:col-span-4">
+                <TacticalRadar mapSlug={selectedMap} mapName={currentMapName} callouts={callouts} />
+              </div>
+              <div className="lg:col-span-8">
+                <PersonalDashboard
+                  selectedMap={selectedMap}
+                  playerName={playerName}
+                  refreshVersion={dataVersion}
+                  onOpenMatch={(matchId) => {
+                    setSelectedMatchId(matchId);
+                    setActiveView('coach');
+                  }}
+                  onNavigateDemos={() => setActiveView('my-demos')}
+                />
+              </div>
+            </main>
+          )}
+
+          {activeView === 'coach' && (
+            <main className="flex-1">
+              <MatchDetailCoach
+                matchId={selectedMatchId}
                 playerName={playerName}
+                refreshVersion={dataVersion}
+                onSelectMatch={setSelectedMatchId}
+              />
+            </main>
+          )}
+
+          {activeView === 'my-demos' && (
+            <main className="flex-1">
+              <DemoLibraryManager
+                mode="mine"
+                playerName={playerName}
+                selectedMap={selectedMap}
+                lastJobNotice={lastJobNotice}
                 onOpenMatch={(matchId) => {
                   setSelectedMatchId(matchId);
                   setActiveView('coach');
                 }}
-                onNavigateDemos={() => setActiveView('my-demos')}
               />
-            </div>
-          </main>
-        )}
+            </main>
+          )}
 
-        {activeView === 'coach' && (
-          <main className="flex-1">
-            <MatchDetailCoach
-              key={`coach-${dataVersion}`}
-              matchId={selectedMatchId}
-              playerName={playerName}
-              onSelectMatch={setSelectedMatchId}
-            />
-          </main>
-        )}
-
-        {activeView === 'my-demos' && (
-          <main className="flex-1">
-            <DemoLibraryManager
-              mode="mine"
-              playerName={playerName}
-              selectedMap={selectedMap}
-              lastJobNotice={lastJobNotice}
-              onOpenMatch={(matchId) => {
-                setSelectedMatchId(matchId);
-                setActiveView('coach');
-              }}
-            />
-          </main>
-        )}
-
-        {activeView === 'pro-library' && (
-          <main className="flex-1">
-            <DemoLibraryManager
-              mode="pro"
-              playerName={playerName}
-              selectedMap={selectedMap}
-              lastJobNotice={lastJobNotice}
-              onOpenMatch={(matchId) => {
-                setSelectedMatchId(matchId);
-                setActiveView('coach');
-              }}
-            />
-          </main>
-        )}
+          {activeView === 'pro-library' && (
+            <main className="flex-1">
+              <DemoLibraryManager
+                mode="pro"
+                playerName={playerName}
+                selectedMap={selectedMap}
+                lastJobNotice={lastJobNotice}
+                onOpenMatch={(matchId) => {
+                  setSelectedMatchId(matchId);
+                  setActiveView('coach');
+                }}
+              />
+            </main>
+          )}
+        </Suspense>
       </ErrorBoundary>
     </div>
   );

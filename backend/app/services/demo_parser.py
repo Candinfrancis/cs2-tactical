@@ -157,57 +157,47 @@ def _parse_decompressed_demo(
     mode: str,
     DemoParser: Any,
 ) -> dict[str, Any]:
-    parser = DemoParser(str(demo_path))
-    header = parser.parse_header()
-    raw_map = str(header.get("map_name", "unknown")).lower()
-    map_slug = raw_map[3:] if raw_map.startswith("de_") else raw_map
+    from app.analytics.normalizer import extract_normalized_demo
 
-    deaths_df = parser.parse_event("player_death", player=["X", "Y", "team_name"])
-    smokes_df = parser.parse_event("smokegrenade_detonate")
-    flashes_df = parser.parse_event("flashbang_detonate")
-    inferno_df = parser.parse_event("inferno_startburn")
+    parser = DemoParser(str(demo_path))
+    norm_demo = extract_normalized_demo(demo_path, parser=parser)
+    map_slug = norm_demo.map_slug
 
     weapon_kills: dict[str, int] = {}
     weapon_hs: dict[str, int] = {}
     weapon_deaths: dict[str, int] = {}
     player_kills: dict[str, int] = {}
 
-    if deaths_df is not None and not deaths_df.empty:
-        for _, row in deaths_df.iterrows():
-            attacker = str(row.get("attacker_name", "") or "")
-            victim = str(row.get("user_name", "") or "")
-            weapon = _clean_weapon_name(str(row.get("weapon", "") or ""))
-            is_hs = bool(row.get("headshot", False))
+    for k in norm_demo.kills:
+        attacker = k.attacker_name
+        victim = k.victim_name
+        weapon = k.weapon
+        if attacker:
+            player_kills[attacker] = player_kills.get(attacker, 0) + 1
 
-            if attacker:
-                player_kills[attacker] = player_kills.get(attacker, 0) + 1
+        if mode == "player_profile" and target_player_name:
+            if attacker.lower() == target_player_name.lower() and weapon:
+                weapon_kills[weapon] = weapon_kills.get(weapon, 0) + 1
+                if k.headshot:
+                    weapon_hs[weapon] = weapon_hs.get(weapon, 0) + 1
+            if victim.lower() == target_player_name.lower() and weapon:
+                weapon_deaths[weapon] = weapon_deaths.get(weapon, 0) + 1
+        elif weapon:
+            weapon_kills[weapon] = weapon_kills.get(weapon, 0) + 1
+            if k.headshot:
+                weapon_hs[weapon] = weapon_hs.get(weapon, 0) + 1
 
-            if mode == "player_profile" and target_player_name:
-                if attacker.lower() == target_player_name.lower() and weapon:
-                    weapon_kills[weapon] = weapon_kills.get(weapon, 0) + 1
-                    if is_hs:
-                        weapon_hs[weapon] = weapon_hs.get(weapon, 0) + 1
-                if victim.lower() == target_player_name.lower() and weapon:
-                    weapon_deaths[weapon] = weapon_deaths.get(weapon, 0) + 1
-            else:
-                if weapon:
-                    weapon_kills[weapon] = weapon_kills.get(weapon, 0) + 1
-                    if is_hs:
-                        weapon_hs[weapon] = weapon_hs.get(weapon, 0) + 1
-
-    smokes_count = len(smokes_df) if smokes_df is not None else 0
-    flashes_count = len(flashes_df) if flashes_df is not None else 0
-    molos_count = len(inferno_df) if inferno_df is not None else 0
+    smokes_count = sum(1 for g in norm_demo.grenades if g.grenade_type == "SMOKE")
+    flashes_count = sum(1 for g in norm_demo.grenades if g.grenade_type == "FLASH")
+    molos_count = sum(1 for g in norm_demo.grenades if g.grenade_type == "MOLOTOV")
     top_performers = sorted(player_kills.items(), key=lambda x: x[1], reverse=True)[:5]
     persisted_match_id: int | None = None
 
     if mode == "player_profile":
         from app.analytics.mistake_detector import persist_demo_mistakes_and_xy
-        from app.analytics.normalizer import extract_normalized_demo
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.weapon_stats import upsert_demo_weapon_stats
 
-        norm_demo = extract_normalized_demo(demo_path, parser=parser)
         match_id = persist_normalized_demo(
             conn,
             norm_demo,
@@ -265,11 +255,9 @@ def _parse_decompressed_demo(
         )
     else:
         # Pro / Top Performer Benchmark Mode -> update pro_benchmarks_v2 & pro_meta_benchmarks
-        from app.analytics.normalizer import extract_normalized_demo
         from app.analytics.persistence import persist_normalized_demo
         from app.analytics.pro_benchmarks import aggregate_pro_demo_to_benchmarks
 
-        norm_demo = extract_normalized_demo(demo_path, parser=parser)
         norm_demo.match_id = f"pro:{norm_demo.match_id}"
         pro_match_id = persist_normalized_demo(
             conn,
