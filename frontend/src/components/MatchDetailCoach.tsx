@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { HeatmapPanel } from './HeatmapPanel';
 
@@ -39,17 +40,11 @@ interface ChatMessage {
 export function MatchDetailCoach({
   matchId,
   playerName,
-  refreshVersion = 0,
   onSelectMatch,
 }: MatchDetailCoachProps) {
-  const [matches, setMatches] = useState<MatchOption[]>([]);
   const [demoFilter, setDemoFilter] = useState<'mine' | 'pro'>('mine');
   const [matchPlayerOverride, setMatchPlayerOverride] = useState<string | null>(null);
-  const [compare, setCompare] = useState<MatchCompareResponse | null>(null);
-  const [mistakes, setMistakes] = useState<DemoMistake[]>([]);
-  const [heatmapPoints, setHeatmapPoints] = useState<DemoEventXY[]>([]);
   const [analysis, setAnalysis] = useState<MatchAnalysisResponse | null>(null);
-  const [loading, setLoading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [severityFilter, setSeverityFilter] = useState<string>('ALL');
   const [showKills, setShowKills] = useState(true);
@@ -58,7 +53,6 @@ export function MatchDetailCoach({
   const [showCallouts, setShowCallouts] = useState(true);
   const [budgetFilter, setBudgetFilter] = useState<'ALL' | 'FULL_BUY' | 'HALF_BUY' | 'FORCE_BUY' | 'ECO'>('ALL');
   const [timeFilter, setTimeFilter] = useState<'ALL' | 'EARLY_20S' | 'MID_ROUND' | 'LATE_ROUND'>('ALL');
-  const [mapCallouts, setMapCallouts] = useState<Callout[]>([]);
   const [onlySelectedPlayer, setOnlySelectedPlayer] = useState(true);
 
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
@@ -69,81 +63,82 @@ export function MatchDetailCoach({
     callout: string;
     improvementText: string;
   } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const { data: matches = [] } = useQuery<MatchOption[]>({
+    queryKey: ['analytics-matches'],
+    queryFn: () => api.getAnalyticsMatches(undefined, 50),
+  });
 
   useEffect(() => {
-    api
-      .getAnalyticsMatches(undefined, 50)
-      .then((rows) => {
-        setMatches(rows);
-        if (matchId !== null) {
-          const found = rows.find((r) => r.id === matchId);
-          if (found) {
-            setDemoFilter((found.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
-          }
-        } else if (rows.length > 0) {
-          const preferred = rows.find((r) => (r.demo_type ?? 'mine') === 'mine') ?? rows[0];
-          setDemoFilter((preferred.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
-          onSelectMatch(preferred.id);
-        }
-      })
-      .catch(() => {});
+    if (matches.length === 0) return;
+    if (matchId !== null) {
+      const found = matches.find((r) => r.id === matchId);
+      if (found) {
+        setDemoFilter((found.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
+      }
+    } else {
+      const preferred = matches.find((r) => (r.demo_type ?? 'mine') === 'mine') ?? matches[0];
+      setDemoFilter((preferred.demo_type ?? 'mine') === 'pro' ? 'pro' : 'mine');
+      onSelectMatch(preferred.id);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [refreshVersion]);
+  }, [matches, matchId]);
 
   const effectivePlayer = (matchPlayerOverride ?? playerName).trim();
 
   useEffect(() => {
     setMatchPlayerOverride(null);
     setDuelFocus(null);
-  }, [matchId]);
-
-  useEffect(() => {
-    if (matchId === null) return;
-    let active = true;
-    const controller = new AbortController();
-    setLoading(true);
     setAnalysis(null);
     setChatMessages([]);
-    setError(null);
+    setActionError(null);
+  }, [matchId]);
 
-    Promise.all([
-      api.getMatchCompare(matchId, effectivePlayer || undefined, controller.signal),
-      api.getMatchMistakes(matchId, undefined, controller.signal),
-      api.getMatchHeatmap(matchId, undefined, undefined, undefined, controller.signal),
-    ])
-      .then(([comp, mList, xyList]) => {
-        if (!active) return;
-        setCompare(comp);
-        setMistakes(mList);
-        setHeatmapPoints(xyList);
-        api.getCallouts(comp.map_slug).then((c) => {
-          if (active) setMapCallouts(c);
-        }).catch(() => {});
-      })
-      .catch((err) => {
-        if (!active || (err instanceof DOMException && err.name === 'AbortError')) return;
-        setError(err instanceof Error ? err.message : 'Erro ao carregar detalhes da demo');
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+  const {
+    data: matchDetail,
+    isLoading: loading,
+    error: detailError,
+  } = useQuery({
+    queryKey: ['match-detail', matchId, effectivePlayer],
+    enabled: matchId !== null,
+    queryFn: async ({ signal }) => {
+      const [comp, mList, xyList] = await Promise.all([
+        api.getMatchCompare(matchId!, effectivePlayer || undefined, signal),
+        api.getMatchMistakes(matchId!, undefined, signal),
+        api.getMatchHeatmap(matchId!, undefined, undefined, undefined, signal),
+      ]);
+      const callouts = await api.getCallouts(comp.map_slug).catch(() => [] as Callout[]);
+      return {
+        compare: comp as MatchCompareResponse,
+        mistakes: mList as DemoMistake[],
+        heatmapPoints: xyList as DemoEventXY[],
+        mapCallouts: callouts as Callout[],
+      };
+    },
+  });
 
-    return () => {
-      active = false;
-      controller.abort();
-    };
-  }, [matchId, effectivePlayer]);
+  const compare = matchDetail?.compare ?? null;
+  const mistakes = matchDetail?.mistakes ?? [];
+  const heatmapPoints = matchDetail?.heatmapPoints ?? [];
+  const mapCallouts = matchDetail?.mapCallouts ?? [];
+  const error =
+    actionError ??
+    (detailError instanceof Error
+      ? detailError.message
+      : detailError
+        ? 'Erro ao carregar detalhes da demo'
+        : null);
 
   const handleRunAnalysis = async () => {
     if (matchId === null) return;
     setAnalyzing(true);
-    setError(null);
+    setActionError(null);
     try {
       const res = await api.analyzeMatchAi(matchId, effectivePlayer || undefined);
       setAnalysis(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao gerar análise IA');
+      setActionError(err instanceof Error ? err.message : 'Erro ao gerar análise IA');
     } finally {
       setAnalyzing(false);
     }
